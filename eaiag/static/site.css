@@ -130,3 +130,44 @@ footer h3{color:#fff;font-size:var(--t-base);margin-bottom:var(--s1)}footer p{ma
 .motion [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .6s ease var(--d,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
 .motion [data-reveal].in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.ticker .dot{animation:none}.card h3 a{transition:none}.motion [data-reveal]{opacity:1;transform:none;transition:none}}
+
+/* Business-terminal density with energetic motion (owner, Dec 2026). Original media only. */
+@view-transition{navigation:auto}
+.swoosh{position:relative;display:inline-block;white-space:nowrap}
+.swoosh svg{position:absolute;left:-2%;right:-2%;bottom:-.12em;width:104%;height:.28em;overflow:visible}
+.swoosh path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:square;stroke-dasharray:330;stroke-dashoffset:0}
+.motion .swoosh path{stroke-dashoffset:330;transition:stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .5s}
+.motion .in .swoosh path,.motion .swoosh.in path,.motion h1.in .swoosh path{stroke-dashoffset:0}
+.tape{background:var(--deep);color:#fff;overflow:hidden;border-bottom:3px solid var(--red)}
+.tape-track{display:flex;width:max-content;animation:tape 60s linear infinite}
+.tape:hover .tape-track,.tape:focus-within .tape-track{animation-play-state:paused}
+.tape-set{display:flex}
+.tape a{display:inline-flex;gap:10px;align-items:baseline;padding:12px 28px 12px 0;color:#e6e6e3;text-decoration:none;font-size:var(--t-sm);white-space:nowrap}
+.tape a:hover{color:#fff}
+.tape b{font:600 var(--t-xs)/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff5a64}
+@keyframes tape{to{transform:translateX(-50%)}}
+.board{border-top:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.board-row{display:grid;grid-template-columns:minmax(0,2.2fr) 5rem minmax(0,2fr) 9rem 9rem 6rem;gap:var(--s2);align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:var(--t-sm)}
+a.board-row:hover{background:#fafaf9}
+a.board-row:hover .b-sector{color:var(--redt)}
+.board-head{font:600 var(--t-xs)/1.3 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:10px 0}
+.b-sector{font:600 var(--t-base)/1.3 "Inter Tight",sans-serif}
+.board .num{text-align:right}
+.bar-col i{display:block;height:10px;background:var(--ink);width:var(--w);transform-origin:left}
+.motion .board-row[data-reveal] .bar-col i{transform:scaleX(0);transition:transform .9s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .2s)}
+.motion .board-row.in .bar-col i{transform:scaleX(1)}
+@media(max-width:760px){.board-row{grid-template-columns:minmax(0,1fr) 3.5rem 6.5rem}.board-row>:nth-child(3),.board-row>:nth-child(5),.board-row>:nth-child(6){display:none}}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+@media(max-width:860px){.reels{grid-template-columns:minmax(0,1fr)}}
+.reel{position:relative;display:block;text-decoration:none;border-top:3px solid var(--ink);overflow:hidden;background:var(--soft)}
+.reel video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.reel:hover video{transform:scale(1.04)}
+.reel-cap{display:grid;gap:4px;padding:var(--s2) 0 0;background:var(--bg)}
+.reel-cap b{font:600 var(--t-h3)/1.2 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.reel-cap span{font-size:var(--t-sm);color:var(--mute)}
+.reel:hover .reel-cap b{color:var(--redt)}
+/* Bouncy entrances */
+.motion [data-reveal]{transition:opacity .6s ease var(--d,0ms),transform .8s cubic-bezier(.34,1.56,.64,1) var(--d,0ms)}
+@media(prefers-reduced-motion:reduce){.tape-track{animation:none;flex-wrap:wrap;width:auto}.tape-set[aria-hidden]{display:none}.tape-set{flex-wrap:wrap}.reel video,.reel:hover video{transition:none;transform:none}.motion .swoosh path{stroke-dashoffset:0;transition:none}.motion .board-row .bar-col i{transform:none;transition:none}}
+.board-band,.motion-band{padding-bottom:0}
+.reel video{border:1px solid var(--line);border-top:0}

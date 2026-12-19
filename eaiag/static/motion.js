@@ -238,11 +238,26 @@
     els.forEach(function (el, n) { el.style.setProperty("--d", (n % 6) * 60 + "ms"); io.observe(el); });
   }
 
+  /* ---------- Sector reels: play only while visible, never under reduced motion ---------- */
+  function initReels() {
+    var vids = document.querySelectorAll("video[data-reel]");
+    if (!vids.length || reduce || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.35 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+
   function start() {
     var c = document.getElementById("hero-net");
     if (c) initHero(c);
     document.querySelectorAll("[data-ticker]").forEach(initTicker);
     initReveals();
+    initReels();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
