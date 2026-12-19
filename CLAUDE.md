@@ -71,6 +71,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - Colours: red `#db0011`, white, charcoal `#1d1d1b`, with bright per-sector accent colours.
 - Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
+- Human-made, editorial layout (owner, Dec 2026): one type scale in CSS variables (body 17px with 1.65 line height, lede 19 to 22px, headings 26 to 56px, hero up to 80px, tight heading letter-spacing), reading columns of about 68 characters, a 12-column grid with a large lead story, hairline rules instead of boxed cards, section heads with a charcoal rule and a small red kicker, and generous spacing on an 8px base. Keep new pages on these variables in `eaiag/static/site.css`.
 - Works well on phones and slow connections.
 - AI-first motion (owner, Dec 2026): the home page hero is a live network of African and world business hubs on a dotted map of Africa, with an AI pipeline ticker, count-up figures and scroll reveals (`eaiag/static/motion.js`, no external libraries). Inspired by immersive agency sites in technique only. Keep it light: it pauses off screen, and it turns off for readers who ask for reduced motion.
 

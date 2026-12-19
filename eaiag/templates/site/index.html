@@ -19,13 +19,12 @@
  </div>
 </section>
 <section class="band" id="latest"><div class="wrap">
- <h2 data-reveal>Latest from Africa and the world</h2>
- <p class="note" style="font-size:16px;max-width:70ch">Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p>
+ <div class="section-head" data-reveal><div><p class="kicker">The newsfeed</p><h2>Latest from Africa and the world</h2></div><p class="note">Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p></div>
  <div class="chips" role="group" aria-label="Filter by sector" id="chips">
   <button class="chip" type="button" data-sector="" aria-pressed="true">All sectors</button>
   {% for key, value in sectors.items() %}<button class="chip" type="button" data-sector="{{ key }}" aria-pressed="false">{{ value[0] }}</button>{% endfor %}
  </div>
- {% if briefs %}<div class="grid" id="feed">{% for b in briefs %}{{ card(b) }}{% endfor %}</div>
+ {% if briefs %}<div class="grid" id="feed">{% for b in briefs %}{{ card(b, lead=loop.first) }}{% endfor %}</div>
  {% else %}<p>The first edition has not been published yet.</p>{% endif %}
 </div></section>
 <script>

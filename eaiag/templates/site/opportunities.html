@@ -1,8 +1,7 @@
 {% extends "base.html" %}{% from "_card.html" import card %}
 {% block title %}Opportunities | EAIAG{% endblock %}
 {% block main %}
-<section class="band"><div class="wrap"><h1>Opportunities and pipelines</h1>
-<p class="note" style="font-size:16px;max-width:70ch">Projects, tenders and calls, nearest deadline first. Always apply through the official notice linked from each brief.</p>
-<div class="grid" style="margin-top:20px">{% for b in briefs if not b.deadline or b.deadline >= today %}{{ card(b) }}{% else %}<p>No open opportunities right now.</p>{% endfor %}</div>
+<section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Deal flow</p><h1>Opportunities and pipelines</h1></div><p class="note">Projects, tenders and calls, nearest deadline first. Always apply through the official notice linked from each brief.</p></div>
+<div class="grid">{% for b in briefs if not b.deadline or b.deadline >= today %}{{ card(b) }}{% else %}<p>No open opportunities right now.</p>{% endfor %}</div>
 </div></section>
 {% endblock %}
