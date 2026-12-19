@@ -574,7 +574,7 @@ sources:
       press releases. Treat claims as the Chamber's own position and say so.
 
 
-  # ---- Pilot candidates waiting on terms or permission (inactive) (14)
+  # ---- Pilot candidates waiting on terms or permission (inactive) (19)
 
   - key: techcabal
     name: TechCabal
@@ -824,8 +824,98 @@ sources:
     last_item: '2026-10-26'
     permitted_use: Investment-promotion publisher and events organiser. Check terms before collecting.
 
+  - key: bbc-africa
+    name: 'BBC News: Africa'
+    url: https://feeds.bbci.co.uk/news/world/africa/rss.xml
+    kind: rss
+    family: media
+    publisher: BBC
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, invest, minerals, oil, sports, culture, transport]
+    regions: [Africa]
+    licence: 'BBC feed terms: non-commercial use only'
+    robots: not checked
+    terms_url: http://news.bbc.co.uk/1/hi/help/5338006.stm
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: BBC feeds are for non-commercial use. The ad-funded site needs a BBC licence. Internal testing only until
+      then.
 
-  # ---- Later: needs an API collector, a working feed, or more checks (inactive) (24)
+  - key: guardian-africa
+    name: 'The Guardian: Africa'
+    url: https://www.theguardian.com/world/africa/rss
+    kind: rss
+    family: media
+    publisher: Guardian News & Media
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, environment, minerals, health, culture]
+    regions: [Africa]
+    licence: Feeds for personal, non-commercial use; commercial Open Platform licence available
+    robots: not checked
+    terms_url: https://www.theguardian.com/help/feeds
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Personal, non-commercial use only. The Guardian sells a commercial Open Platform key. Internal testing only
+      until then.
+
+  - key: dw-africa
+    name: 'DW: Africa'
+    url: https://rss.dw.com/rdf/rss-en-africa
+    kind: rss
+    family: media
+    publisher: Deutsche Welle
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, environment, culture, sports]
+    regions: [Africa]
+    licence: Partner use of DW feeds needs an agreement with DW
+    robots: not checked
+    terms_url: https://www.dw.com/en/general-terms-and-conditions-german-news-service/a-18507160
+    checked: '2026-12-19'
+    permitted_use: DW's partner terms say further use of its feeds needs DW's agreement. Ask DW before collecting.
+
+  - key: al-jazeera
+    name: Al Jazeera English
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    kind: rss
+    family: media
+    publisher: Al Jazeera Media Network
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [business, oil, environment, sports]
+    regions: [World, Africa]
+    licence: Not read (terms page did not load)
+    robots: not checked
+    terms_url: https://terms.aljazeera.net/
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: All-world feed (no Africa-only feed found). Read the terms before any use beyond internal testing.
+
+  - key: france24-africa
+    name: 'France 24: Africa'
+    url: https://www.france24.com/en/africa/rss
+    kind: rss
+    family: media
+    publisher: France Médias Monde
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [business, oil, minerals, culture, sports]
+    regions: [Africa]
+    licence: Not read (terms page did not load)
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Strong for French-speaking Africa. Read the terms before any use beyond internal testing.
+
+
+  # ---- Later: needs an API collector, a working feed, or more checks (inactive) (25)
 
   - key: worldbank-procurement-api
     name: World Bank procurement notices API
@@ -1227,8 +1317,26 @@ sources:
     checked: '2026-12-19'
     permitted_use: No feeds found. Sports business needs a licensed or permitted source; see the summary.
 
+  - key: gdelt-africa-search
+    name: 'GDELT DOC API: Africa searches'
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20(mining%20OR%20lithium%20OR%20copper)&mode=artlist&format=rss&maxrecords=50
+    kind: rss
+    family: open_data
+    publisher: The GDELT Project
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [minerals, oil, realestate, transport, tourism, sports]
+    regions: [World, Africa]
+    licence: GDELT index is open; each linked article keeps its publisher's copyright
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: 'Discovery and internal testing: finds African stories in world media, one search per sector. Returned no
+      items when checked, so the query format needs tuning. Each article found must be checked against its own publisher''s
+      terms.'
 
-  # ---- Excluded: never collect (3)
+
+  # ---- Excluded: never collect (6)
 
   - key: carbon-pulse
     name: Carbon Pulse
@@ -1278,4 +1386,54 @@ sources:
     checked: '2026-12-19'
     last_item: '2024-01-23'
     permitted_use: Feed is titled 'Old Disrupt Africa' and stopped in January 2024.
+
+  - key: google-news-rss
+    name: Google News RSS searches
+    url: https://news.google.com/rss/search?q=Africa+mining&hl=en
+    kind: rss
+    family: media
+    publisher: Google
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [minerals]
+    regions: [World]
+    licence: Google terms; headlines belong to each publisher
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Works for a quick manual look, but it repackages other publishers' headlines under Google's terms. Do not
+      collect.
+
+  - key: reuters-africa
+    name: Reuters Africa
+    url: https://www.reuters.com/world/africa/
+    kind: html
+    family: media
+    publisher: Thomson Reuters
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [business]
+    regions: [Africa]
+    licence: Licensed news agency
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Reuters ended public RSS feeds in 2020. Licence only.
+
+  - key: bloomberg-ft-africa
+    name: Bloomberg and Financial Times Africa
+    url: https://www.ft.com/world/africa
+    kind: html
+    family: media
+    publisher: Bloomberg; Financial Times
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [business, invest]
+    regions: [Africa]
+    licence: Subscription
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Paywalled. Do not collect.
 

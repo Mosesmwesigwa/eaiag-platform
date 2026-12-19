@@ -4,10 +4,10 @@ Checked on 19 December 2026. The machine-readable list is [`sources.yaml`](../so
 
 ## In short
 
-- **70 sources** were recorded out of about 130 checked across Africa and world markets.
+- **79 sources** were recorded out of about 140 checked across Africa and world markets.
 - **29 are ready to collect now** (`active: true`). Every one has a working RSS or Atom feed that was fetched on 19 December, a robots.txt that allows collection, and terms that allow EAIAG's use.
-- **14 more are pilot candidates** that wait on the publisher's terms or written permission. They stay switched off until that is settled.
-- **24 are for later.** They need an API collector, a working feed, or more checks. **3 are excluded** (paywall, robots.txt block, or a dead feed).
+- **19 more are pilot candidates** that wait on the publisher's terms or written permission. They stay switched off until that is settled.
+- **25 are for later.** They need an API collector, a working feed, or more checks. **6 are excluded** (paywall, licence-only, robots.txt block, or a dead feed).
 - Together, the 29 active feeds cover all 19 sectors. Real estate, minerals, oil and gas, and sports business are still thin (see "Gaps" below).
 
 ## How each source was checked
@@ -63,7 +63,7 @@ The site is ad-funded, so non-commercial (NC) licences matter. For FAO, WHO, the
 | [Verra news](https://verra.org/feed/) | Carbon trade, Environment and climate, Land | World | summary only | Terms page not found |
 | [African Energy Chamber news](https://energychamber.org/feed/) | Oil and gas, Energy and power, Investment | Africa | summary only | Terms page not found |
 
-## Pilot candidates waiting on terms or permission (14)
+## Pilot candidates waiting on terms or permission (19)
 
 | Source | Sectors | Where | Status | Licence or terms |
 |---|---|---|---|---|
@@ -81,6 +81,11 @@ The site is ad-funded, so non-commercial (NC) licences matter. For FAO, WHO, the
 | [Climate Home News](https://www.climatechangenews.com/feed/) | Environment and climate, Carbon trade, Energy and power | World | check terms | Unknown (republishing page did not load) |
 | [Africa Is a Country](https://africasacountry.com/feed) | Culture and heritage, Arts and virtual arts, Sports business, Business and finance | Africa | check terms | Unknown |
 | [Energy Capital & Power](https://energycapitalpower.com/feed/) | Oil and gas, Energy and power, Investment | Africa | check terms | All rights reserved (footer); terms page 404 |
+| [BBC News: Africa](https://feeds.bbci.co.uk/news/world/africa/rss.xml) | Business and finance, Investment, Minerals and mining, Oil and gas, Sports business, Culture and heritage, Transport and logistics | Africa | ask permission | BBC feed terms: non-commercial use only |
+| [The Guardian: Africa](https://www.theguardian.com/world/africa/rss) | Business and finance, Environment and climate, Minerals and mining, Health, Culture and heritage | Africa | ask permission | Feeds for personal, non-commercial use; commercial Open Platform licence available |
+| [DW: Africa](https://rss.dw.com/rdf/rss-en-africa) | Business and finance, Environment and climate, Culture and heritage, Sports business | Africa | ask permission | Partner use of DW feeds needs an agreement with DW |
+| [Al Jazeera English](https://www.aljazeera.com/xml/rss/all.xml) | Business and finance, Oil and gas, Environment and climate, Sports business | World, Africa | check terms | Not read (terms page did not load) |
+| [France 24: Africa](https://www.france24.com/en/africa/rss) | Business and finance, Oil and gas, Minerals and mining, Culture and heritage, Sports business | Africa | check terms | Not read (terms page did not load) |
 
 ## Sector coverage of the 29 active feeds
 
@@ -115,6 +120,18 @@ The site is ad-funded, so non-commercial (NC) licences matter. For FAO, WHO, the
 - **Tenders.** AfDB procurement notices are in the pilot. World Bank notices need a small JSON API collector, which is the most valuable next code change. UNGM and Kenya's PPIP have no public feed.
 - **University research.** The Conversation (Africa and Global) is the main route because university researchers write it. arXiv metadata is CC0 but needs an API collector, because `export.arxiv.org` robots.txt blocks crawlers and only the API terms allow access. University feeds from Makerere, UCT and Wits returned no items.
 
+## Global outlets that cover Africa
+
+Checked on 19 December 2026. Every feed below works, but **none of these outlets allows free use on an ad-funded site**:
+
+- **BBC Africa, The Guardian Africa:** feeds are for personal, non-commercial use only. The Guardian sells a commercial Open Platform licence.
+- **DW Africa:** use by partners needs an agreement with DW.
+- **Al Jazeera, France 24 Africa:** their terms pages did not load, so they stay off until someone reads them.
+- **Reuters:** no public feeds since 2020. **Bloomberg and the FT:** paywalled. **Google News RSS:** repackages other publishers' headlines, so it is excluded.
+- **GDELT:** an open index of world media. Use it to discover stories for internal testing, one search per thin sector. Each article it finds still belongs to its own publisher.
+
+For internal testing that is never published, these feeds are fine to read. Before launch, either license them (Guardian Open Platform, BBC, DW) or rely on the open and official sources above.
+
 ## Actions for the owner
 
 1. **Notify the UN** that EAIAG summarises UN News, as its copyright policy asks ("the United Nations is advised"). This covers the four UN News feeds.
@@ -124,7 +141,7 @@ The site is ad-funded, so non-commercial (NC) licences matter. For FAO, WHO, the
 
 No email was sent and nothing was bought during this work.
 
-## Later (24)
+## Later (25)
 
 | Source | Sectors | Where | Status | Licence or terms |
 |---|---|---|---|---|
@@ -152,14 +169,18 @@ No email was sent and nothing was bought during this work.
 | [Uganda Investment Authority](https://www.ugandainvest.go.ug/) | Investment | Uganda | check terms | Not checked |
 | [Makerere, UCT and Wits news](https://news.mak.ac.ug/) | Education and skills | East Africa, Southern Africa | check terms | Not checked |
 | [CAF, IOC and FIFA news](https://www.cafonline.com/news/) | Sports business | Africa, World | ask permission | Not checked; sports bodies usually restrict reuse |
+| [GDELT DOC API: Africa searches](https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20(mining%20OR%20lithium%20OR%20copper)&mode=artlist&format=rss&maxrecords=50) | Minerals and mining, Oil and gas, Real estate, Transport and logistics, Tourism and virtual tourism, Sports business | World, Africa | check terms | GDELT index is open; each linked article keeps its publisher's copyright |
 
-## Excluded (3)
+## Excluded (6)
 
 | Source | Sectors | Where | Status | Licence or terms |
 |---|---|---|---|---|
 | [Carbon Pulse](https://carbon-pulse.com/feed/) | Carbon trade | World | excluded | Subscription |
 | [Business Daily Africa](https://www.businessdailyafrica.com/) | Business and finance | East Africa | excluded | Metered paywall |
 | [Disrupt Africa](https://disrupt-africa.com/feed/) | Technology and AI | Africa | excluded | Not checked |
+| [Google News RSS searches](https://news.google.com/rss/search?q=Africa+mining&hl=en) | Minerals and mining | World | excluded | Google terms; headlines belong to each publisher |
+| [Reuters Africa](https://www.reuters.com/world/africa/) | Business and finance | Africa | excluded | Licensed news agency |
+| [Bloomberg and Financial Times Africa](https://www.ft.com/world/africa) | Business and finance, Investment | Africa | excluded | Subscription |
 
 ## Keeping the list current
 
