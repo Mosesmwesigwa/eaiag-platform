@@ -12,7 +12,7 @@
   <div><h3>Company or official claim</h3>{{ brief.claim or 'None stated.' }}</div>
   <div><h3>Our analysis</h3>{{ brief.analysis }}</div>
  </div>
- {% if brief.stage %}<p><strong>Stage:</strong> {{ stage_labels[brief.stage] }}</p>{% endif %}
+ {% if brief.stage or brief.deadline %}<p><span class="opp-tag">Opportunity{% if stage_labels.get(brief.stage) %} · {{ stage_labels[brief.stage] }}{% endif %}</span></p>{% endif %}
  {% if brief.deadline %}<p class="deadline">Closes {{ brief.deadline|day }}</p><p class="note">{{ brief.deadline_note }} Always confirm on the official notice before applying.</p>{% endif %}
  <h2>Sources</h2>
  <ul class="links">{% for s in brief.sources %}<li><a href="{{ s.url }}" rel="noopener">{{ s.title }}</a><br><span class="note">{{ s.publisher }}</span></li>{% endfor %}</ul>

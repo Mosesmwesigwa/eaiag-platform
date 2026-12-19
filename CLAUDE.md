@@ -68,7 +68,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 
 **Look and feel**
 - Clean, rich and modern, inspired by HSBC's look but never using its name, logo or hexagon.
-- Colours: red `#db0011`, white, charcoal `#1d1d1b`, with bright per-sector accent colours.
+- Colours (palette F, Red and Gold, owner, Dec 2026): red `#db0011` stays the primary and action colour (buttons, CTAs, top bars, links), charcoal `#1d1d1b` for text, white page, bright per-sector accent colours. Gold `#f2a900` marks investment opportunities and deals only: Opportunity or Deal tags, the current pipeline stage, deal room badges, closing deadlines and key opportunity figures. Text on gold is always charcoal. Gold-coloured text on white uses `#8a5a00`, never `#f2a900`. Gold is never a button, CTA or page background; `#fdf3d9` may tint an opportunity panel. Trust labels and sector colours are unchanged.
 - Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
 - Human-made, editorial layout (owner, Dec 2026): one type scale in CSS variables (body 17px with 1.65 line height, lede 19 to 22px, headings 26 to 56px, hero up to 80px, tight heading letter-spacing), reading columns of about 68 characters, a 12-column grid with a large lead story, hairline rules instead of boxed cards, section heads with a charcoal rule and a small red kicker, and generous spacing on an 8px base. Keep new pages on these variables in `eaiag/static/site.css`.

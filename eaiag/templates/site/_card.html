@@ -1,8 +1,8 @@
 {% macro card(b, lead=False) -%}
 <article class="card{{ ' lead' if lead }}" data-reveal data-sectors="{{ b.sectors|join(' ') }}"><div class="in">
- <div class="meta">{% if b.sectors %}<span class="pill">{{ sector_label(b.sectors[0]) }}</span>{% endif %}<span>{{ b.countries|join(', ') or b.region }}</span>{% if b.stage %}<span>{{ stage_labels[b.stage] }}</span>{% endif %}</div>
+ <div class="meta">{% if b.sectors %}<span class="pill">{{ sector_label(b.sectors[0]) }}</span>{% endif %}<span>{{ b.countries|join(', ') or b.region }}</span>{% if b.deadline or b.stage %}<span class="opp-tag">Opportunity{% if stage_labels.get(b.stage) %} · {{ stage_labels[b.stage] }}{% endif %}</span>{% endif %}</div>
  <h3><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a></h3>
  <p>{{ b.summary }}</p>
- <div class="foot"><span class="label {{ b.label }}">{{ labels[b.label][0] }}</span><span>{% if b.deadline %}Closes {{ b.deadline|day }} · {% endif %}{{ b.sources|length }} source{{ '' if b.sources|length == 1 else 's' }}</span></div>
+ <div class="foot"><span class="label {{ b.label }}">{{ labels[b.label][0] }}</span><span>{% if b.deadline %}<b class="closes">Closes {{ b.deadline|day }}</b> · {% endif %}{{ b.sources|length }} source{{ '' if b.sources|length == 1 else 's' }}</span></div>
 </div></article>
 {%- endmacro %}
