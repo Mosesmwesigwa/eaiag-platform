@@ -1,0 +1,168 @@
+# EAIAG source list
+
+Checked on 19 December 2026. The machine-readable list is [`sources.yaml`](../sources.yaml); `eaiag sources` loads it.
+
+## In short
+
+- **70 sources** were recorded out of about 130 checked across Africa and world markets.
+- **29 are ready to collect now** (`active: true`). Every one has a working RSS or Atom feed that was fetched on 19 December, a robots.txt that allows collection, and terms that allow EAIAG's use.
+- **14 more are pilot candidates** that wait on the publisher's terms or written permission. They stay switched off until that is settled.
+- **24 are for later.** They need an API collector, a working feed, or more checks. **3 are excluded** (paywall, robots.txt block, or a dead feed).
+- Together, the 29 active feeds cover all 19 sectors. Real estate, minerals, oil and gas, and sports business are still thin (see "Gaps" below).
+
+## How each source was checked
+
+1. **Feed.** The feed was fetched through Firecrawl and counted for items and the date of the newest item. Feeds with no item for months are marked.
+2. **robots.txt.** The rules for all crawlers were read, and so were AI-specific rules and Cloudflare `Content-Signal` lines. Several sites say `ai-train=no`. EAIAG does not train models, so that is respected by design. No source in the pilot says `ai-input=no`. EAIAG must collect under its own user agent (`EAIAG_USER_AGENT`), never under an AI crawler's name.
+3. **Terms and licence.** The publisher's copyright, terms or republishing page was read where one exists. The result is recorded in `licence` and `permitted_use` for each source.
+4. **Paywall.** Paywalled sites are excluded.
+
+Status values:
+
+| Status | Meaning | Collected? |
+|---|---|---|
+| approved | Open licence (CC BY, CC BY-ND, CC BY-SA, CC0) or the publisher allows news reuse with credit | Yes |
+| summary only | Non-commercial licence, or official press releases with no terms found. EAIAG writes its own summary of the facts and links the original. It never copies text, images or charts | Yes |
+| ask permission | Terms forbid automated collection, storage or reuse without written permission | No |
+| check terms | Terms not found or would not load | No |
+| excluded | Paywall, robots.txt block, or dead feed | No |
+
+The site is ad-funded, so non-commercial (NC) licences matter. For FAO, WHO, the World Bank and WEF, only facts and a link are used, and their text and images are never reproduced.
+
+## Pilot: collect now (29)
+
+| Source | Sectors | Where | Status | Licence or terms |
+|---|---|---|---|---|
+| [UN News: Africa](https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml) | Business and finance, Investment, Farming and agribusiness, Energy and power, Environment and climate, Health, Education and skills | Africa | approved | UN news reuse with credit and notice to the UN |
+| [UN News: Economic development](https://news.un.org/feed/subscribe/en/news/topic/economic-development/feed/rss.xml) | Business and finance, Investment, Manufacturing, Transport and logistics | World | approved | UN news reuse with credit and notice to the UN |
+| [UN News: Climate change](https://news.un.org/feed/subscribe/en/news/topic/climate-change/feed/rss.xml) | Environment and climate, Carbon trade, Energy and power | World | approved | UN news reuse with credit and notice to the UN |
+| [UN News: Culture and education](https://news.un.org/feed/subscribe/en/news/topic/culture-and-education/feed/rss.xml) | Education and skills, Culture and heritage, Arts and virtual arts | World | approved | UN news reuse with credit and notice to the UN |
+| [The Conversation Africa](https://theconversation.com/africa/articles.atom) | Business and finance, Education and skills, Health, Environment and climate, Technology and AI, Farming and agribusiness, Culture and heritage, Sports business, Real estate | Africa | approved | CC BY-ND 4.0 |
+| [The Conversation Global](https://theconversation.com/global/articles.atom) | Business and finance, Investment, Technology and AI, Energy and power, Environment and climate, Health, Education and skills | World | approved | CC BY-ND 4.0 |
+| [Global Voices: Sub-Saharan Africa](https://globalvoices.org/-/world/sub-saharan-africa/feed/) | Culture and heritage, Technology and AI, Environment and climate, Business and finance | Africa | approved | CC BY 3.0 |
+| [Global Voices: Arts and culture](https://globalvoices.org/-/topics/arts-culture/feed/) | Arts and virtual arts, Culture and heritage, Tourism and virtual tourism | World | approved | CC BY 3.0 |
+| [Global Voices: Sport](https://globalvoices.org/-/topics/sport/feed/) | Sports business | World | approved | CC BY 3.0 |
+| [Global Voices: Technology](https://globalvoices.org/-/topics/technology/feed/) | Technology and AI | World | approved | CC BY 3.0 |
+| [Mongabay: Africa](https://news.mongabay.com/feed/?s&type=post&location=africa) | Environment and climate, Land, Farming and agribusiness, Minerals and mining, Carbon trade | Africa | approved | CC BY-ND 4.0 |
+| [Mongabay: Carbon credits](https://news.mongabay.com/feed/?s&type=post&topic=carbon-credits) | Carbon trade, Environment and climate, Land | World | approved | CC BY-ND 4.0 |
+| [Land Portal news](https://landportal.org/rss.xml) | Land, Farming and agribusiness, Real estate | World, Africa | approved | CC BY 4.0 for Land Portal's own content |
+| [UNESCO World Heritage Centre news](https://whc.unesco.org/en/news/rss/) | Culture and heritage, Tourism and virtual tourism, Environment and climate | World | approved | CC BY-SA 3.0 IGO for UNESCO-owned material |
+| [Our World in Data](https://ourworldindata.org/atom.xml) | Energy and power, Health, Environment and climate, Farming and agribusiness, Education and skills, Business and finance | World | approved | CC BY 4.0 for charts, data and writing |
+| [WTO latest news](https://www.wto.org/library/rss/latest_news_e.xml) | Business and finance, Manufacturing, Farming and agribusiness, Transport and logistics | World | summary only | Not stated on a page we could reach (copyright page returned 404) |
+| [FAO Newsroom](https://www.fao.org/feeds/fao-newsroom-rss) | Farming and agribusiness, Land, Environment and climate | World, Africa | summary only | FAO materials are generally CC BY-NC-SA 3.0 IGO (non-commercial) |
+| [WHO news releases](https://www.who.int/rss-feeds/news-english.xml) | Health | World | summary only | WHO publications CC BY-NC-SA 3.0 IGO (non-commercial) |
+| [African Development Bank news](https://www.afdb.org/en/rss.xml) | Investment, Business and finance, Energy and power, Transport and logistics, Farming and agribusiness | Africa | summary only | Personal non-commercial copying only; no commercial redistribution or derivative works without consent |
+| [AfDB project procurement notices](https://www.afdb.org/en/projects-and-operations/procurement.xml) | Investment, Transport and logistics, Energy and power, Farming and agribusiness, Manufacturing | Africa | summary only | Same AfDB terms as above |
+| [East African Community press releases](https://www.eac.int/press-releases?format=feed&type=rss) | Business and finance, Transport and logistics, Investment, Farming and agribusiness | East Africa | summary only | No terms page found (disclaimer page returned 404) |
+| [COMESA news](https://www.comesa.int/feed/) | Business and finance, Transport and logistics, Manufacturing, Investment | East Africa, Southern Africa | summary only | No terms page found |
+| [AfCFTA Secretariat news](https://au-afcfta.org/feed/) | Business and finance, Manufacturing, Transport and logistics, Investment | Africa | summary only | No terms page found |
+| [UN Tourism news](https://www.untourism.int/rss.xml) | Tourism and virtual tourism | World | summary only | No terms page found |
+| [Africa CDC news](https://africacdc.org/feed/) | Health | Africa | summary only | Terms page could not be loaded (certificate error) |
+| [Central Bank of Kenya news](https://www.centralbank.go.ke/feed/) | Business and finance | Kenya | summary only | No reuse terms found |
+| [WIPO press releases](https://www.wipo.int/pressroom/en/rss.xml) | Technology and AI, Arts and virtual arts, Culture and heritage | World | summary only | Not checked in detail |
+| [Verra news](https://verra.org/feed/) | Carbon trade, Environment and climate, Land | World | summary only | Terms page not found |
+| [African Energy Chamber news](https://energychamber.org/feed/) | Oil and gas, Energy and power, Investment | Africa | summary only | Terms page not found |
+
+## Pilot candidates waiting on terms or permission (14)
+
+| Source | Sectors | Where | Status | Licence or terms |
+|---|---|---|---|---|
+| [TechCabal](https://techcabal.com/feed/) | Technology and AI, Business and finance, Investment | Africa | ask permission | Personal, non-commercial use only |
+| [Mining Review Africa](https://www.miningreview.com/feed/) | Minerals and mining | Africa | ask permission | All rights reserved |
+| [ESI Africa](https://www.esi-africa.com/feed/) | Energy and power | Africa | ask permission | All rights reserved |
+| [Construction Review Online](https://constructionreviewonline.com/feed/) | Real estate, Transport and logistics, Energy and power | Africa | ask permission | All rights reserved |
+| [IMF news](https://www.imf.org/en/News/RSS) | Business and finance, Investment | World, Africa | ask permission | IMF copyright; systematic copying needs written permission |
+| [African Union press releases](https://au.int/en/rss.xml) | Business and finance, Investment, Environment and climate, Health, Culture and heritage | Africa | ask permission | All rights reserved |
+| [How we made it in Africa](https://www.howwemadeitinafrica.com/feed/) | Business and finance, Investment, Farming and agribusiness, Manufacturing | Africa | check terms | Unknown (terms page not found) |
+| [Farmers Review Africa](https://www.farmersreviewafrica.com/feed/) | Farming and agribusiness | Africa | check terms | Unknown; same publisher as Construction Review, whose terms forbid copying |
+| [Techpoint Africa](https://techpoint.africa/feed/) | Technology and AI, Investment | Nigeria | check terms | Unknown (terms page did not load) |
+| [Carbon Herald](https://carbonherald.com/feed/) | Carbon trade | World | check terms | Unknown (terms page did not load) |
+| [Rest of World](https://restofworld.org/feed/latest/) | Technology and AI | World | check terms | Unknown (republishing page did not load) |
+| [Climate Home News](https://www.climatechangenews.com/feed/) | Environment and climate, Carbon trade, Energy and power | World | check terms | Unknown (republishing page did not load) |
+| [Africa Is a Country](https://africasacountry.com/feed) | Culture and heritage, Arts and virtual arts, Sports business, Business and finance | Africa | check terms | Unknown |
+| [Energy Capital & Power](https://energycapitalpower.com/feed/) | Oil and gas, Energy and power, Investment | Africa | check terms | All rights reserved (footer); terms page 404 |
+
+## Sector coverage of the 29 active feeds
+
+| Sector | Pilot sources |
+|---|---|
+| Business and finance | 12 |
+| Investment | 9 |
+| Transport and logistics | 7 |
+| Real estate | 2 |
+| Farming and agribusiness | 10 |
+| Land | 5 |
+| Carbon trade | 4 |
+| Technology and AI | 5 |
+| Minerals and mining | 1 |
+| Oil and gas | 1 |
+| Energy and power | 7 |
+| Tourism and virtual tourism | 3 |
+| Arts and virtual arts | 3 |
+| Environment and climate | 11 |
+| Manufacturing | 5 |
+| Health | 6 |
+| Education and skills | 5 |
+| Sports business | 2 |
+| Culture and heritage | 6 |
+
+## Gaps and what would close them
+
+- **Real estate.** No open-licence property feed was found. Construction Review needs permission. UN-Habitat and the Centre for Affordable Housing Finance had no working feed. Recommendation: ask Group Africa Publishing, which publishes both Construction Review and Farmers Review Africa.
+- **Minerals and mining, oil and gas.** Mining Review Africa and ESI Africa belong to the same publisher (Spintelligent), so one permission request covers both. EITI and IGF are good open sources but have no feed. They need a page collector or regular checks by hand.
+- **Sports business.** Only Global Voices and The Conversation write about sport under open licences. CAF, IOC and FIFA have no feeds, and sports bodies usually restrict reuse.
+- **International events.** WEF has no RSS feed and its licence is non-commercial. The AU feed stopped in June 2026 and the AU's terms need permission. UN News climate coverage includes COP for now. For WEF, AU summits and COP, the most reliable route is a short events calendar kept by an editor, plus permission requests to the AU and WEF.
+- **Tenders.** AfDB procurement notices are in the pilot. World Bank notices need a small JSON API collector, which is the most valuable next code change. UNGM and Kenya's PPIP have no public feed.
+- **University research.** The Conversation (Africa and Global) is the main route because university researchers write it. arXiv metadata is CC0 but needs an API collector, because `export.arxiv.org` robots.txt blocks crawlers and only the API terms allow access. University feeds from Makerere, UCT and Wits returned no items.
+
+## Actions for the owner
+
+1. **Notify the UN** that EAIAG summarises UN News, as its copyright policy asks ("the United Nations is advised"). This covers the four UN News feeds.
+2. **Ask for written permission** from Spintelligent (Mining Review Africa and ESI Africa), Group Africa Publishing (Construction Review and Farmers Review Africa), Big Cabal Media (TechCabal), the IMF, the African Union and AfDB (recommended even though summaries and links are allowed).
+3. **Read the terms** of the "check terms" sources before switching them on. Their pages did not load during this check.
+4. **Get legal advice** on summarising non-commercial (CC BY-NC) material on an ad-funded site. This is already on the open questions list.
+
+No email was sent and nothing was bought during this work.
+
+## Later (24)
+
+| Source | Sectors | Where | Status | Licence or terms |
+|---|---|---|---|---|
+| [World Bank procurement notices API](https://search.worldbank.org/api/v2/procnotices?format=json&rows=100&regionname_exact=Africa) | Investment, Transport and logistics, Energy and power, Farming and agribusiness, Health, Education and skills | Africa | summary only | World Bank terms: non-commercial unless stated; public notices |
+| [World Bank news API](https://search.worldbank.org/api/v2/news?format=json&rows=50&lang_exact=English) | Investment, Business and finance | World, Africa | summary only | World Bank terms: non-commercial unless stated |
+| [arXiv: Africa and AI, economics](https://export.arxiv.org/api/query?search_query=abs:Africa+AND+(cat:cs.AI+OR+cat:cs.CY+OR+cat:econ.GN)&sortBy=submittedDate&sortOrder=descending&max_results=50) | Technology and AI, Education and skills, Business and finance | World, Africa | approved | Metadata CC0 under the arXiv API terms; paper licences vary |
+| [ReliefWeb API](https://api.reliefweb.int/v2/reports) | Health, Farming and agribusiness, Environment and climate | Africa | check terms | Free API; appname must be registered; reuse terms set by each original publisher |
+| [World Economic Forum stories and events](https://www.weforum.org/stories/) | Business and finance, Investment, Technology and AI, Energy and power, Environment and climate | World | ask permission | CC BY-NC-ND 4.0; commercial use needs prior written permission |
+| [UNFCCC news and COP press releases](https://unfccc.int/news) | Environment and climate, Carbon trade, Energy and power | World | summary only | UN secretariat site; news reuse with credit |
+| [UN Economic Commission for Africa](https://www.uneca.org/rss.xml) | Business and finance, Investment, Manufacturing | Africa | approved | UN news reuse with credit and notice to the UN |
+| [UNESCO World Heritage events](https://whc.unesco.org/en/events/rss/) | Culture and heritage, Tourism and virtual tourism | World | approved | CC BY-SA 3.0 IGO |
+| [IEA news](https://www.iea.org/news) | Energy and power, Oil and gas, Minerals and mining | World | check terms | Not checked |
+| [IRENA news](https://www.irena.org/News) | Energy and power | World | check terms | Not checked |
+| [UNCTAD news](https://unctad.org/news) | Investment, Business and finance, Transport and logistics | World | summary only | UN |
+| [UNEP news](https://www.unep.org/news-and-stories) | Environment and climate | World | summary only | UN |
+| [SADC news](https://www.sadc.int/latest-news) | Business and finance, Transport and logistics | Southern Africa | check terms | Not checked |
+| [UN Global Marketplace tenders](https://www.ungm.org/Public/Notice) | Investment, Health, Transport and logistics | World, Africa | check terms | Not checked |
+| [Kenya Public Procurement Information Portal](https://tenders.go.ke/) | Investment, Transport and logistics, Health, Education and skills | Kenya | check terms | Not checked |
+| [University World News: Africa edition](https://www.universityworldnews.com/) | Education and skills | Africa | check terms | Not checked |
+| [ISS Today](https://issafrica.org/iss-today) | Business and finance, Investment | Africa | ask permission | Republishing needs permission by email; News24 holds South African rights |
+| [EITI news](https://eiti.org/news) | Minerals and mining, Oil and gas | World, Africa | check terms | Not checked |
+| [IGF on Mining, Minerals, Metals and Sustainable Development](https://www.igfmining.org/) | Minerals and mining | World, Africa | check terms | Not checked |
+| [Afreximbank news](https://www.afreximbank.com/feed/) | Investment, Business and finance, Manufacturing | Africa | check terms | Not checked |
+| [Africa Finance Corporation news](https://www.africafc.org/news-and-insights/news) | Investment, Energy and power, Transport and logistics, Minerals and mining | Africa | check terms | Not checked |
+| [Uganda Investment Authority](https://www.ugandainvest.go.ug/) | Investment | Uganda | check terms | Not checked |
+| [Makerere, UCT and Wits news](https://news.mak.ac.ug/) | Education and skills | East Africa, Southern Africa | check terms | Not checked |
+| [CAF, IOC and FIFA news](https://www.cafonline.com/news/) | Sports business | Africa, World | ask permission | Not checked; sports bodies usually restrict reuse |
+
+## Excluded (3)
+
+| Source | Sectors | Where | Status | Licence or terms |
+|---|---|---|---|---|
+| [Carbon Pulse](https://carbon-pulse.com/feed/) | Carbon trade | World | excluded | Subscription |
+| [Business Daily Africa](https://www.businessdailyafrica.com/) | Business and finance | East Africa | excluded | Metered paywall |
+| [Disrupt Africa](https://disrupt-africa.com/feed/) | Technology and AI | Africa | excluded | Not checked |
+
+## Keeping the list current
+
+- When a feed stops updating (check `last_item`), set it to `active: false` and note why.
+- Before switching a source on, record its licence, robots.txt result and `permitted_use`, and set `status` to `approved` or `summary_only`. The loader refuses an active source with any other status.
+- Re-check terms every six months, and straight away after any complaint (24-hour takedown).

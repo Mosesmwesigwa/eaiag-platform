@@ -88,7 +88,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 
 | Module | Purpose |
 |---|---|
-| `eaiag/sources.py` | Source registry from `sources.yaml` |
+| `eaiag/sources.py` | Source registry from `sources.yaml`, with checks on tier, status, sectors and regions |
 | `eaiag/collect.py` | RSS collection, robots.txt, URL clean-up, duplicate removal, local sector and country tagging, ranking, shortlist |
 | `eaiag/draft.py` | Claude drafting with JSON-schema output, adaptive thinking, `fallbacks: "default"`, and source text wrapped in `<source_text>` as data |
 | `eaiag/budget.py` | Reserve the maximum cost before each call and record the real cost after. Alert at 75%, essential work only at 90%, stop at 100% |
@@ -111,7 +111,7 @@ The pipeline has not yet run against the live Claude API or real feeds. It needs
 
 ## Next steps, in order
 
-1. Merge PR #1. Load 30 to 40 permitted sources. Run collect, draft, review and publish end to end with a real API key. Add GitHub Actions to run `pytest` on PRs.
+1. Merge PR #1. Load the pilot sources in `sources.yaml` (checked list and gaps in `docs/sources.md`). Run collect, draft, review and publish end to end with a real API key. Add GitHub Actions to run `pytest` on PRs.
 2. Deployment: server setup, HTTPS for the editor app, Cloudflare Pages upload, backups with a tested restore, uptime monitoring.
 3. Newsletter: subscriber sign-up with consent, Brevo API sending, open and click stats.
 4. Registered contributors and company submissions, with identity check, terms acceptance and the label applied automatically.
