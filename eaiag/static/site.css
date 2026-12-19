@@ -105,8 +105,8 @@ footer h3{color:#fff;font-size:var(--t-base);margin-bottom:var(--s1)}footer p{ma
 /* Motion layer (motion.js). Content is fully visible without JavaScript or with reduced motion. */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.9) 34%,rgba(255,255,255,0) 58%);pointer-events:none}
-@media(max-width:899px){.hero::after{background:rgba(255,255,255,.86)}}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.86);pointer-events:none}
+.hero.map-side::after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 62%)}
 .hero-in{position:relative;z-index:1;padding-block:clamp(40px,8vw,104px)}
 .hero h1{font-size:var(--t-display);line-height:1.02;max-width:14ch;letter-spacing:-.03em}
 .hero-sub{max-width:52ch;font-size:var(--t-lead);line-height:1.5;color:var(--ink2);margin:var(--s3) 0 var(--s4)}
