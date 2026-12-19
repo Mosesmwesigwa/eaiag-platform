@@ -69,6 +69,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 **Look and feel**
 - Clean, rich and modern, inspired by HSBC's look but never using its name, logo or hexagon.
 - Colours: red `#db0011`, white, charcoal `#1d1d1b`, with bright per-sector accent colours.
+- Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
 - Works well on phones and slow connections.
 
