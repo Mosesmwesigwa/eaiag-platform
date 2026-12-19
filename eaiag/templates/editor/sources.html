@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Sources{% endblock %}
+{% block main %}
+<h1>Registered sources</h1>
+<p class="note">Edit sources.yaml and run <code>eaiag sources</code> to change this list. Only add a source after checking its terms allow monitoring and reuse.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Family</th><th>Permitted use</th><th>Last collected</th></tr></thead><tbody>
+{% for s in sources %}<tr><td><strong>{{ s.name }}</strong>{% if not s.active %} <span class="st">Inactive</span>{% endif %}<br><span class="note">{{ s.url }}</span></td><td>{{ s.family }}</td><td class="note">{{ s.permitted_use }}</td>
+<td>{{ s.last_collected_at.strftime('%d %b %H:%M') if s.last_collected_at else 'Never' }}{% if s.last_error %}<br><span class="fail">{{ s.last_error }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No sources yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,140 @@
+"""Newsroom review app for editors. Run with `eaiag editor`.
+
+Editors sign in with HTTP Basic auth: any editor name as the user name and the
+shared EAIAG_EDITOR_TOKEN as the password. Put it behind HTTPS in production.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+from datetime import date
+from urllib.parse import quote
+
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.templating import Jinja2Templates
+from jinja2 import Environment, PackageLoader, select_autoescape
+from sqlalchemy import func, select
+
+from .. import taxonomy, workflow
+from ..budget import Budget
+from ..config import Settings, get_settings
+from ..db import init_db, session_scope
+from ..models import AuditLog, Brief, Source
+from ..publish import build_site
+
+STATUSES = ["pending", "changes", "approved", "published", "rejected"]
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    if not settings.editor_token:
+        raise RuntimeError("Set EAIAG_EDITOR_TOKEN before starting the editor app")
+    init_db(settings.database_url)
+    app = FastAPI(title="EAIAG newsroom", docs_url=None, redoc_url=None)
+    env = Environment(loader=PackageLoader("eaiag", "templates/editor"), autoescape=select_autoescape(["html"]))
+    env.globals.update(sectors=taxonomy.SECTORS, labels=taxonomy.LABELS, stages=taxonomy.STAGES,
+                       stage_labels=taxonomy.STAGE_LABELS, sector_label=taxonomy.sector_label, statuses=STATUSES)
+    templates = Jinja2Templates(env=env)
+    security = HTTPBasic(realm="EAIAG newsroom")
+
+    def editor(credentials: HTTPBasicCredentials = Depends(security)) -> str:
+        if not secrets.compare_digest(credentials.password.encode(), settings.editor_token.encode()) or not credentials.username.strip():
+            raise HTTPException(401, "Wrong editor name or token", headers={"WWW-Authenticate": "Basic"})
+        return credentials.username.strip()[:100]
+
+    def csrf_for(name: str) -> str:
+        return hmac.new(settings.editor_token.encode(), name.encode(), hashlib.sha256).hexdigest()
+
+    def check_csrf(name: str, token: str) -> None:
+        if not hmac.compare_digest(csrf_for(name), token or ""):
+            raise HTTPException(403, "Form expired. Reload the page and try again.")
+
+    def render(request: Request, name: str, who: str, **context) -> HTMLResponse:
+        return templates.TemplateResponse(request, name, {"who": who, "csrf": csrf_for(who), **context})
+
+    def back(brief_id: int, message: str = "") -> RedirectResponse:
+        suffix = f"?msg={quote(message)}" if message else ""
+        return RedirectResponse(f"/brief/{brief_id}{suffix}", status_code=303)
+
+    @app.get("/", response_class=HTMLResponse)
+    def queue(request: Request, status: str = "pending", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            statuses = [status] if status in STATUSES else ["pending"]
+            briefs = s.scalars(select(Brief).where(Brief.status.in_(statuses)).order_by(Brief.needs_specialist.desc(), Brief.created_at.desc()).limit(200)).all()
+            counts = dict(s.execute(select(Brief.status, func.count()).group_by(Brief.status)).all())
+            budget = Budget(s, settings.ai_monthly_budget).status()
+            log = s.scalars(select(AuditLog).order_by(AuditLog.at.desc()).limit(12)).all()
+            return render(request, "queue.html", who, briefs=briefs, counts=counts, status=statuses[0], budget=budget, log=log)
+
+    @app.get("/brief/{brief_id}", response_class=HTMLResponse)
+    def detail(request: Request, brief_id: int, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            brief = s.get(Brief, brief_id) or _missing()
+            _ = brief.item  # load the source item while the session is open
+            return render(request, "brief.html", who, brief=brief, msg=msg)
+
+    @app.post("/brief/{brief_id}/edit")
+    def edit(brief_id: int, csrf: str = Form(""), headline: str = Form(...), summary: str = Form(...),
+             reported_fact: str = Form(""), claim: str = Form(""), analysis: str = Form(""), stage: str = Form(""),
+             deadline: str = Form(""), deadline_note: str = Form(""), label: str = Form("reported"),
+             sectors: list[str] = Form([]), countries: str = Form(""), explore: str = Form(""),
+             who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        links = []
+        for line in explore.splitlines():
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 2 and parts[1].startswith("https://"):
+                links.append({"title": parts[0], "url": parts[1], "kind": parts[2] if len(parts) > 2 else ""})
+        with session_scope(settings.database_url) as s:
+            brief = s.get(Brief, brief_id) or _missing()
+            try:
+                workflow.update_brief(s, brief, who, {
+                    "headline": headline, "summary": summary, "reported_fact": reported_fact, "claim": claim,
+                    "analysis": analysis, "stage": stage, "deadline": deadline, "deadline_note": deadline_note,
+                    "label": label, "sectors": sectors, "countries": countries.split(","), "explore_links": links,
+                })
+            except (workflow.WorkflowError, ValueError) as exc:
+                s.rollback()
+                return back(brief_id, str(exc))
+        return back(brief_id, "Saved and checks re-run")
+
+    @app.post("/brief/{brief_id}/{action}")
+    def act(brief_id: int, action: str, csrf: str = Form(""), note: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        with session_scope(settings.database_url) as s:
+            brief = s.get(Brief, brief_id) or _missing()
+            try:
+                if action == "approve":
+                    workflow.approve(s, brief, who, note)
+                elif action == "changes":
+                    workflow.request_changes(s, brief, who, note)
+                elif action == "reject":
+                    workflow.reject(s, brief, who, note)
+                elif action == "specialist":
+                    workflow.sign_off_specialist(s, brief, who)
+                elif action == "correct":
+                    workflow.correct(s, brief, who, note)
+                    build_site(s, settings.site_dir, settings.site_url)
+                else:
+                    raise HTTPException(404)
+            except workflow.WorkflowError as exc:
+                return back(brief_id, str(exc))
+        return back(brief_id, {"approve": "Approved for the next edition", "changes": "Changes requested",
+                               "reject": "Rejected", "specialist": "Specialist sign-off recorded",
+                               "correct": "Correction published"}[action])
+
+    @app.get("/sources", response_class=HTMLResponse)
+    def sources(request: Request, who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            rows = s.scalars(select(Source).order_by(Source.family, Source.name)).all()
+            return render(request, "sources.html", who, sources=rows, today=date.today())
+
+    return app
+
+
+def _missing():
+    raise HTTPException(404, "No such brief")

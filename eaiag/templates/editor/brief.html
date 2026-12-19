@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}{{ brief.headline }}{% endblock %}
+{% block main %}
+<p><a href="/?status={{ brief.status }}">Back to queue</a></p>
+{% if msg %}<div class="msg" role="status">{{ msg }}</div>{% endif %}
+<p><span class="st">{{ brief.status|capitalize }}</span> <span class="note">Drafted by {{ brief.ai_model or 'an editor' }} · {{ brief.created_at.strftime('%d %b %Y %H:%M') }} UTC{% if brief.approved_by %} · approved by {{ brief.approved_by }}{% endif %}</span></p>
+<div class="two">
+<form class="grid" method="post" action="/brief/{{ brief.id }}/edit">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <label>Headline<input name="headline" value="{{ brief.headline }}" required></label>
+ <label>Summary<textarea name="summary" rows="4" required>{{ brief.summary }}</textarea></label>
+ <label>Reported fact<textarea name="reported_fact" rows="2">{{ brief.reported_fact }}</textarea></label>
+ <label>Company or official claim<textarea name="claim" rows="2">{{ brief.claim }}</textarea></label>
+ <label>Our analysis<textarea name="analysis" rows="2">{{ brief.analysis }}</textarea></label>
+ <div class="row">
+  <label>Label<select name="label">{% for key, v in labels.items() %}<option value="{{ key }}" {{ 'selected' if key == brief.label }}>{{ v[0] }}</option>{% endfor %}</select></label>
+  <label>Stage<select name="stage"><option value="">News</option>{% for st in stages %}<option value="{{ st }}" {{ 'selected' if st == brief.stage }}>{{ stage_labels[st] }}</option>{% endfor %}</select></label>
+  <label>Deadline<input type="date" name="deadline" value="{{ brief.deadline.isoformat() if brief.deadline else '' }}"></label>
+ </div>
+ <label>Deadline wording, with time and time zone<input name="deadline_note" value="{{ brief.deadline_note }}"></label>
+ <label>Countries, separated by commas<input name="countries" value="{{ brief.countries|join(', ') }}"></label>
+ <fieldset><legend><strong>Sectors</strong></legend><div class="sectors">{% for key, v in sectors.items() %}<label><input type="checkbox" name="sectors" value="{{ key }}" {{ 'checked' if key in brief.sectors }}> {{ v[0] }}</label>{% endfor %}</div></fieldset>
+ <label>Explore further links, one per line: title | https://link | kind<textarea name="explore" rows="3">{% for l in brief.explore_links %}{{ l.title }} | {{ l.url }} | {{ l.kind }}
+{% endfor %}</textarea></label>
+ <div><button type="submit">Save and re-run checks</button></div>
+</form>
+<div>
+ <div class="panel"><h3>Source</h3>{% for s in brief.sources %}<p><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.title }}</a><br><span class="note">{{ s.publisher }}</span></p>{% endfor %}
+ {% if brief.item %}<p class="note" style="white-space:pre-wrap">{{ brief.item.summary }}</p>{% endif %}</div>
+ <div class="panel" style="margin-top:16px"><h3>Automated checks</h3>{% for c in brief.checks %}<p class="{{ c.result }}" style="margin:4px 0">{{ {'pass':'✓','warn':'!','fail':'×'}[c.result] }} {{ c.text }}</p>{% endfor %}
+ <p class="note">Checks compare the brief with what the source published. They cannot confirm the facts themselves.</p></div>
+ <div class="panel" style="margin-top:16px"><h3>Decision</h3>
+ {% if brief.needs_specialist %}<p class="{{ 'pass' if brief.specialist_signed_by else 'fail' }}">{{ 'Specialist sign-off by ' ~ brief.specialist_signed_by if brief.specialist_signed_by else 'Needs specialist sign-off before approval' }}</p>
+ {% if not brief.specialist_signed_by %}<form method="post" action="/brief/{{ brief.id }}/specialist"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost" type="submit">I reviewed this as a specialist</button></form>{% endif %}{% endif %}
+ {% if brief.status in ['pending','changes','approved'] %}
+ <form class="grid" method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Note for the record<textarea name="note" rows="2">{{ brief.editor_note }}</textarea></label>
+  <div class="row">{% if brief.status != 'approved' %}<button class="go" formaction="/brief/{{ brief.id }}/approve">Approve for next edition</button>{% endif %}
+  <button class="ghost" formaction="/brief/{{ brief.id }}/changes">Request changes</button>
+  <button class="ghost" formaction="/brief/{{ brief.id }}/reject">Reject</button></div>
+ </form>{% endif %}
+ {% if brief.status == 'published' %}
+ <form class="grid" method="post" action="/brief/{{ brief.id }}/correct" style="margin-top:12px"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Public correction (save edits first, then describe what changed)<textarea name="note" rows="2" required></textarea></label>
+  <div><button class="go" type="submit">Publish correction</button></div></form>
+ {% for c in brief.corrections %}<p class="note">{{ c.date }}: {{ c.text }}</p>{% endfor %}{% endif %}
+ </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+# EAIAG schedule. Server clock in UTC. East Africa Time (EAT) is UTC+3.
+# Load settings first, e.g. wrap each command: cd /srv/eaiag && set -a && . ./.env && set +a && .venv/bin/eaiag ...
+#
+# Collect from all sources every 3 hours (free, no AI).
+0 */3 * * *   /srv/eaiag/run.sh collect
+# Draft the best new items every night at 01:00 EAT (22:00 UTC), inside the AI budget.
+0 22 * * *    /srv/eaiag/run.sh draft
+# Publish editions on Tuesday and Friday at 07:00 EAT (04:00 UTC). Editors approve the day before.
+0 4 * * 2,5   /srv/eaiag/run.sh publish && /srv/eaiag/deploy-site.sh

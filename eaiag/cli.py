@@ -1,0 +1,126 @@
+"""Command line: eaiag <command>. Schedule these with cron (see deploy/crontab.example)."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+
+from .config import get_settings
+from .db import init_db, session_scope
+
+
+def cmd_init(args, settings) -> int:
+    init_db(settings.database_url)
+    print(f"Database ready at {settings.database_url}")
+    return 0
+
+
+def cmd_sources(args, settings) -> int:
+    from .sources import sync_sources
+
+    with session_scope(settings.database_url) as s:
+        added, updated = sync_sources(s, settings.sources_file)
+    print(f"Sources: {added} added, {updated} updated from {settings.sources_file}")
+    return 0
+
+
+def cmd_collect(args, settings) -> int:
+    from .collect import Collector
+
+    with session_scope(settings.database_url) as s:
+        results = Collector(s, settings.user_agent).collect_all()
+    for r in results:
+        print(f"{r.source}: {r.new} new, {r.duplicates} duplicates{(' - ' + r.error) if r.error else ''}")
+    return 0
+
+
+def cmd_draft(args, settings) -> int:
+    from .budget import Budget
+    from .collect import shortlist
+    from .draft import Drafter
+
+    with session_scope(settings.database_url) as s:
+        items = shortlist(s, args.limit or settings.drafts_per_run)
+        if not items:
+            print("Nothing shortlisted for drafting.")
+            return 0
+        drafter = Drafter(s, Budget(s, settings.ai_monthly_budget), settings.model, settings.effort)
+        outcomes = drafter.draft_items(items)
+        status = drafter.budget.status()
+    for o in outcomes:
+        print(f"item {o.item_id}: " + (f"brief {o.brief_id} (US${o.cost_usd:.4f})" if o.brief_id else o.error))
+    print(f"AI budget {status.month}: US${status.committed:.2f} of US${status.limit:.2f} ({status.level})")
+    return 0
+
+
+def cmd_publish(args, settings) -> int:
+    from .publish import PublishError, publish_edition
+
+    try:
+        with session_scope(settings.database_url) as s:
+            result = publish_edition(s, settings.site_dir, settings.site_url, kind=args.kind)
+    except PublishError as exc:
+        print(f"Not published: {exc}", file=sys.stderr)
+        return 1
+    print(f"Published {result.edition} with {len(result.published)} briefs into {settings.site_dir}")
+    for brief_id, reason in result.held:
+        print(f"Held brief {brief_id}: {reason}")
+    if result.warning:
+        print(f"Warning: {result.warning}")
+    return 0
+
+
+def cmd_build(args, settings) -> int:
+    from .publish import build_site
+
+    with session_scope(settings.database_url) as s:
+        count = build_site(s, settings.site_dir, settings.site_url)
+    print(f"Rebuilt {count} published briefs into {settings.site_dir}")
+    return 0
+
+
+def cmd_budget(args, settings) -> int:
+    from .budget import Budget
+
+    with session_scope(settings.database_url) as s:
+        st = Budget(s, settings.ai_monthly_budget).status()
+    print(f"{st.month}: US${st.committed:.2f} of US${st.limit:.2f} ({st.share:.0%}, {st.level})")
+    return 0
+
+
+def cmd_editor(args, settings) -> int:
+    import uvicorn
+
+    from .editor.app import create_app
+
+    uvicorn.run(create_app(settings), host=args.host, port=args.port)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="eaiag", description="EAIAG newsroom pipeline")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("init", help="create the database tables")
+    sub.add_parser("sources", help="load sources.yaml into the database")
+    sub.add_parser("collect", help="collect new items from active sources")
+    p = sub.add_parser("draft", help="shortlist the best items and draft briefs with Claude")
+    p.add_argument("--limit", type=int, default=0)
+    p = sub.add_parser("publish", help="publish the Tuesday or Friday edition from approved briefs")
+    p.add_argument("--kind", choices=["tue", "fri"], help="override the edition day")
+    sub.add_parser("build", help="rebuild the static site, for example after a correction")
+    sub.add_parser("budget", help="show this month's AI spending")
+    p = sub.add_parser("editor", help="run the newsroom review app")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
+    settings = get_settings()
+    if args.command != "init":
+        init_db(settings.database_url)
+    return globals()[f"cmd_{args.command}"](args, settings)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

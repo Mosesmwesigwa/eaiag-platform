@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Newsroom{% endblock %} | EAIAG</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--soft:light-dark(#f3f3f3,#1f1f1f);--ink:light-dark(#1d1d1b,#f5f5f5);--mute:light-dark(#575757,#b3b3b3);--line:light-dark(#e2e2e2,#333);--red:#db0011}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.15;margin:0 0 8px}
+a{color:inherit}.wrap{max-width:1200px;margin:0 auto;padding:16px max(16px,3vw)}
+header{background:#1d1d1b;color:#fff;border-bottom:5px solid var(--red)}header .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header a{text-decoration:none;padding:6px 8px}header b{font:700 20px "Inter Tight",sans-serif;margin-right:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs a{border:1.5px solid var(--line);padding:8px 12px;text-decoration:none}.tabs a.on{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.st{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft)}
+.pass{color:#0a7a52}.warn{color:#b35c00}.fail{color:var(--red);font-weight:600}
+.msg{background:var(--soft);border-left:5px solid var(--red);padding:10px 14px;margin:12px 0}
+form.grid{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,textarea,select{font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);background:var(--bg);color:inherit}
+button{font:inherit;font-weight:600;border:0;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.go{background:var(--red);color:#fff}button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);padding:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.sectors{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:400}.sectors label{display:flex;gap:6px;align-items:center;font-weight:400}
+.note{color:var(--mute);font-size:14px}.meter{height:10px;background:var(--line)}.meter i{display:block;height:100%;background:var(--red)}
+</style></head><body>
+<header><div class="wrap"><b>EAIAG newsroom</b><a href="/">Review queue</a><a href="/sources">Sources</a><span class="note" style="color:#c8c8c8">Signed in as {{ who }}</span></div></header>
+<main class="wrap">{% block main %}{% endblock %}</main></body></html>

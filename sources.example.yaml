@@ -1,0 +1,36 @@
+# EAIAG source registry. Copy to sources.yaml and edit.
+#
+# Add a source only after checking that its terms allow automated monitoring
+# and reuse of headlines and summaries with attribution. Record what you found
+# in permitted_use. Set active: false until that check is done.
+#
+# family: media | government | procurement | events | research | open_data | company | workshops | registry
+# kind: rss (other kinds are planned)
+
+sources:
+  - key: example-business-news
+    name: Example regional business news feed
+    url: https://example.com/business/feed.xml
+    kind: rss
+    family: media
+    publisher: Example Media Ltd
+    permitted_use: "TO CHECK: confirm the publisher's terms allow monitoring and short attributed summaries"
+    active: false
+
+  - key: example-procurement-notices
+    name: Example national procurement notices
+    url: https://example.org/tenders/rss
+    kind: rss
+    family: procurement
+    publisher: Example Public Procurement Authority
+    permitted_use: "TO CHECK: public notices; confirm reuse terms and link back to each official notice"
+    active: false
+
+  - key: example-university-research
+    name: Example university research news
+    url: https://example.edu/research/feed
+    kind: rss
+    family: research
+    publisher: Example University
+    permitted_use: "TO CHECK: research news feed; summaries with attribution and link"
+    active: false

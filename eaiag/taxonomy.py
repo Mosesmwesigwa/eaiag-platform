@@ -1,0 +1,117 @@
+"""Sectors, countries and the local keyword classifier.
+
+Classification runs locally and costs nothing, so every collected item is
+tagged before any paid AI call is considered.
+"""
+
+from __future__ import annotations
+
+import re
+
+# key -> (label, keywords). Keywords are matched as whole words, case-insensitive.
+SECTORS: dict[str, tuple[str, list[str]]] = {
+    "business": ("Business and finance", ["bank", "banking", "finance", "earnings", "profit", "revenue", "stock exchange", "listing", "merger", "acquisition", "sme", "trade finance", "central bank", "inflation", "currency"]),
+    "invest": ("Investment", ["investment", "investor", "fund", "equity", "private equity", "venture capital", "bond", "ipo", "pipeline", "capital raise", "investment promotion"]),
+    "transport": ("Transport and logistics", ["port", "railway", "rail", "airport", "airline", "logistics", "shipping", "corridor", "road", "highway", "freight", "cold chain", "trucking"]),
+    "realestate": ("Real estate", ["real estate", "property", "housing", "mixed-use", "office space", "developer", "construction", "residential", "commercial property"]),
+    "farming": ("Farming and agribusiness", ["agriculture", "agribusiness", "farm", "farmers", "crop", "harvest", "cocoa", "coffee", "tea", "horticulture", "livestock", "fertiliser", "fertilizer", "irrigation"]),
+    "land": ("Land", ["land", "land lease", "land title", "land rights", "titling", "tenure", "acreage"]),
+    "carbon": ("Carbon trade", ["carbon", "carbon credit", "carbon credits", "offset", "offsets", "emissions trading", "registry", "redd"]),
+    "tech": ("Technology and AI", ["technology", "tech", "artificial intelligence", "ai", "fintech", "startup", "start-up", "data centre", "data center", "software", "digital", "telecom", "broadband"]),
+    "minerals": ("Minerals and mining", ["mining", "mine", "minerals", "copper", "cobalt", "lithium", "gold", "graphite", "nickel", "refinery", "critical minerals"]),
+    "oil": ("Oil and gas", ["oil", "gas", "lng", "petroleum", "pipeline project", "upstream", "refining", "crude"]),
+    "energy": ("Energy and power", ["energy", "power", "electricity", "solar", "wind", "hydro", "geothermal", "mini-grid", "grid", "renewable", "battery", "hydrogen"]),
+    "tourism": ("Tourism and virtual tourism", ["tourism", "tourist", "travel", "hotel", "safari", "hospitality", "virtual tour", "virtual tourism"]),
+    "arts": ("Arts and virtual arts", ["art", "arts", "artist", "artists", "gallery", "exhibition", "digital art", "music", "film", "virtual art"]),
+    "environment": ("Environment and climate", ["environment", "climate", "conservation", "biodiversity", "restoration", "adaptation", "watershed", "pollution", "forest"]),
+    "manufacturing": ("Manufacturing", ["manufacturing", "factory", "industrial park", "textile", "assembly plant", "processing plant", "special economic zone"]),
+    "health": ("Health", ["health", "hospital", "pharmaceutical", "pharma", "medical", "vaccine", "clinic", "healthcare"]),
+    "education": ("Education and skills", ["education", "university", "scholarship", "skills", "training", "school", "research"]),
+    "sports": ("Sports business", ["sport", "sports", "stadium", "football", "athletics", "basketball", "league", "academy"]),
+    "culture": ("Culture and heritage", ["culture", "cultural", "heritage", "festival", "museum", "tradition", "craft"]),
+}
+
+# Sectors whose stories always need specialist sign-off before approval.
+SPECIALIST_SECTORS = {"land", "carbon"}
+SPECIALIST_KEYWORDS = ["allegation", "alleged", "fraud", "lawsuit", "dispute", "investment promotion", "guaranteed return", "evicted", "eviction"]
+
+REGIONS = ["East Africa", "West Africa", "Central Africa", "Southern Africa", "North Africa", "Worldwide to Africa"]
+
+COUNTRIES: dict[str, str] = {
+    # East Africa
+    "Kenya": "East Africa", "Uganda": "East Africa", "Rwanda": "East Africa", "Tanzania": "East Africa", "Burundi": "East Africa",
+    "South Sudan": "East Africa", "Ethiopia": "East Africa", "Somalia": "East Africa", "Djibouti": "East Africa", "Eritrea": "East Africa",
+    # West Africa
+    "Nigeria": "West Africa", "Ghana": "West Africa", "Senegal": "West Africa", "Côte d'Ivoire": "West Africa", "Ivory Coast": "West Africa",
+    "Benin": "West Africa", "Togo": "West Africa", "Mali": "West Africa", "Burkina Faso": "West Africa", "Niger": "West Africa",
+    "Guinea": "West Africa", "Sierra Leone": "West Africa", "Liberia": "West Africa", "Gambia": "West Africa", "Cabo Verde": "West Africa",
+    "Mauritania": "West Africa", "Guinea-Bissau": "West Africa",
+    # Central Africa
+    "DR Congo": "Central Africa", "Democratic Republic of the Congo": "Central Africa", "Cameroon": "Central Africa", "Gabon": "Central Africa",
+    "Chad": "Central Africa", "Central African Republic": "Central Africa", "Equatorial Guinea": "Central Africa", "Republic of the Congo": "Central Africa",
+    # Southern Africa
+    "South Africa": "Southern Africa", "Zambia": "Southern Africa", "Zimbabwe": "Southern Africa", "Mozambique": "Southern Africa",
+    "Malawi": "Southern Africa", "Botswana": "Southern Africa", "Namibia": "Southern Africa", "Angola": "Southern Africa",
+    "Lesotho": "Southern Africa", "Eswatini": "Southern Africa", "Madagascar": "Southern Africa", "Mauritius": "Southern Africa",
+    # North Africa
+    "Egypt": "North Africa", "Morocco": "North Africa", "Algeria": "North Africa", "Tunisia": "North Africa", "Libya": "North Africa", "Sudan": "North Africa",
+}
+
+ALIASES = {"Ivory Coast": "Côte d'Ivoire", "Democratic Republic of the Congo": "DR Congo", "DRC": "DR Congo"}
+
+STAGES = ["announced", "financing", "tender_open", "closed"]
+STAGE_LABELS = {"announced": "Announced", "financing": "Financing confirmed", "tender_open": "Tender open", "closed": "Closed or awarded", "": "News"}
+
+LABELS = {
+    "reported": ("Reported", "Summarised from a published source, attributed and linked. EAIAG has checked the summary against the source but has not confirmed the facts with the author."),
+    "contributor": ("Registered contributor", "Written by a contributor whose identity EAIAG has verified and who has accepted terms that make them responsible for the accuracy of their submissions."),
+    "company": ("Company or sponsored", "Supplied by a company or advertiser about its own business, and shown as such."),
+}
+
+OPPORTUNITY_WORDS = ["tender", "request for proposals", "rfp", "expression of interest", "call for", "prequalification", "deadline", "applications close", "bids close", "procurement", "invitation to bid", "grant", "scholarship", "open call"]
+
+
+def _pattern(words: list[str]) -> re.Pattern[str]:
+    escaped = sorted((re.escape(w) for w in words), key=len, reverse=True)
+    return re.compile(r"(?<![\w-])(" + "|".join(escaped) + r")(?![\w-])", re.IGNORECASE)
+
+
+_SECTOR_PATTERNS = {key: _pattern(words) for key, (_, words) in SECTORS.items()}
+_COUNTRY_PATTERN = _pattern(list(COUNTRIES) + list(ALIASES))
+_SPECIALIST_PATTERN = _pattern(SPECIALIST_KEYWORDS)
+_OPPORTUNITY_PATTERN = _pattern(OPPORTUNITY_WORDS)
+
+
+def sector_label(key: str) -> str:
+    return SECTORS[key][0] if key in SECTORS else key
+
+
+def classify_sectors(text: str, limit: int = 3) -> list[str]:
+    """Return up to `limit` sector keys, strongest match first."""
+    scores = {key: len(p.findall(text)) for key, p in _SECTOR_PATTERNS.items()}
+    ranked = sorted((k for k, v in scores.items() if v), key=lambda k: -scores[k])
+    return ranked[:limit]
+
+
+def find_countries(text: str) -> list[str]:
+    found: list[str] = []
+    for match in _COUNTRY_PATTERN.finditer(text):
+        name = match.group(0)
+        canonical = next((c for c in list(COUNTRIES) + list(ALIASES) if c.lower() == name.lower()), name)
+        canonical = ALIASES.get(canonical, canonical)
+        if canonical not in found:
+            found.append(canonical)
+    return found
+
+
+def region_for(countries: list[str]) -> str:
+    regions = [COUNTRIES[c] for c in countries if c in COUNTRIES]
+    return regions[0] if regions else "Worldwide to Africa"
+
+
+def needs_specialist(sectors: list[str], text: str) -> bool:
+    return bool(SPECIALIST_SECTORS.intersection(sectors)) or bool(_SPECIALIST_PATTERN.search(text))
+
+
+def is_opportunity(text: str) -> bool:
+    return bool(_OPPORTUNITY_PATTERN.search(text))
