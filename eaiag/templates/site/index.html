@@ -1,9 +1,26 @@
 {% extends "base.html" %}{% from "_card.html" import card %}
 {% block title %}EAIAG: business news and opportunities for Africa and the world{% endblock %}
 {% block main %}
-<section class="band"><div class="wrap">
- <h1>Latest from Africa and the world</h1>
- <p class="note" style="font-size:16px;max-width:70ch">AI collects and drafts, and an editor reviews every item before it appears. Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p>
+{% set country_count = briefs|map(attribute='countries')|sum(start=[])|unique|list|length %}
+<section class="hero" aria-labelledby="hero-title">
+ <canvas id="hero-net" aria-hidden="true"></canvas>
+ <div class="wrap hero-in">
+  <p class="kicker" data-reveal>AI-assisted · editor-reviewed · free</p>
+  <h1 id="hero-title" data-reveal>Africa&rsquo;s markets, connected to each other and to the world.</h1>
+  <p class="hero-sub" data-reveal>AI gathers business news, research and opportunities around the clock and drafts short briefs. An editor reviews every item before it appears. New editions every Tuesday and Friday at 07:00 East Africa Time.</p>
+  <div class="ticker" data-ticker data-reveal role="status" aria-live="off" data-steps="Collecting from approved sources|Removing duplicates and tagging sectors and countries|Ranking what matters for African business|Drafting short briefs with AI, from the source text only|Waiting for an editor to review and approve|Publishing Tuesday and Friday at 07:00 EAT"><span class="dot" aria-hidden="true"></span><span data-ticker-text>Collecting from approved sources</span></div>
+  <div class="stats">
+   <div data-reveal><b data-count="{{ briefs|length }}">{{ briefs|length }}</b><span>briefs on this page</span></div>
+   <div data-reveal><b data-count="{{ sectors|length }}">{{ sectors|length }}</b><span>sectors covered</span></div>
+   <div data-reveal><b data-count="{{ country_count }}">{{ country_count }}</b><span>countries in these briefs</span></div>
+   <div data-reveal><b>100%</b><span>reviewed by an editor</span></div>
+  </div>
+  <a class="cta" href="#latest" data-reveal>Read the latest briefs</a>
+ </div>
+</section>
+<section class="band" id="latest"><div class="wrap">
+ <h2 data-reveal>Latest from Africa and the world</h2>
+ <p class="note" style="font-size:16px;max-width:70ch">Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p>
  <div class="chips" role="group" aria-label="Filter by sector" id="chips">
   <button class="chip" type="button" data-sector="" aria-pressed="true">All sectors</button>
   {% for key, value in sectors.items() %}<button class="chip" type="button" data-sector="{{ key }}" aria-pressed="false">{{ value[0] }}</button>{% endfor %}

@@ -72,6 +72,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
 - Works well on phones and slow connections.
+- AI-first motion (owner, Dec 2026): the home page hero is a live network of African and world business hubs on a dotted map of Africa, with an AI pipeline ticker, count-up figures and scroll reveals (`eaiag/static/motion.js`, no external libraries). Inspired by immersive agency sites in technique only. Keep it light: it pauses off screen, and it turns off for readers who ask for reduced motion.
 
 **Stack (fits the US$30 a month budget)**
 - Python 3.11+ and SQLAlchemy, with SQLite for development and PostgreSQL in production.

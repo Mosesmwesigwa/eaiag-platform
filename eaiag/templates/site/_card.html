@@ -1,5 +1,5 @@
 {% macro card(b) -%}
-<article class="card" data-sectors="{{ b.sectors|join(' ') }}"><div class="top"></div><div class="in">
+<article class="card" data-reveal data-sectors="{{ b.sectors|join(' ') }}"><div class="top"></div><div class="in">
  <div class="meta">{% if b.sectors %}<span class="pill">{{ sector_label(b.sectors[0]) }}</span>{% endif %}<span>{{ b.countries|join(', ') or b.region }}</span>{% if b.stage %}<span>{{ stage_labels[b.stage] }}</span>{% endif %}</div>
  <h3><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a></h3>
  <p>{{ b.summary }}</p>
