@@ -151,11 +151,16 @@
     if (reduce) { running = false; frame(performance.now()); }
     else raf = requestAnimationFrame(frame);
 
-    var resizeTimer;
-    window.addEventListener("resize", function () {
+    var resizeTimer, lastW = W, lastH = H;
+    function rebuild() {
+      var r = canvas.getBoundingClientRect();
+      if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - lastH) < 2) return;
+      lastW = r.width; lastH = r.height;
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { build(); if (reduce) frame(performance.now()); }, 150);
-    });
+      resizeTimer = setTimeout(function () { build(); if (reduce) frame(performance.now()); }, 120);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(canvas);
+    else window.addEventListener("resize", rebuild);
     // Pause when the hero is off screen or the tab is hidden, to save battery and data.
     function setRunning(on) {
       if (reduce) return;
