@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>EAIAG</title><link>{{ site_url }}/</link><description>Business news and opportunities for Africa and the world</description><lastBuildDate>{{ now_rfc }}</lastBuildDate>
+{% for b, date in items %}<item><title>{{ b.headline }}</title><link>{{ site_url }}/brief/{{ b.id }}.html</link><guid>{{ site_url }}/brief/{{ b.id }}.html</guid><pubDate>{{ date }}</pubDate><description>{{ labels[b.label][0] }}. {{ b.summary }}</description></item>
+{% endfor %}</channel></rss>

@@ -5,6 +5,6 @@ venv/
 *.egg-info/
 .env
 *.db
-site/
+/site/
 logs/
 .pytest_cache/

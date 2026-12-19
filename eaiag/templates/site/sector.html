@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}{{ sector_label(key) }} | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap"><h1>{{ sector_label(key) }}</h1>
+<div class="grid" style="margin-top:20px">{% for b in briefs %}{{ card(b) }}{% else %}<p>No published briefs in this sector yet.</p>{% endfor %}</div>
+</div></section>
+{% endblock %}

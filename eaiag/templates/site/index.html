@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}EAIAG: business news and opportunities for Africa and the world{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap">
+ <h1>Latest from Africa and the world</h1>
+ <p class="note" style="font-size:16px;max-width:70ch">AI collects and drafts, and an editor reviews every item before it appears. Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p>
+ <div class="chips" role="group" aria-label="Filter by sector" id="chips">
+  <button class="chip" type="button" data-sector="" aria-pressed="true">All sectors</button>
+  {% for key, value in sectors.items() %}<button class="chip" type="button" data-sector="{{ key }}" aria-pressed="false">{{ value[0] }}</button>{% endfor %}
+ </div>
+ {% if briefs %}<div class="grid" id="feed">{% for b in briefs %}{{ card(b) }}{% endfor %}</div>
+ {% else %}<p>The first edition has not been published yet.</p>{% endif %}
+</div></section>
+<script>
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  const s = b.dataset.sector;
+  document.querySelectorAll('#feed .card').forEach(c => c.classList.toggle('hidden', !!s && !c.dataset.sectors.split(' ').includes(s)));
+});
+</script>
+{% endblock %}

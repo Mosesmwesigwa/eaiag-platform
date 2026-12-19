@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}EAIAG{% endblock %}</title>
+<meta name="description" content="{% block description %}Free, AI-assisted and editor-reviewed business news and opportunities for Africa and the world, twice a week.{% endblock %}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/site.css">
+<link rel="alternate" type="application/rss+xml" title="EAIAG" href="/feed.xml">
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="logo" href="/"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#db0011"/><path d="M7 24c6-10 16-10 22-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="14" r="3" fill="#fff"/><circle cx="26" cy="11" r="3" fill="#1d1d1b"/></svg><span>EAIAG<small>Business intelligence network</small></span></a>
+ <nav class="main" aria-label="Main"><a href="/">Newsfeed</a><a href="/editions.html">Editions</a><a href="/opportunities.html">Opportunities</a><a href="/standards.html">Standards</a></nav>
+</div></header>
+<div class="strip"><div class="wrap">New editions every Tuesday and Friday at 07:00 East Africa Time. Every item is reviewed by an editor and labelled by origin.</div></div>
+<main>{% block main %}{% endblock %}</main>
+<footer class="band"><div class="wrap">
+ <div><h3>EAIAG</h3><p>A free, AI-assisted and editor-reviewed business publication connecting African markets with each other and with the world.</p></div>
+ <div><h3>Our standards</h3><p>AI assistance is disclosed. Every item is labelled Reported, Registered contributor, or Company or sponsored. Responsibility for reported facts stays with the original publisher. <a href="/standards.html">Read more</a></p></div>
+ <div><h3>Corrections</h3><p>Found an error? Corrections are logged publicly on the standards page.</p></div>
+</div></footer>
+</body>
+</html>

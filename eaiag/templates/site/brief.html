@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ brief.headline }} | EAIAG{% endblock %}
+{% block description %}{{ brief.summary }}{% endblock %}
+{% block main %}
+<article class="band"><div class="wrap article">
+ <div class="meta">{% for s in brief.sectors %}<a class="pill" href="/sector/{{ s }}.html">{{ sector_label(s) }}</a>{% endfor %}<span>{{ brief.countries|join(', ') or brief.region }}</span></div>
+ <h1 style="margin-top:12px">{{ brief.headline }}</h1>
+ <p class="lede">{{ brief.summary }}</p>
+ <p class="note"><span class="label {{ brief.label }}">{{ labels[brief.label][0] }}.</span> {{ labels[brief.label][1] }}</p>
+ <div class="three">
+  <div><h3>Reported fact</h3>{{ brief.reported_fact }}</div>
+  <div><h3>Company or official claim</h3>{{ brief.claim or 'None stated.' }}</div>
+  <div><h3>Our analysis</h3>{{ brief.analysis }}</div>
+ </div>
+ {% if brief.stage %}<p><strong>Stage:</strong> {{ stage_labels[brief.stage] }}</p>{% endif %}
+ {% if brief.deadline %}<p class="deadline">Closes {{ brief.deadline|day }}</p><p class="note">{{ brief.deadline_note }} Always confirm on the official notice before applying.</p>{% endif %}
+ <h2 style="font-size:20px;margin-top:20px">Sources</h2>
+ <ul class="links">{% for s in brief.sources %}<li><a href="{{ s.url }}" rel="noopener">{{ s.title }}</a><br><span class="note">{{ s.publisher }}</span></li>{% endfor %}</ul>
+ {% if brief.explore_links %}<h2 style="font-size:20px;margin-top:20px">Explore further</h2>
+ <ul class="links explore">{% for l in brief.explore_links %}<li><a href="{{ l.url }}" rel="noopener">{{ l.title }}</a>{% if l.kind %}<br><span class="note">{{ l.kind }}</span>{% endif %}</li>{% endfor %}</ul>
+ <p class="note">Added by the editor for context. Not sources for this brief.</p>{% endif %}
+ {% if brief.corrections %}<h2 style="font-size:20px;margin-top:20px">Corrections</h2><ul class="links">{% for c in brief.corrections %}<li>{{ c.date }}: {{ c.text }}</li>{% endfor %}</ul>{% endif %}
+ <p class="note" style="margin-top:24px">Approved by an EAIAG editor on {{ brief.approved_at|eat }}. AI-assisted draft.</p>
+</div></article>
+{% endblock %}

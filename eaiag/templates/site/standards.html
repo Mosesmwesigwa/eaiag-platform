@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Standards and corrections | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap article"><h1>Our standards</h1>
+<p class="lede">EAIAG gathers from published sources around the world. AI drafts briefs, and an editor reviews every item before it is published.</p>
+<p>EAIAG cannot ask most sources to confirm that their news is authentic. Its checks confirm that a summary faithfully reflects what was published, that links work and that deadlines are current. Responsibility for the underlying facts stays with the original publisher. Every item carries one of three labels:</p>
+<ul class="links">{% for key, value in labels.items() %}<li><span class="label {{ key }}">{{ value[0] }}.</span> {{ value[1] }}</li>{% endfor %}</ul>
+<p>Sponsors are labelled. Sales and advisory staff cannot approve, edit or rank coverage. Stories about land rights, carbon claims, allegations and investment promotions get specialist review.</p>
+<h2 style="margin-top:28px">Corrections</h2>
+{% for b in corrected %}{% for c in b.corrections %}<div class="ed-item"><span class="note">{{ c.date }}</span><div><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a><p class="note">{{ c.text }}</p></div></div>{% endfor %}{% else %}<p>No corrections so far.</p>{% endfor %}
+</div></section>
+{% endblock %}
