@@ -18,6 +18,7 @@ dependencies = [
   "uvicorn>=0.29",
   "python-multipart>=0.0.9",
   "pyyaml>=6.0",
+  "tzdata>=2024.1",  # time zone data for Windows and slim Linux images
 ]
 
 [project.optional-dependencies]
