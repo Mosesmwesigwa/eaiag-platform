@@ -22,7 +22,7 @@ Cloudflare comes in at launch, when the domain is ready. It isn't part of the te
 - The card is only checked, not charged. **Never press "Upgrade to Pay As You Go".** Free Tier accounts can't be billed. Upgraded ones can.
 - Don't build on the US$300 trial credit. Use only shapes and services marked **Always Free eligible**.
 - Always Free in 2026: Ampere A1 up to **2 OCPU and 12 GB memory in total**, two `VM.Standard.E2.1.Micro` (1 GB each), 200 GB of boot and block storage, 20 GB object storage.
-- The home region is fixed at sign-up. The owner chose **Germany Central (Frankfurt)** (Dec 2026).
+- The home region is fixed at sign-up. The owner chose **UK South (London)** (Dec 2026).
 - Oracle may reclaim an Always Free VM that stays almost idle for 7 days. Collection every 3 hours keeps it lightly busy. Off-server backups mean a lost VM can be rebuilt.
 - There is no uptime guarantee or support on Always Free. Fine for testing and the pilot. Plan paid hosting once EAIAG earns.
 
