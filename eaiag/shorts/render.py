@@ -230,7 +230,7 @@ class Painter:
             for line in _wrap(d, scene.sub, self.f("Inter-Regular.otf", 44), w - 2 * pad):
                 d.text((pad, sub_top), line, font=self.f("Inter-Regular.otf", 44), fill=INK)
                 sub_top += int(60 * u)
-        else:  # source or end card
+        else:  # end card
             font = self.f("InterDisplay-Bold.otf", 64 if scene.kind == "end" else 56)
             for line in _wrap(d, scene.text, font, width):
                 d.text((pad, top), line, font=font, fill=ink)
@@ -286,16 +286,12 @@ def post_text(plan: ShortPlan, channel: str, site_url: str) -> str:
     tags += ["#" + "".join(p.title() for p in taxonomy.sector_label(s).replace("and", " ").split()) for s in lead.sectors[:1]]
     tags += ["#" + c.replace(" ", "").replace("'", "") for c in lead.countries[:2]]
     link = brief_link(site_url, lead.id, channel, f"short-{plan.key}")
-    sources = "; ".join(f"{(s.get('publisher') or s.get('title') or '').strip()} {s.get('url', '')}".strip()
-                        for s in (lead.sources or [])[:2] if str(s.get("url", "")).startswith(("http://", "https://")))
-    label = "Reported: summarised from a published source, attributed and linked. The facts are the original publisher's."
+    label = "Reported. Summary by EAIAG. Read the full story on eaiag.com."
     if channel == "x":  # 280 characters: headline, link and label only
         short = lead.headline if len(lead.headline) <= 150 else lead.headline[:147] + "…"
-        return f"{short}\n{link}\nReported. Source linked on EAIAG.\n{' '.join(tags[:3])}"
+        return f"{short}\n{link}\nReported. Full story on EAIAG.\n{' '.join(tags[:3])}"
     parts = [f"{plan.slot.segment}: {body}", f"Read more: {link}",
              f"Free newsletter, Tuesdays and Fridays: {site_url.rstrip('/')}/newsletter"]
-    if sources:
-        parts.append(f"Original source: {sources}")
     parts += [label, " ".join(tags)]
     return "\n\n".join(parts)
 
@@ -319,7 +315,7 @@ def render_plan(plan: ShortPlan, out_root: Path, site_url: str, aspects: list[st
             durations = []
             clock = 0.0
             for i, scene in enumerate(plan.scenes):
-                with_qr = qr if scene.kind in ("source", "end") else None
+                with_qr = qr if scene.kind == "end" else None
                 times = [(f + 1) / FPS for f in range(INTRO_FRAMES)]
                 held = INTRO_FRAMES / FPS
                 while held + 1 / HOLD_FPS < scene.seconds:
@@ -347,7 +343,7 @@ def render_plan(plan: ShortPlan, out_root: Path, site_url: str, aspects: list[st
         qr = _qr(qr_link, int(300 * painter.u))
         slides = plan.scenes[:8]
         for i, scene in enumerate(slides):
-            painter.frame(plan, scene, i, len(slides), 1.0, qr if scene.kind in ("source", "end") else None) \
+            painter.frame(plan, scene, i, len(slides), 1.0, qr if scene.kind == "end" else None) \
                 .save(out / f"carousel-{i + 1}.png")
         files["carousel"] = [f"carousel-{i + 1}.png" for i in range(len(slides))]
     for channel in CHANNELS:

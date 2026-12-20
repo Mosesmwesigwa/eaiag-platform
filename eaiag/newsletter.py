@@ -96,7 +96,7 @@ def edition_mail(settings, edition: Edition, briefs: list[Brief], sub: Subscribe
     lines = [f"EAIAG {day} edition: {edition.focus}", ""]
     for b in ordered:
         lines += [b.headline, b.summary, f"{settings.site_url}/brief/{b.id}.html", ""]
-    lines += ["Reported items are summarised from published sources. EAIAG has not confirmed the facts with the authors.",
+    lines += ["AI-assisted and editor-reviewed. Read each full story on eaiag.com.",
               f"Unsubscribe: {unsub}"]
     subject = f"EAIAG {day}: {ordered[0].headline}" if ordered else f"EAIAG {day} edition"
     headers = {"List-Unsubscribe": f"<{unsub}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
