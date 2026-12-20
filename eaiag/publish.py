@@ -135,6 +135,9 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
         from .config import get_settings
         public_url = get_settings().public_url
     env.globals["public_url"] = public_url.rstrip("/")
+    from . import ads as ads_module
+    env.globals["ads"] = ads_module.placements(ads_module.running(session, now.astimezone(EAT).date()))
+    env.globals["ad_link"] = lambda ad, via="web": ads_module.go_url(public_url, ad, via)
     site_dir.mkdir(parents=True, exist_ok=True)
     briefs = session.scalars(select(Brief).where(Brief.status == "published").order_by(Brief.approved_at.desc())).all()
     editions = session.scalars(select(Edition).order_by(Edition.published_at.desc())).all()

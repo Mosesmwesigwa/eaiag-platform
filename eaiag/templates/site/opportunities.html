@@ -2,6 +2,7 @@
 {% block title %}Opportunities | EAIAG{% endblock %}
 {% block main %}
 <section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Deal flow</p><h1>Opportunities and pipelines</h1></div><p class="note">Projects, tenders and calls, nearest deadline first. Always apply through the official notice linked from each brief.</p></div>
+{% from "_ad.html" import slot %}{{ slot(ads.get('opportunities')) }}
 <div class="grid">{% for b in briefs if not b.deadline or b.deadline >= today %}{{ card(b) }}{% else %}<p>No open opportunities right now.</p>{% endfor %}</div>
 </div></section>
 {% endblock %}

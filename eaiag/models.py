@@ -221,3 +221,34 @@ class AlertSend(Base):
     brief_ids: Mapped[list] = mapped_column(JSON, default=list)
     message_id: Mapped[str] = mapped_column(String(200), default="")
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Ad(Base):
+    """A labelled sponsor placement. Ads never affect which stories are chosen or how they rank."""
+
+    __tablename__ = "ads"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(16), unique=True, index=True)  # used in /go/<code> and QR codes
+    advertiser: Mapped[str] = mapped_column(String(120))
+    title: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(String(300), default="")
+    url: Mapped[str] = mapped_column(String(500))  # can change at any time; printed QR codes keep working
+    slot: Mapped[str] = mapped_column(String(20), default="home")  # home | sector | opportunities | newsletter
+    sector: Mapped[str] = mapped_column(String(40), default="")
+    package: Mapped[str] = mapped_column(String(40), default="")  # e.g. single edition, monthly, sector partner
+    price_usd: Mapped[int] = mapped_column(Integer, default=0)
+    starts: Mapped[date | None] = mapped_column(Date, nullable=True)
+    ends: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft | live | paused | ended
+    created_by: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AdClick(Base):
+    """One click or QR scan. No reader details are stored: only when, and through which channel."""
+
+    __tablename__ = "ad_clicks"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ad_id: Mapped[int] = mapped_column(ForeignKey("ads.id"), index=True)
+    via: Mapped[str] = mapped_column(String(20), default="web")  # web | qr | email | social
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

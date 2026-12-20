@@ -19,12 +19,13 @@ dependencies = [
   "python-multipart>=0.0.9",
   "pyyaml>=6.0",
   "tzdata>=2024.1",  # time zone data for Windows and slim Linux images
+  "segno>=1.6",  # QR codes for ads and Shorts
 ]
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.1"]
-shorts = ["pillow>=10", "segno>=1.6"]  # plus the free ffmpeg program
-dev = ["pytest>=8", "pillow>=10", "segno>=1.6"]
+shorts = ["pillow>=10"]  # plus the free ffmpeg program
+dev = ["pytest>=8", "pillow>=10"]
 
 [project.scripts]
 eaiag = "eaiag.cli:main"
