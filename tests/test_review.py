@@ -1,0 +1,48 @@
+from datetime import datetime, timezone
+
+from sqlalchemy import select
+
+from eaiag.db import session_scope
+from eaiag.models import Brief, Edition
+from eaiag.review import approve_waiting, build_preview, parse_ids
+
+TUESDAY = datetime(2026, 12, 22, 4, 0, tzinfo=timezone.utc)
+SRC = [{"title": "SAMPLE source", "url": "https://news.example.com/a"}]
+
+
+def _add(db_url, **extra):
+    with session_scope(db_url) as s:
+        b = Brief(headline=extra.pop("headline", "SAMPLE: draft"), summary="SAMPLE summary.", sectors=["farming"],
+                  countries=["Kenya"], region="East Africa", sources=SRC, checks=[], label="reported", **extra)
+        s.add(b)
+        s.flush()
+        return b.id
+
+
+def test_preview_changes_nothing(db_url, tmp_path):
+    ok = _add(db_url, headline="SAMPLE: ready")
+    special = _add(db_url, headline="SAMPLE: land", needs_specialist=True)
+    out = tmp_path / "review"
+    assert build_preview(db_url, out, "https://eaiag.example", kind="tue", now=TUESDAY) == 2
+    assert "SAMPLE: ready" in (out / "index.html").read_text(encoding="utf-8")
+    page = (out / "review.html").read_text(encoding="utf-8")
+    assert "needs specialist sign-off" in page and "noindex" in page
+    assert "Disallow: /" in (out / "robots.txt").read_text(encoding="utf-8")
+    with session_scope(db_url) as s:
+        assert {b.status for b in s.scalars(select(Brief))} == {"pending"}
+        assert s.scalar(select(Edition)) is None
+    assert ok and special
+
+
+def test_owner_approves_with_holds_and_sign_off(db_url):
+    a = _add(db_url)
+    held = _add(db_url)
+    land = _add(db_url, needs_specialist=True)
+    land2 = _add(db_url, needs_specialist=True)
+    with session_scope(db_url) as s:
+        r = approve_waiting(s, "owner", parse_ids(f"{held}"), parse_ids(f" {land} "))
+    assert sorted(r.approved) == sorted([a, land])
+    assert dict(r.held).keys() == {held, land2}
+    with session_scope(db_url) as s:
+        assert s.get(Brief, a).approved_by == "owner"
+        assert s.get(Brief, held).status == "pending"
