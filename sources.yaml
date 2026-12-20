@@ -1437,3 +1437,49 @@ sources:
     checked: '2026-12-19'
     permitted_use: Paywalled. Do not collect.
 
+  # Inactive research candidates only
+  - key: crossref
+    name: Crossref works
+    url: https://api.crossref.org/works
+    family: research
+    kind: offline
+    tier: later
+    active: false
+    status: check_terms
+    permitted_use: No collection. Review commercial terms, access and cost first.
+  - key: openalex
+    name: OpenAlex works
+    url: https://api.openalex.org/works
+    family: research
+    kind: offline
+    tier: later
+    active: false
+    status: check_terms
+    permitted_use: No collection. Review commercial terms, access and cost first.
+  - key: usgs-minerals
+    name: USGS mineral statistics
+    url: https://www.usgs.gov/centers/national-minerals-information-center
+    family: research
+    kind: offline
+    tier: later
+    active: false
+    status: check_terms
+    permitted_use: No collection. Review commercial terms, access and cost first.
+  - key: wikidata
+    name: Wikidata geographic metadata
+    url: https://www.wikidata.org
+    family: open_data
+    kind: offline
+    tier: later
+    active: false
+    status: check_terms
+    permitted_use: No collection. Review commercial terms, access and cost first.
+  - key: reddit-leads
+    name: Reddit commercial permission review
+    url: https://redditinc.com/policies/developer-terms
+    family: media
+    kind: offline
+    tier: later
+    active: false
+    status: check_terms
+    permitted_use: No collection. Review commercial terms, access and cost first.

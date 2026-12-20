@@ -157,7 +157,7 @@ class Drafter:
             analysis=data["analysis"].strip(),
             sectors=sectors,
             countries=countries,
-            region=taxonomy.region_for(countries),
+            region=taxonomy.region_for(countries, f"{item.title} {item.summary}"),
             stage=data["stage"],
             deadline=parse_deadline(data["deadline"]),
             deadline_note=data["deadline_note"].strip(),
