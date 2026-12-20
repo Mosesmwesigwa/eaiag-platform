@@ -49,7 +49,7 @@ def score_item(title: str, summary: str, sectors: list[str], countries: list[str
     text = f"{title} {summary}"
     score = 0.0
     score += 2.0 * min(len(sectors), 2)
-    score += 1.5 if countries else 0.0
+    score += 1.5 if countries else (1.0 if taxonomy.africa_region(text) else 0.0)
     score += 3.0 if taxonomy.is_opportunity(text) else 0.0
     score += 1.0 if re.search(r"(US\$|USD|\$|€|£|KES|UGX|NGN|ZAR)\s?\d", text) else 0.0
     if published:
@@ -98,6 +98,9 @@ class Collector:
     def collect_source(self, source: Source, now: datetime | None = None) -> CollectResult:
         now = now or datetime.now(timezone.utc)
         result = CollectResult(source.key)
+        if not source.active:
+            result.error = "inactive source"
+            return result
         if source.kind != "rss":
             result.error = f"kind {source.kind} is not supported yet"
             return result
@@ -134,7 +137,7 @@ class Collector:
             item = Item(
                 source_id=source.id, url=url, title=title, summary=summary, published_at=published,
                 collected_at=now, content_hash=digest, sectors=sectors, countries=countries,
-                region=taxonomy.region_for(countries),
+                region=taxonomy.region_for(countries, text),
                 score=score_item(title, summary, sectors, countries, published, now),
                 status="duplicate" if digest in recent_hashes else "new",
             )
@@ -161,13 +164,29 @@ class Collector:
 def shortlist(session: Session, limit: int, min_score: float = 3.0) -> list[Item]:
     """Mark the best new items for drafting. Items with no sector are skipped."""
     candidates = session.scalars(
-        select(Item).where(Item.status == "new").order_by(Item.score.desc(), Item.collected_at.desc())
+        select(Item).join(Source).where(Source.active.is_(True), Item.status == "new").order_by(Item.score.desc(), Item.collected_at.desc())
     ).all()
+    from .discovery import fingerprint
+    seen = set()
     chosen = []
     for item in candidates:
+        text = f"{item.title} {item.summary}"
+        region = taxonomy.africa_region(text)
+        if not region:
+            item.status = "skipped"
+            continue
+        item.region = region
+        item.countries = taxonomy.find_countries(text)
+        item.sectors = taxonomy.classify_sectors(text)
         if not item.sectors or item.score < min_score:
             item.status = "skipped"
             continue
+        key = fingerprint(item.title)
+        if key and key in seen:
+            item.status = "duplicate"
+            continue
+        if key:
+            seen.add(key)
         if len(chosen) < limit:
             item.status = "shortlisted"
             chosen.append(item)

@@ -52,7 +52,9 @@ def _check_optional(entry: dict) -> None:
     status = entry.get("status")
     if status is not None and status not in STATUSES:
         raise SourceError(f"Source {key} has unknown status {status}")
-    if entry.get("active", True) and status is not None and status not in COLLECTABLE:
+    if not isinstance(entry.get("active", False), bool):
+        raise SourceError(f"Source {key} requires a boolean active flag")
+    if entry.get("active") and (status not in COLLECTABLE or entry.get("tier") != "pilot"):
         raise SourceError(f"Source {key} is active but its status is {status}; only approved or summary_only sources may be collected")
     unknown = [s for s in entry.get("sectors", []) if s not in taxonomy.SECTORS]
     if unknown:
@@ -83,7 +85,7 @@ def sync_sources(session: Session, path: Path) -> tuple[int, int]:
         source.family = entry.get("family", "media")
         source.publisher = entry.get("publisher", entry["name"])
         source.permitted_use = entry["permitted_use"]
-        source.active = bool(entry.get("active", True))
+        source.active = bool(entry.get("active", False))
     for leftover in existing.values():
         leftover.active = False
     return added, updated

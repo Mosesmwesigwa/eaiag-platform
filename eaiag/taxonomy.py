@@ -78,6 +78,36 @@ COUNTRIES: dict[str, str] = {
 
 ALIASES = {"Ivory Coast": "Côte d'Ivoire", "Democratic Republic of the Congo": "DR Congo", "DRC": "DR Congo"}
 
+COUNTRIES.update({"Comoros": "East Africa", "Seychelles": "East Africa",
+                  "São Tomé and Príncipe": "Central Africa"})
+ALIASES.update({"Cape Verde": "Cabo Verde", "Sao Tome and Principe": "São Tomé and Príncipe",
+                "Côte d’Ivoire": "Côte d'Ivoire", "RD Congo": "DR Congo"})
+# Cities and demonyms are hints for editors, never evidence of eligibility.
+for country, names in {
+    "Kenya": "Kenyan|Kenyans|Nairobi|Mombasa|Kisumu",
+    "Uganda": "Ugandan|Ugandans|Kampala|Entebbe|Jinja|Ouganda",
+    "Rwanda": "Rwandan|Rwandans|Kigali", "Tanzania": "Tanzanian|Dar es Salaam|Zanzibar|Tanzanie",
+    "Nigeria": "Nigerian|Nigerians|Lagos|Abuja|Nigéria", "Ghana": "Ghanaian|Accra|Kumasi",
+    "South Africa": "South African|Johannesburg|Cape Town|Durban|Afrique du Sud|África do Sul",
+    "Ethiopia": "Ethiopian|Addis Ababa", "Senegal": "Senegalese|Dakar|Sénégal",
+    "Egypt": "Egyptian|Cairo|Égypte", "Morocco": "Moroccan|Casablanca|Maroc",
+    "DR Congo": "Kinshasa|Lubumbashi", "Zambia": "Zambian|Lusaka",
+    "Angola": "Angolan|Luanda", "Mozambique": "Mozambican|Maputo|Moçambique",
+    "Côte d'Ivoire": "Abidjan|Ivorian", "Cameroon": "Cameroonian|Douala|Cameroun",
+    "Zimbabwe": "Zimbabwean|Harare", "Tunisia": "Tunisian|Tunis",
+}.items():
+    ALIASES.update(dict.fromkeys(names.split("|"), country))
+
+for sector, terms in {
+    "transport": "transport|logistique|transporte|reli|warehousing|logística",
+    "invest": "investissement|investissements|investimento|uwekezaji|financing",
+    "business": "trade|commerce|biashara|comércio",
+    "minerals": "mines|mineração|madini", "oil": "pétrole|petróleo|offshore gas",
+    "realestate": "immobilier|habitação|nyumba", "sports": "sponsorship|broadcast rights",
+    "farming": "agricultura|kilimo", "energy": "énergie|energia|nishati",
+}.items():
+    SECTORS[sector][1].extend(terms.split("|"))
+
 STAGES = ["announced", "financing", "tender_open", "closed"]
 STAGE_LABELS = {"announced": "Announced", "financing": "Financing confirmed", "tender_open": "Tender open", "closed": "Closed or awarded", "": "News"}
 
@@ -114,6 +144,7 @@ def classify_sectors(text: str, limit: int = 3) -> list[str]:
 
 def find_countries(text: str) -> list[str]:
     found: list[str] = []
+    text = re.sub(r"Papua New Guinea|New Guinea|Guinea pig[s]?", "", text, flags=re.I)
     for match in _COUNTRY_PATTERN.finditer(text):
         name = match.group(0)
         canonical = next((c for c in list(COUNTRIES) + list(ALIASES) if c.lower() == name.lower()), name)
@@ -123,9 +154,34 @@ def find_countries(text: str) -> list[str]:
     return found
 
 
-def region_for(countries: list[str]) -> str:
+_AREAS = {
+    "East Africa": ["EAC", "IGAD", "Horn of Africa", "East Africa", "East African", "Afrique de l’Est"],
+    "West Africa": ["ECOWAS", "CEDEAO", "West Africa", "West African", "Afrique de l’Ouest"],
+    "Southern Africa": ["SADC", "Southern Africa"],
+    "Central Africa": ["ECCAS", "CEEAC", "Central Africa"],
+    "North Africa": ["North Africa", "North African", "Maghreb"],
+    "Africa": ["Africa", "African", "Afrique", "África", "Afrika", "COMESA", "AfCFTA",
+               "ZLECAf", "Afreximbank", "AfDB", "Pan-African", "Africa-wide"],
+}
+_AREA_PATTERNS = {area: _pattern(names) for area, names in _AREAS.items()}
+REGIONS.append("Africa")
+
+
+def africa_region(text: str) -> str | None:
+    countries = find_countries(text)
+    if countries:
+        return COUNTRIES[countries[0]]
+    for area, pattern in _AREA_PATTERNS.items():
+        if pattern.search(text):
+            return area
+    if re.search(r"\bCAF\b", text) and re.search(r"football|champions league|AFCON", text, re.I):
+        return "Africa"
+    return None
+
+
+def region_for(countries: list[str], text: str = "") -> str:
     regions = [COUNTRIES[c] for c in countries if c in COUNTRIES]
-    return regions[0] if regions else "Worldwide to Africa"
+    return regions[0] if regions else (africa_region(text) or "Worldwide to Africa")
 
 
 def needs_specialist(sectors: list[str], text: str) -> bool:

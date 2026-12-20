@@ -25,6 +25,19 @@ def cmd_sources(args, settings) -> int:
     return 0
 
 
+def cmd_health(args, settings):
+    from datetime import datetime, timezone
+    from sqlalchemy import select
+    from .models import Source
+    from .discovery import health
+
+    with session_scope(settings.database_url) as s:
+        now = datetime.now(timezone.utc)
+        for source in s.scalars(select(Source).order_by(Source.key)):
+            print(source.key, health(source, now))
+    return 0
+
+
 def cmd_collect(args, settings) -> int:
     from .collect import Collector
 
@@ -104,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init", help="create the database tables")
     sub.add_parser("sources", help="load sources.yaml into the database")
+    sub.add_parser("health", help="inspect source collection status without fetching feeds")
     sub.add_parser("collect", help="collect new items from active sources")
     p = sub.add_parser("draft", help="shortlist the best items and draft briefs with Claude")
     p.add_argument("--limit", type=int, default=0)
