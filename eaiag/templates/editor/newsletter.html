@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Newsletter{% endblock %}
+{% block main %}
+<h1>Newsletter</h1>
+<p class="note">Sending is <strong>{{ 'on' if sending else 'off' }}</strong>{% if not sending %}: editions are written to the email outbox for checking, and nothing reaches readers until the owner sets EAIAG_NEWSLETTER_SENDING=on{% endif %}. Daily limit: {{ limit }} emails (Brevo free tier).</p>
+<div class="panel"><h3>Readers</h3><p>Subscribed: <strong>{{ counts.get('subscribed', 0) }}</strong> · Unsubscribed: {{ counts.get('unsubscribed', 0) }}</p>
+{% if counts.get('subscribed', 0) > limit %}<p class="warn">More readers than one day's free sends: each edition will take more than a day to go out. Plan a paid Brevo tier once EAIAG earns.</p>{% endif %}</div>
+<h2>Editions</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>Edition</th><th>Sent</th><th>Opened</th><th>Clicked</th><th>Bounced</th><th>Most clicked</th></tr></thead><tbody>
+{% for r in stats %}<tr><td>{{ r.slug }}</td><td>{{ r.sent }}{% if r.failed %} <span class="fail">({{ r.failed }} failed)</span>{% endif %}</td>
+<td>{{ (r.opened * 100 // r.sent) if r.sent else 0 }}%</td><td>{{ (r.clicked * 100 // r.sent) if r.sent else 0 }}%</td><td>{{ r.bounced }}</td>
+<td class="note">{% for link, n in r.top_links %}{{ link }} ({{ n }})<br>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="6">No editions sent yet.</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">Opens are a rough guide: some mail apps load images automatically or block them. Clicks are more reliable.</p>
+{% if hook %}<div class="panel"><h3>Brevo webhook</h3><p class="note">In Brevo, add a transactional webhook for delivered, opened, click, hard bounce, spam and unsubscribed events, pointing to:</p><p><code>{{ hook }}</code></p></div>{% endif %}
+{% endblock %}

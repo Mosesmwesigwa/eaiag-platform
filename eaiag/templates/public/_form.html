@@ -1,0 +1,10 @@
+<form class="signup" method="post" action="/subscribe">
+ <p class="lede">Free. Tuesdays and Fridays at 07:00 East Africa Time. Pick your sectors and countries and they come first.</p>
+ <label>Email <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+ <label>Name (optional) <input type="text" name="name" maxlength="100" autocomplete="name"></label>
+ <fieldset><legend>Sectors (optional)</legend>{% for key, (label, _) in sectors.items() %}<label class="chk"><input type="checkbox" name="sectors" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
+ <fieldset><legend>Countries (optional)</legend>{% for c in countries %}<label class="chk"><input type="checkbox" name="countries" value="{{ c }}"> {{ c }}</label>{% endfor %}</fieldset>
+ <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+ <button class="btn" type="submit">Subscribe</button>
+ <p class="note">Unsubscribe any time with one click. <a href="{{ site_url }}/privacy.html">Privacy</a></p>
+</form>

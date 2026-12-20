@@ -1,7 +1,7 @@
 """EAIAG Shorts: the daily plan and the script for each short video.
 
 Shorts are cut only from briefs an editor has already approved and published. Every
-line on screen comes from the published brief (headline, summary, deadline, sources),
+line on screen comes from the published brief (headline, summary, deadline),
 so nothing new is written, no figures are invented and no AI credits are spent.
 """
 
@@ -51,7 +51,7 @@ SECTOR_ORDER = list(taxonomy.SECTORS)
 
 @dataclass
 class Scene:
-    kind: str  # title | point | deadline | source | end
+    kind: str  # title | point | deadline | end
     text: str
     sub: str = ""
     seconds: float = 3.0
@@ -89,15 +89,6 @@ def _clip(text: str, words: int) -> str:
     return text if len(parts) <= words else " ".join(parts[:words]).rstrip(",;:") + "…"
 
 
-def _publishers(brief: Brief) -> str:
-    names = []
-    for s in brief.sources or []:
-        name = (s.get("publisher") or s.get("title") or "").strip()
-        if name and name not in names:
-            names.append(name)
-    return ", ".join(names[:2]) or "the original publisher"
-
-
 def _where(brief: Brief) -> str:
     return ", ".join(brief.countries[:2]) if brief.countries else (brief.region or "")
 
@@ -114,11 +105,9 @@ def build_scenes(plan: ShortPlan) -> list[Scene]:
         if brief.deadline:
             note = brief.deadline_note or "Check the official notice for the time and how to apply."
             scenes.append(Scene("deadline", f"Closes {brief.deadline.strftime('%d %B %Y')}", _clip(note, 18)))
-        scenes.append(Scene("source", f"Source: {_publishers(brief)}",
-                            "Reported. Summary by EAIAG. The facts are the original publisher's."))
-    scenes.append(Scene("end", "Read the full brief at eaiag.com", "Free business intelligence for Africa and the world"))
-    # Share the time: titles and points get more, source and end cards stay short.
-    weights = {"title": 1.3, "point": 1.6, "deadline": 1.3, "source": 0.8, "end": 0.9}
+    scenes.append(Scene("end", "Read the full brief at eaiag.com", "Get the free newsletter: eaiag.com/newsletter"))
+    # Share the time: titles and points get more, the end card stays short.
+    weights = {"title": 1.3, "point": 1.6, "deadline": 1.3, "end": 0.9}
     scale = total / sum(weights[s.kind] for s in scenes)
     for s in scenes:
         s.seconds = round(weights[s.kind] * scale, 2)

@@ -23,11 +23,11 @@ Each short is written to `shorts/<date>-<time>/`:
 - `video-9x16.mp4` (TikTok, Reels, YouTube Shorts, WhatsApp Status), `video-1x1.mp4` (LinkedIn, Facebook) and `video-16x9.mp4` (YouTube, the website)
 - `captions.srt`, burned-in text already matches it
 - `carousel-1.png` to `carousel-8.png` for Instagram and LinkedIn
-- `post-<channel>.txt` for YouTube, TikTok, Instagram, Facebook, LinkedIn, X and WhatsApp: EAIAG's summary in up to 100 words, a tracked link to the brief (`utm_source=<channel>`), the original source link, the Reported label and hashtags. The X version fits 280 characters.
+- `post-<channel>.txt` for YouTube, TikTok, Instagram, Facebook, LinkedIn, X and WhatsApp: EAIAG's summary in up to 100 words, a tracked link to the full story on eaiag.com (`utm_source=<channel>`), the Reported label and hashtags. Posts don't name or link sources: readers find them on the brief page. The X version fits 280 characters.
 - `voiceover-script.txt` for anyone who records a voice track
 - `manifest.json`
 
-On screen: the headline, up to three sentences of the summary, the closing date in a gold Opportunity panel, the source with "Reported. Summary by EAIAG. The facts are the original publisher's.", and an end card with a QR code to the brief. The dotted map of Africa pulses at the countries in the story. Every word comes from the published brief, so the editor's approval covers it.
+On screen: the headline, up to three sentences of the summary, the closing date in a gold Opportunity panel, and an end card with a QR code to the brief. The dotted map of Africa pulses at the countries in the story. Every word comes from the published brief, so the editor's approval covers it.
 
 ## Review and posting
 

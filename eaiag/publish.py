@@ -127,10 +127,14 @@ def _sector_board(briefs: list[Brief], today: date) -> list[dict]:
     return sorted(rows, key=lambda r: (-r["briefs"], r["label"]))[:10]
 
 
-def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | None = None) -> int:
+def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | None = None, public_url: str | None = None) -> int:
     """Render every published page. Safe to run again at any time (for example after a correction)."""
     now = now or datetime.now(timezone.utc)
     env = _environment()
+    if public_url is None:
+        from .config import get_settings
+        public_url = get_settings().public_url
+    env.globals["public_url"] = public_url.rstrip("/")
     site_dir.mkdir(parents=True, exist_ok=True)
     briefs = session.scalars(select(Brief).where(Brief.status == "published").order_by(Brief.approved_at.desc())).all()
     editions = session.scalars(select(Edition).order_by(Edition.published_at.desc())).all()
@@ -159,6 +163,8 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
           briefs=sorted([b for b in briefs if b.stage in ("announced", "financing", "tender_open")],
                         key=lambda b: (b.deadline is None, b.deadline or date.max)), today=now.astimezone(EAT).date())
     write("standards.html", "standards.html", corrected=[b for b in briefs if b.corrections])
+    write("privacy.html", "privacy.html")
+    write("_redirects", "_redirects")  # Cloudflare Pages short links
     rss_items = [(b, format_datetime(_aware(b.approved_at) or now)) for b in briefs[:30]]
     write("feed.xml", "feed.xml", items=rss_items, now_rfc=format_datetime(now))
     static = Path(__file__).parent / "static"

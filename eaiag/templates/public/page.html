@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | EAIAG</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ site_url }}/static/site.css"></head>
+<body><header class="top"><div class="wrap"><a class="logo" href="{{ site_url }}/"><span>EAIAG<small>Business intelligence network</small></span></a></div></header>
+<main><section class="band"><div class="wrap reading">
+<div class="section-head"><div><p class="kicker">Newsletter</p><h1>{{ title }}</h1></div></div>
+{% if body == 'subscribed' %}<p class="lede">Thank you. The next EAIAG edition arrives on Tuesday or Friday at 07:00 East Africa Time.</p><p><a href="{{ site_url }}/">Read the latest briefs</a></p>
+{% elif body == 'unsubscribe' %}<p class="lede">Stop receiving the EAIAG newsletter?</p>
+<form method="post" action="/unsubscribe?s={{ s }}&amp;t={{ t|urlencode }}"><button class="btn" type="submit">Unsubscribe</button></form>
+{% elif body == 'unsubscribed' %}<p class="lede">You will not get any more EAIAG emails. You can sign up again at any time.</p>
+{% else %}<p class="lede">{{ body }}</p><p><a href="{{ site_url }}/">Back to EAIAG</a></p>{% endif %}
+</div></section></main></body></html>

@@ -11,3 +11,7 @@
 # in the newsroom (/shorts). With EAIAG_SHORTS_POSTING=on, approved shorts are copied to the outbox hourly.
 0 2 * * *     /srv/eaiag/run.sh shorts render
 15 * * * *    /srv/eaiag/run.sh shorts outbox
+# Newsletter: email each edition after it is published (07:05 EAT Tue and Fri), then hourly so a list
+# bigger than the day's free allowance carries on. Until EAIAG_NEWSLETTER_SENDING=on it only writes previews.
+5 4 * * 2,5   /srv/eaiag/run.sh newsletter send
+35 * * * *    /srv/eaiag/run.sh newsletter send

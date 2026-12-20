@@ -59,7 +59,9 @@ def test_captions_carry_links_label_and_fit_x(session):
     _briefs(session)
     plan = plan_day(session, DAY)[0]
     li = post_text(plan, "linkedin", "https://eaiag.com")
-    assert "utm_source=linkedin" in li and "Reported" in li and "https://example.org/n" in li
+    assert "utm_source=linkedin" in li and "Reported" in li and "eaiag.com" in li
+    assert "example.org" not in li and "source" not in li.replace("utm_source", "").lower()
+    assert "https://eaiag.com/newsletter" in li and plan.scenes[-1].sub.endswith("eaiag.com/newsletter")
     assert len(li.split("\n\n")[0].split()) <= 103  # at most 100 words of EAIAG summary, never padded
     assert len(post_text(plan, "x", "https://eaiag.com")) <= 280
 
