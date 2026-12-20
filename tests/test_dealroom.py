@@ -78,14 +78,14 @@ def test_events_ics_and_site_pages(db_url, tmp_path):
         dealroom.set_listing_status(s, x, "Amina", "live")
         build_site(s, settings.site_dir, settings.site_url, now=NOW, public_url=settings.public_url)
     site = settings.site_dir
-    ics = (site / "events.ics").read_text()
+    ics = (site / "events.ics").read_text(encoding="utf-8")
     assert "SUMMARY:SAMPLE: Kampala investment summit" in ics and "Past forum" not in ics and "DTEND;VALUE=DATE:20270212" in ics
-    uganda = (site / "country" / "uganda.html").read_text()
+    uganda = (site / "country" / "uganda.html").read_text(encoding="utf-8")
     assert "Diaspora bond" in uganda and "Open opportunities" in uganda and "Solar mini-grids" in uganda and "Kampala investment" in uganda
-    assert "1 open" in (site / "countries.html").read_text() and (site / "country" / "cote-divoire.html").exists()
-    deal = (site / "dealroom.html").read_text()
+    assert "1 open" in (site / "countries.html").read_text(encoding="utf-8") and (site / "country" / "cote-divoire.html").exists()
+    deal = (site / "dealroom.html").read_text(encoding="utf-8")
     assert "co@example.org" not in deal and "https://join.example.org/intro?l=" in deal
-    diaspora = (site / "diaspora.html").read_text()
+    diaspora = (site / "diaspora.html").read_text(encoding="utf-8")
     assert "Diaspora bond" in diaspora and "Solar mini-grids" in diaspora and "Kampala investment" in diaspora
 
 

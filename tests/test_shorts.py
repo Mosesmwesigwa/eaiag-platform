@@ -73,9 +73,9 @@ def test_render_review_and_outbox(session, tmp_path):
     manifest = render_plan(plan, tmp_path, "https://eaiag.com", aspects=["1x1"], carousel=False)
     video = tmp_path / plan.key / "video-1x1.mp4"
     seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
-                                   capture_output=True, text=True, check=True).stdout)
+                                   capture_output=True, text=True, encoding="utf-8", check=True).stdout)
     assert abs(seconds - 15) < 0.5
-    assert "off" in json.loads((tmp_path / plan.key / "manifest.json").read_text())["posting"]
+    assert "off" in json.loads((tmp_path / plan.key / "manifest.json").read_text(encoding="utf-8"))["posting"]
 
     session.add(Short(key=plan.key, segment=plan.slot.segment, fmt=plan.slot.fmt, brief_ids=manifest["briefs"],
                       folder=str(tmp_path / plan.key)))

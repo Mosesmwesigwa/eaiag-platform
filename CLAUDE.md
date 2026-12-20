@@ -105,11 +105,15 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/ads.py` | Advertising (PR 9): labelled sponsor slots, tracked `/go/<code>` links, dynamic QR codes and click reports. See `docs/advertising.md` |
 | `eaiag/dealroom.py` | Country pages, events calendar with `.ics`, deal room with consent-only introductions, diaspora corner (PR 10). See `docs/dealroom.md` |
 | `eaiag/ask.py` | Ask EAIAG (PR 11): free search of published stories with links; optional cited AI answers behind `EAIAG_ASK_AI=on`, the budget gates and a daily limit. See `docs/ask.md` |
+| `eaiag/translate.py`, `eaiag/plans.py` | Editor-approved translations (fr, pt, sw, ar; optional AI drafts behind `EAIAG_TRANSLATE_AI=on`) and Team and Research plan requests, hidden until `EAIAG_PLANS_PUBLIC=on`, no online payment (PR 12). See `docs/translations-plans.md` |
 | `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.
 
 ## Working rules
+
+- Database changes: add columns with a plain default in `eaiag/models.py`. Every command runs `init_db`, which creates new tables and adds missing columns (`eaiag/db.py`, `upgrade_db`); `eaiag upgrade` does it on demand. It only adds, never drops. Back up the database first.
+- Always pass `encoding="utf-8"` when reading or writing text files. Windows does not default to UTF-8, and CI runs on Windows too.
 
 - Run `pytest` before every push. Re-run only failing tests while fixing.
 - Work on a branch and open a PR. Assign `Mosesmwesigwa`. Don't push to `main`.

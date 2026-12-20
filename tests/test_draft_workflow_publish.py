@@ -116,9 +116,9 @@ def test_publish_edition_and_site(drafted, tmp_path):
     assert result.edition == "2026-12-18-fri"
     assert len(result.published) == 2 and "target" in result.warning
     site = tmp_path / "site"
-    index = (site / "index.html").read_text()
+    index = (site / "index.html").read_text(encoding="utf-8")
     assert "Kenya cold chain hub" in index and "Reported" in index
-    edition = (site / "edition" / "2026-12-18-fri.html").read_text()
+    edition = (site / "edition" / "2026-12-18-fri.html").read_text(encoding="utf-8")
     assert edition.index("Nigeria mini-grid") < edition.index("Kenya cold chain")  # deadlines first on Friday
     assert (site / "feed.xml").exists() and (site / "static" / "site.css").exists()
     assert "javascript:" not in index

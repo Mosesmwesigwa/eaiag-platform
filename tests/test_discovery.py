@@ -48,7 +48,7 @@ def test_closed_by_default(tmp_path):
     from eaiag.sources import read_registry, SourceError
     path = tmp_path / "sources.yaml"
     for flags in ["active: true", "active: 'false'", "active: true, status: approved, tier: later"]:
-        path.write_text("sources:\n  - {key: x, url: https://x.example, name: X, permitted_use: review, "+flags+"}")
+        path.write_text("sources:\n  - {key: x, url: https://x.example, name: X, permitted_use: review, "+flags+"}", encoding="utf-8")
         with pytest.raises(SourceError):
             read_registry(path)
 

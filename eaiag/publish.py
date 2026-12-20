@@ -61,6 +61,8 @@ def _environment() -> Environment:
     env.filters["day"] = lambda d: d.strftime("%d %B %Y") if d else ""
     from .dealroom import slug as _country_slug
     env.filters["country_slug"] = _country_slug
+    from .translate import LANGS
+    env.globals["langs"] = LANGS
     return env
 
 
@@ -150,16 +152,28 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     def write(rel: str, template: str, **context) -> None:
         path = site_dir / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8")
+        # newline="" writes line endings exactly as rendered on every system (the .ics feed needs CRLF).
+        path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8", newline="")
 
     today = now.astimezone(EAT).date()
     write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],
           board=_sector_board(briefs, today), today=today)
+    from . import translate
+    translations = translate.approved_for(session, [b.id for b in briefs])
     for brief in briefs:
-        write(f"brief/{brief.id}.html", "brief.html", brief=brief)
+        write(f"brief/{brief.id}.html", "brief.html", brief=brief, translations=translations.get(brief.id, {}))
+    for lang in translate.LANGS:
+        done = [(b, translations[b.id][lang]) for b in briefs if lang in translations.get(b.id, {})]
+        for b, t in done:
+            write(f"{lang}/brief/{b.id}.html", "brief_translated.html", brief=b, t=t, lang=lang,
+                  ui=translate.UI[lang], others=translations[b.id])
+        write(f"{lang}/index.html", "lang_index.html", items=done[:60], lang=lang, ui=translate.UI[lang])
     for edition in editions:
-        write(f"edition/{edition.slug}.html", "edition.html", edition=edition, briefs=by_edition.get(edition.id, []))
-        write(f"edition/{edition.slug}-email.html", "email.html", edition=edition, briefs=by_edition.get(edition.id, []))
+        in_edition = by_edition.get(edition.id, [])
+        if edition.kind == "fri":  # same order as when published: nearest deadline first, whatever the clock resolution
+            in_edition = sorted(in_edition, key=lambda b: (b.deadline is None, b.deadline or date.max))
+        write(f"edition/{edition.slug}.html", "edition.html", edition=edition, briefs=in_edition)
+        write(f"edition/{edition.slug}-email.html", "email.html", edition=edition, briefs=in_edition)
     write("editions.html", "editions.html", editions=editions)
     for key in taxonomy.SECTORS:
         write(f"sector/{key}.html", "sector.html", key=key, briefs=[b for b in briefs if key in b.sectors])

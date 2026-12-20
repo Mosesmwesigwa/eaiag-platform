@@ -9,6 +9,7 @@
 {% elif body == 'applied' %}<p class="lede">Thank you for applying. An EAIAG editor will contact you to check your identity. Once you are verified, you will get a private link to send in your work.</p><p><a href="{{ site_url }}/">Back to EAIAG</a></p>
 {% elif body == 'submitted' %}<p class="lede">Thank you. An EAIAG editor will review your submission before anything is published, and may contact you with questions.</p>
 {% elif body == 'intro' %}<p class="lede">Thank you. An EAIAG editor will ask the company. If they agree, we will email you both each other's details. If not, we will let you know, and nothing is shared.</p><p><a href="{{ site_url }}/dealroom.html">Back to the deal room</a></p>
+{% elif body == 'plan' %}<p class="lede">Thank you. EAIAG will reply by email with the details and an invoice if you go ahead. Everything on EAIAG stays free to read in the meantime.</p>
 {% elif body == 'unsubscribe' %}<p class="lede">Stop receiving the EAIAG newsletter?</p>
 <form method="post" action="/unsubscribe?s={{ s }}&amp;t={{ t|urlencode }}"><button class="btn" type="submit">Unsubscribe</button></form>
 {% elif body == 'unsubscribed' %}<p class="lede">You will not get any more EAIAG emails. You can sign up again at any time.</p>

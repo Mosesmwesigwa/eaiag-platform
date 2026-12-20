@@ -68,7 +68,7 @@ def test_outbox_records_nothing_and_whatsapp_digest(db_url, tmp_path):
         text = alerts.whatsapp_digest(s, settings, NOW)
         assert "SGR freight" in text and "Ghana cocoa" in text and "Old story" not in text
         assert "utm_source=whatsapp" in text and "/newsletter" in text
-        assert alerts.write_digest(s, settings, NOW).read_text() == text
+        assert alerts.write_digest(s, settings, NOW).read_text(encoding="utf-8") == text
 
 
 def test_public_form_saves_watchlist(db_url, tmp_path):

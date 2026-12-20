@@ -14,7 +14,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import ads, ask as ask_module, contributors, dealroom, newsletter, taxonomy
+from .. import ads, ask as ask_module, contributors, dealroom, newsletter, plans, taxonomy
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
 
@@ -138,6 +138,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             "countries": b.countries, "approved_at": b.approved_at} for b in result.stories]
         return HTMLResponse(env.get_template("ask.html").render(
             site_url=settings.site_url, q=q, result=result, stories=stories if q else [], labels=taxonomy.LABELS))
+
+    def plans_page(error: str = "", status: int = 200) -> HTMLResponse:
+        if not settings.plans_public:
+            raise HTTPException(404)
+        return HTMLResponse(env.get_template("plans.html").render(site_url=settings.site_url, plans=plans.PLANS, error=error),
+                            status_code=status)
+
+    @app.get("/plans", response_class=HTMLResponse)
+    def plans_get():
+        return plans_page()
+
+    @app.post("/plans", response_class=HTMLResponse)
+    def plans_post(plan: str = Form(""), name: str = Form(""), email: str = Form(""), organisation: str = Form(""),
+                   seats: str = Form("1"), message: str = Form(""), website: str = Form("")):
+        if not settings.plans_public:
+            raise HTTPException(404)
+        if website or limited(f"plan:{email.strip().lower()}"):
+            return page("Request received", "plan")
+        try:
+            with session_scope(settings.database_url) as s:
+                plans.request(s, plan, name, email, organisation, seats, message)
+        except plans.PlanError as exc:
+            return plans_page(str(exc), 400)
+        return page("Request received", "plan")
 
     @app.post("/intro", response_class=HTMLResponse)
     def intro(l: int = 0, name: str = Form(""), email: str = Form(""), organisation: str = Form(""),

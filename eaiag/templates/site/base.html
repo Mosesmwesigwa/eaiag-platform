@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang|default('en') }}" dir="{{ langs[lang][1] if lang is defined and langs is defined and lang in langs else 'ltr' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,11 +9,13 @@
 <link rel="stylesheet" href="/static/site.css">
 <script src="/static/motion.js" defer></script>
 <link rel="alternate" type="application/rss+xml" title="EAIAG" href="/feed.xml">
+{% block alternates %}{% endblock %}
 </head>
 <body>
 <header class="top"><div class="wrap">
  <a class="logo" href="/"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#db0011"/><path d="M7 24c6-10 16-10 22-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="14" r="3" fill="#fff"/><circle cx="26" cy="11" r="3" fill="#1d1d1b"/></svg><span>EAIAG<small>Business intelligence network</small></span></a>
  <nav class="main" aria-label="Main"><a href="/">Newsfeed</a><a href="/editions.html">Editions</a><a href="/opportunities.html">Opportunities</a><a href="/countries.html">Countries</a><a href="/events.html">Events</a><a href="/dealroom.html">Deal room</a><a href="/diaspora.html">Diaspora</a><a href="/markets.html">Global markets</a><a href="{{ public_url }}/ask">Ask EAIAG</a><a href="/standards.html">Standards</a><a href="{{ public_url }}/subscribe">Newsletter</a></nav>
+ <nav class="langs" aria-label="Languages"><a href="/" hreflang="en" lang="en">English</a>{% for code, (name, d) in langs.items() %}<a href="/{{ code }}/" hreflang="{{ code }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</nav>
 </div></header>
 <div class="strip"><div class="wrap">New editions every Tuesday and Friday at 07:00 East Africa Time. Every item is reviewed by an editor and labelled by origin.</div></div>
 <main>{% block main %}{% endblock %}</main>

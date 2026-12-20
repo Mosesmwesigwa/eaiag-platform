@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t.headline }} | EAIAG{% endblock %}
+{% block description %}{{ t.summary }}{% endblock %}
+{% block alternates %}<link rel="alternate" hreflang="en" href="{{ site_url }}/brief/{{ brief.id }}.html">{% for code in others %}<link rel="alternate" hreflang="{{ code }}" href="{{ site_url }}/{{ code }}/brief/{{ brief.id }}.html">{% endfor %}{% endblock %}
+{% block main %}
+<article class="band"><div class="wrap article">
+ <div class="meta">{% for s in brief.sectors %}<span class="pill" lang="en">{{ sector_label(s) }}</span>{% endfor %}<span>{{ brief.countries|join(', ') or brief.region }}</span></div>
+ <h1>{{ t.headline }}</h1>
+ <p class="lede">{{ t.summary }}</p>
+ {% if brief.byline %}<p class="byline">{{ brief.byline }}</p>{% endif %}
+ <p class="note" lang="en" dir="ltr"><span class="label {{ brief.label }}">{{ labels[brief.label][0] }}.</span> {{ labels[brief.label][1] }}</p>
+ <div class="three">
+  <div><h3>{{ ui.fact }}</h3>{{ t.reported_fact }}</div>
+  <div><h3>{{ ui.claim }}</h3>{{ t.claim or ui.none }}</div>
+  <div><h3>{{ ui.analysis }}</h3>{{ t.analysis }}</div>
+ </div>
+ {% if brief.deadline %}<p class="deadline">{{ ui.closes }} {{ brief.deadline.isoformat() }}</p>{% endif %}
+ <h2>{{ ui.sources }}</h2>
+ <ul class="links">{% for s in brief.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</li>{% endfor %}</ul>
+ <p class="note" style="margin-top:48px">{{ ui.note }} <a href="/brief/{{ brief.id }}.html" hreflang="en">{{ ui.original }}</a></p>
+</div></article>
+{% endblock %}

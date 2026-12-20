@@ -249,7 +249,7 @@ class Painter:
 
 def _encode(frames_dir: Path, durations: list[tuple[str, float]], out: Path) -> None:
     listing = frames_dir / "frames.txt"
-    with listing.open("w") as fh:
+    with listing.open("w", encoding="utf-8") as fh:
         for name, seconds in durations:
             fh.write(f"file '{name}'\nduration {seconds:.4f}\n")
         fh.write(f"file '{durations[-1][0]}'\n")  # the concat demuxer needs the last frame repeated

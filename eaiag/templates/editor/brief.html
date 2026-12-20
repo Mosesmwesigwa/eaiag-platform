@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}{{ brief.headline }}{% endblock %}
 {% block main %}
-<p><a href="/?status={{ brief.status }}">Back to queue</a></p>
+<p><a href="/?status={{ brief.status }}">Back to queue</a> · <a href="/translations/{{ brief.id }}">Translations</a></p>
 {% if msg %}<div class="msg" role="status">{{ msg }}</div>{% endif %}
 <p><span class="st">{{ brief.status|capitalize }}</span> <span class="note">{% if brief.contributor_id %}Submitted by {{ brief.byline }} ({{ labels[brief.label][0] }}){% else %}Drafted by {{ brief.ai_model or 'an editor' }}{% endif %} · {{ brief.created_at.strftime('%d %b %Y %H:%M') }} UTC{% if brief.approved_by %} · approved by {{ brief.approved_by }}{% endif %}</span></p>
 <div class="two">
