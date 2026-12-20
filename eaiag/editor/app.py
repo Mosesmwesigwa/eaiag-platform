@@ -20,11 +20,11 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, PackageLoader, select_autoescape
 from sqlalchemy import func, select
 
-from .. import ads, contributors, taxonomy, workflow
+from .. import ads, contributors, dealroom, taxonomy, workflow
 from ..budget import Budget
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
-from ..models import Ad, AuditLog, Brief, Contributor, Item, Short, Source
+from ..models import Ad, AuditLog, Brief, Contributor, DealListing, Event, IntroRequest, Item, Short, Source
 from ..publish import build_site
 
 STATUSES = ["pending", "changes", "approved", "published", "rejected"]
@@ -236,6 +236,85 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             svg = ads.qr_svg(settings.public_url, ad)
         return Response(svg, media_type="image/svg+xml",
                         headers={"Content-Disposition": f'attachment; filename="eaiag-qr-{ad.code}.svg"'})
+
+    def to(path: str, msg: str) -> RedirectResponse:
+        return RedirectResponse(f"{path}?msg={quote(msg)}", status_code=303)
+
+    @app.get("/events", response_class=HTMLResponse)
+    def events_page(request: Request, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            rows = s.scalars(select(Event).order_by(Event.starts.desc()).limit(300)).all()
+            return render(request, "events.html", who, rows=rows, countries=dealroom.african_countries(), msg=msg)
+
+    @app.post("/events/new")
+    async def events_new(request: Request, who: str = Depends(editor)):
+        f = await request.form()
+        check_csrf(who, str(f.get("csrf", "")))
+        try:
+            with session_scope(settings.database_url) as s:
+                dealroom.add_event(s, who, str(f.get("title", "")), str(f.get("starts", "")), str(f.get("url", "")),
+                                   str(f.get("organiser", "")), str(f.get("ends", "")), str(f.get("city", "")),
+                                   str(f.get("country", "")), f.get("online") == "yes", f.getlist("sectors"), f.get("diaspora") == "yes")
+        except (dealroom.DealError, ValueError) as exc:
+            return to("/events", str(exc))
+        return to("/events", "Event added. Rebuild the site to show it.")
+
+    @app.post("/events/{event_id}/{action}")
+    def events_action(event_id: int, action: str, csrf: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        if action not in ("hide", "show"):
+            raise HTTPException(404)
+        with session_scope(settings.database_url) as s:
+            ev = s.get(Event, event_id) or _missing()
+            ev.status = "hidden" if action == "hide" else "published"
+        return to("/events", "Saved")
+
+    @app.get("/deals", response_class=HTMLResponse)
+    def deals_page(request: Request, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            listings = s.scalars(select(DealListing).order_by(DealListing.created_at.desc()).limit(300)).all()
+            owners = {c.id: c for c in s.scalars(select(Contributor).where(Contributor.status == "verified"))}
+            requests = s.scalars(select(IntroRequest).order_by(IntroRequest.status.desc(), IntroRequest.created_at.desc()).limit(300)).all()
+            return render(request, "deals.html", who, listings=listings, owners=owners, requests=requests,
+                          titles={x.id: x.title for x in listings}, countries=dealroom.african_countries(), msg=msg)
+
+    @app.post("/deals/new")
+    def deals_new(csrf: str = Form(""), contributor_id: int = Form(0), title: str = Form(""), summary: str = Form(""),
+                  sector: str = Form(""), country: str = Form(""), seeking: str = Form(""), size: str = Form(""),
+                  diaspora: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        try:
+            with session_scope(settings.database_url) as s:
+                dealroom.add_listing(s, who, contributor_id, title, summary, sector, country, seeking, size, diaspora == "yes")
+        except dealroom.DealError as exc:
+            return to("/deals", str(exc))
+        return to("/deals", "Listing saved as a draft")
+
+    @app.post("/deals/{listing_id}/{status}")
+    def deals_status(listing_id: int, status: str, csrf: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        with session_scope(settings.database_url) as s:
+            listing = s.get(DealListing, listing_id) or _missing()
+            try:
+                dealroom.set_listing_status(s, listing, who, status)
+            except dealroom.DealError as exc:
+                return to("/deals", str(exc))
+        return to("/deals", "Saved. Rebuild the site to update the deal room.")
+
+    @app.post("/intros/{req_id}/{answer}")
+    def intro_answer(req_id: int, answer: str, csrf: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        if answer not in ("agreed", "declined"):
+            raise HTTPException(404)
+        from ..mailer import MailError, get_mailer
+        with session_scope(settings.database_url) as s:
+            req = s.get(IntroRequest, req_id) or _missing()
+            try:
+                dealroom.decide_intro(s, req, who, answer == "agreed", get_mailer(settings))
+            except (dealroom.DealError, MailError) as exc:
+                return to("/deals", str(exc))
+        where = "" if settings.newsletter_sending else " (sending is off: emails are in the outbox)"
+        return to("/deals", ("Introduction emailed to both sides" if answer == "agreed" else "Requester told politely") + where)
 
     @app.get("/whatsapp", response_class=HTMLResponse)
     def whatsapp_page(request: Request, who: str = Depends(editor)):

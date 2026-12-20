@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}Diaspora corner | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Diaspora corner</p><h1>Investing back home</h1></div><p class="note">Remittances, diaspora bonds, property, and projects open to Africans abroad.</p></div>
+{% if listings %}<h2>Deal room projects open to diaspora investors</h2><ul class="links">{% for x in listings %}<li><a href="/dealroom.html#deal-{{ x.id }}">{{ x.title }}</a>{% if x.country %}<br><span class="note">{{ x.country }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if events %}<h2>Diaspora events</h2><ul class="links">{% for e in events %}<li><a href="{{ e.url }}" rel="noopener">{{ e.title }}</a><br><span class="note">{{ e.starts|day }}</span></li>{% endfor %}</ul>{% endif %}
+<h2>Stories</h2>
+<div class="grid">{% for b in briefs %}{{ card(b) }}{% else %}<p>No diaspora stories published yet.</p>{% endfor %}</div>
+</div></section>
+{% endblock %}

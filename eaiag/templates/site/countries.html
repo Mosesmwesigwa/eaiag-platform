@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Countries | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Countries</p><h1>Africa, country by country</h1></div><p class="note">Every country has its own page with its stories, open opportunities, events and deal room projects.</p></div>
+{% for region in ['East Africa', 'West Africa', 'Central Africa', 'Southern Africa', 'North Africa'] %}
+<h2>{{ region }}</h2>
+<ul class="country-list">{% for name, slug, r, n, opps in rows if r == region %}<li><a href="/country/{{ slug }}.html">{{ name }}</a> <span class="note">{{ n }} stor{{ 'y' if n == 1 else 'ies' }}{% if opps %} · <span class="closes">{{ opps }} open</span>{% endif %}</span></li>{% endfor %}</ul>
+{% endfor %}
+</div></section>
+{% endblock %}

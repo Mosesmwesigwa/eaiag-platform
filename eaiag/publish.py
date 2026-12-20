@@ -59,6 +59,8 @@ def _environment() -> Environment:
                        sectors=taxonomy.SECTORS, stages=taxonomy.STAGES)
     env.filters["eat"] = lambda dt: _aware(dt).astimezone(EAT).strftime("%d %B %Y, %H:%M EAT") if dt else ""
     env.filters["day"] = lambda d: d.strftime("%d %B %Y") if d else ""
+    from .dealroom import slug as _country_slug
+    env.filters["country_slug"] = _country_slug
     return env
 
 
@@ -166,6 +168,24 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
           briefs=sorted([b for b in briefs if b.stage in ("announced", "financing", "tender_open")],
                         key=lambda b: (b.deadline is None, b.deadline or date.max)), today=now.astimezone(EAT).date())
     write("standards.html", "standards.html", corrected=[b for b in briefs if b.corrections])
+    from . import dealroom
+    events = dealroom.upcoming_events(session, today)
+    listings = dealroom.live_listings(session)
+    open_opps = [b for b in briefs if b.deadline and b.deadline >= today]
+    country_rows = []
+    for country in dealroom.african_countries():
+        cb = [b for b in briefs if country in b.countries]
+        ce = [e for e in events if e.country == country]
+        cl = [x for x in listings if x.country == country]
+        write(f"country/{dealroom.slug(country)}.html", "country.html", country=country, region=taxonomy.COUNTRIES[country],
+              briefs=cb, events=ce, listings=cl, today=today)
+        country_rows.append((country, dealroom.slug(country), taxonomy.COUNTRIES[country], len(cb), len([b for b in open_opps if country in b.countries])))
+    write("countries.html", "countries.html", rows=country_rows)
+    write("events.html", "events.html", events=events)
+    write("events.ics", "events.ics", body=dealroom.ics(events, site_url, now))
+    write("dealroom.html", "dealroom.html", listings=listings)
+    write("diaspora.html", "diaspora.html", briefs=[b for b in briefs if dealroom.is_diaspora(b)][:40],
+          listings=[x for x in listings if x.diaspora], events=[e for e in events if e.diaspora])
     write("privacy.html", "privacy.html")
     write("_redirects", "_redirects")  # Cloudflare Pages short links
     rss_items = [(b, format_datetime(_aware(b.approved_at) or now)) for b in briefs[:30]]
