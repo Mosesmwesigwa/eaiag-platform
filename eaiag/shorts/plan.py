@@ -116,7 +116,7 @@ def build_scenes(plan: ShortPlan) -> list[Scene]:
             scenes.append(Scene("deadline", f"Closes {brief.deadline.strftime('%d %B %Y')}", _clip(note, 18)))
         scenes.append(Scene("source", f"Source: {_publishers(brief)}",
                             "Reported. Summary by EAIAG. The facts are the original publisher's."))
-    scenes.append(Scene("end", "Read the full brief at eaiag.com", "Free business intelligence for Africa and the world"))
+    scenes.append(Scene("end", "Read the full brief at eaiag.com", "Get the free newsletter: eaiag.com/newsletter"))
     # Share the time: titles and points get more, source and end cards stay short.
     weights = {"title": 1.3, "point": 1.6, "deadline": 1.3, "source": 0.8, "end": 0.9}
     scale = total / sum(weights[s.kind] for s in scenes)

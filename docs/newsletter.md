@@ -10,3 +10,8 @@ Readers sign up with their email, and that's it: they're subscribed. Sectors, co
 - **Stats:** add the webhook address shown on the newsroom's Newsletter page in Brevo (transactional webhooks: delivered, opened, click, hard bounce, spam, unsubscribed). The page then shows sent, opened, clicked, bounced and the most-clicked links for each edition. `eaiag newsletter stats` prints the same.
 
 We keep the email, optional name, interests and sign-up date. No IP addresses. The privacy page at `/privacy.html` is a draft until the owner's legal review.
+
+## Sponsors and short links
+
+- `eaiag newsletter sponsor --name "Company" --url https://...` adds a sponsor line to the latest edition's email (or `--edition <slug>`). It is always labelled "Sponsored" and says that sponsors don't choose or edit the stories. Run it without `--name` to remove it.
+- The site publishes short links for videos and social posts (Cloudflare Pages `_redirects`): `eaiag.com/newsletter` and `/join` go to the sign-up page, `/deals` and `/grants` go to opportunities, `/markets` goes to Global markets, and `/today` goes to the newsfeed. Every Short now ends with "Get the free newsletter: eaiag.com/newsletter", and every social caption carries the link.

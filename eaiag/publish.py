@@ -164,6 +164,7 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
                         key=lambda b: (b.deadline is None, b.deadline or date.max)), today=now.astimezone(EAT).date())
     write("standards.html", "standards.html", corrected=[b for b in briefs if b.corrections])
     write("privacy.html", "privacy.html")
+    write("_redirects", "_redirects")  # Cloudflare Pages short links
     rss_items = [(b, format_datetime(_aware(b.approved_at) or now)) for b in briefs[:30]]
     write("feed.xml", "feed.xml", items=rss_items, now_rfc=format_datetime(now))
     static = Path(__file__).parent / "static"

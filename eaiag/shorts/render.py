@@ -292,7 +292,8 @@ def post_text(plan: ShortPlan, channel: str, site_url: str) -> str:
     if channel == "x":  # 280 characters: headline, link and label only
         short = lead.headline if len(lead.headline) <= 150 else lead.headline[:147] + "…"
         return f"{short}\n{link}\nReported. Source linked on EAIAG.\n{' '.join(tags[:3])}"
-    parts = [f"{plan.slot.segment}: {body}", f"Read more: {link}"]
+    parts = [f"{plan.slot.segment}: {body}", f"Read more: {link}",
+             f"Free newsletter, Tuesdays and Fridays: {site_url.rstrip('/')}/newsletter"]
     if sources:
         parts.append(f"Original source: {sources}")
     parts += [label, " ".join(tags)]

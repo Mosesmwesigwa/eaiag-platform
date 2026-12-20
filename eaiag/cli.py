@@ -149,8 +149,15 @@ def cmd_newsletter(args, settings) -> int:
         query = select(Edition).order_by(Edition.published_at.desc())
         edition = s.scalars(query.where(Edition.slug == args.edition) if args.edition else query).first()
         if edition is None:
-            print("No edition to send.")
+            print("No edition found.")
             return 1
+        if args.action == "sponsor":
+            if args.url and not args.url.startswith(("http://", "https://")):
+                print("The sponsor link must start with http:// or https://")
+                return 2
+            edition.sponsor_name, edition.sponsor_url = (args.name or "")[:100], (args.url or "")[:300]
+            print(f"{edition.slug}: sponsor {'set to ' + edition.sponsor_name if edition.sponsor_name else 'removed'}")
+            return 0
         try:
             mailer = get_mailer(settings)
         except MailError as exc:
@@ -201,8 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--key", help="short key for approve or reject, e.g. 2026-12-22-0730")
     p.add_argument("--editor", help="editor name for approve or reject")
     p = sub.add_parser("newsletter", help="email the latest edition to subscribers, or show stats")
-    p.add_argument("action", choices=["send", "stats"])
+    p.add_argument("action", choices=["send", "stats", "sponsor"])
     p.add_argument("--edition", help="edition slug, default the latest")
+    p.add_argument("--name", help="sponsor name (sponsor action); leave out to remove the sponsor")
+    p.add_argument("--url", help="sponsor link (sponsor action)")
     p = sub.add_parser("public", help="run the public sign-up service")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8081)

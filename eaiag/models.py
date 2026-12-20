@@ -98,6 +98,9 @@ class Edition(Base):
     kind: Mapped[str] = mapped_column(String(10))  # tue | fri
     focus: Mapped[str] = mapped_column(String(100))
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Optional newsletter sponsor, always shown as sponsored. Sponsors never choose or edit the stories.
+    sponsor_name: Mapped[str] = mapped_column(String(100), default="")
+    sponsor_url: Mapped[str] = mapped_column(String(300), default="")
 
 
 class AiSpend(Base):

@@ -148,3 +148,17 @@ def test_bounce_stops_future_sends(session):
     assert newsletter.record_event(session, {"event": "hard_bounce", "message-id": "<x>"})
     assert sub.status == "unsubscribed"
     assert not newsletter.record_event(session, {"event": "opened", "message-id": "<unknown>"})
+
+
+def test_sponsor_is_labelled_and_short_links_exist(session, db_url, tmp_path):
+    from eaiag.publish import build_site
+    settings = _settings(db_url, tmp_path)
+    ed = _edition(session)
+    ed.sponsor_name, ed.sponsor_url = "SAMPLE Bank", "https://bank.example.org"
+    sub = newsletter.subscribe(session, "amina@example.com")
+    html = newsletter.edition_mail(settings, ed, session.query(Brief).all(), sub).html
+    assert "Sponsored." in html and "Sponsors do not choose or edit" in html and "https://bank.example.org" in html
+    build_site(session, tmp_path / "site", "https://eaiag.example.org", NOW, public_url="https://join.example.org")
+    redirects = (tmp_path / "site" / "_redirects").read_text()
+    assert "/newsletter  https://join.example.org/subscribe  302" in redirects and "/deals" in redirects
+    assert 'action="https://join.example.org/subscribe"' in (tmp_path / "site" / "index.html").read_text()

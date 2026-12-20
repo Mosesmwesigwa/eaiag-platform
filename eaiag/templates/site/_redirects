@@ -1,0 +1,7 @@
+/newsletter  {{ public_url }}/subscribe  302
+/join        {{ public_url }}/subscribe  302
+/deals       /opportunities.html  302
+/grants      /opportunities.html  302
+/markets     /markets.html  302
+/today       /  302
+/editions    /editions.html  302
