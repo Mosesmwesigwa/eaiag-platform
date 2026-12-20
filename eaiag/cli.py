@@ -169,6 +169,25 @@ def cmd_newsletter(args, settings) -> int:
     return 0
 
 
+def cmd_alerts(args, settings) -> int:
+    from . import alerts
+    from .mailer import MailError, get_mailer
+
+    with session_scope(settings.database_url) as s:
+        if args.action == "whatsapp":
+            print(f"WhatsApp Channel digest written to {alerts.write_digest(s, settings)}. Post it by hand.")
+            return 0
+        try:
+            mailer = get_mailer(settings)
+        except MailError as exc:
+            print(exc)
+            return 1
+        res = alerts.send_alerts(s, mailer, settings)
+    where = "sent through Brevo" if settings.newsletter_sending else f"written to {settings.email_outbox} (sending is off)"
+    print(f"Alerts: {res.sent} {where}, {len(res.failed)} failed, {res.waiting} waiting for tomorrow's allowance")
+    return 0
+
+
 def cmd_public(args, settings) -> int:
     import uvicorn
 
@@ -212,6 +231,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--edition", help="edition slug, default the latest")
     p.add_argument("--name", help="sponsor name (sponsor action); leave out to remove the sponsor")
     p.add_argument("--url", help="sponsor link (sponsor action)")
+    p = sub.add_parser("alerts", help="email daily reader alerts, or write the WhatsApp Channel digest")
+    p.add_argument("action", choices=["send", "whatsapp"])
     p = sub.add_parser("public", help="run the public sign-up service")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8081)

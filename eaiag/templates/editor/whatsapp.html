@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}WhatsApp digest{% endblock %}
+{% block main %}
+<h1>WhatsApp daily digest</h1>
+<p class="note">Copy this into the EAIAG WhatsApp Channel. Posting to a Channel by hand is free. It lists stories published in the last 24 hours, with tracked links to eaiag.com.</p>
+<textarea rows="18" style="width:100%;font:inherit" readonly>{{ text }}</textarea>
+<div class="panel"><h3>Email alerts</h3><p>Readers with daily alerts on: <strong>{{ watchers }}</strong>. Alerts go out at 18:00 EAT and share the newsletter's free daily allowance.</p></div>
+{% endblock %}
