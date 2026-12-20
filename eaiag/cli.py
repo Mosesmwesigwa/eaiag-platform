@@ -132,6 +132,45 @@ def cmd_shorts(args, settings) -> int:
     return 0
 
 
+def cmd_newsletter(args, settings) -> int:
+    from sqlalchemy import select
+
+    from . import newsletter
+    from .mailer import MailError, get_mailer
+    from .models import Edition
+
+    with session_scope(settings.database_url) as s:
+        if args.action == "stats":
+            print("Readers:", newsletter.subscriber_counts(s))
+            for r in newsletter.edition_stats(s):
+                rate = lambda n: f"{n / r['sent']:.0%}" if r["sent"] else "-"
+                print(f"{r['slug']}: {r['sent']} sent, opened {rate(r['opened'])}, clicked {rate(r['clicked'])}, {r['bounced']} bounced")
+            return 0
+        query = select(Edition).order_by(Edition.published_at.desc())
+        edition = s.scalars(query.where(Edition.slug == args.edition) if args.edition else query).first()
+        if edition is None:
+            print("No edition to send.")
+            return 1
+        try:
+            mailer = get_mailer(settings)
+        except MailError as exc:
+            print(exc)
+            return 1
+        res = newsletter.send_edition(s, edition, mailer, settings)
+    where = "sent through Brevo" if settings.newsletter_sending else f"written to {settings.email_outbox} (sending is off)"
+    print(f"{res.edition}: {res.sent} {where}, {len(res.failed)} failed, {res.waiting} waiting for tomorrow's allowance")
+    return 0
+
+
+def cmd_public(args, settings) -> int:
+    import uvicorn
+
+    from .public.app import create_app
+
+    uvicorn.run(create_app(settings), host=args.host, port=args.port)
+    return 0
+
+
 def cmd_editor(args, settings) -> int:
     import uvicorn
 
@@ -161,6 +200,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--aspects", help="comma list of 9x16,1x1,16x9 (default all)")
     p.add_argument("--key", help="short key for approve or reject, e.g. 2026-12-22-0730")
     p.add_argument("--editor", help="editor name for approve or reject")
+    p = sub.add_parser("newsletter", help="email the latest edition to subscribers, or show stats")
+    p.add_argument("action", choices=["send", "stats"])
+    p.add_argument("--edition", help="edition slug, default the latest")
+    p = sub.add_parser("public", help="run the public sign-up service")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8081)
     p = sub.add_parser("editor", help="run the newsroom review app")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)

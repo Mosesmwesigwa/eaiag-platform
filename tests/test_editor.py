@@ -82,3 +82,9 @@ def test_shorts_page_review_and_file_guard(app_client, db_url, tmp_path):
     assert client.get("/shorts/2026-12-20-0730/post-linkedin.txt", headers=auth()).text == "caption"
     assert client.get("/shorts/2026-12-20-0730/..%2Feaiag.db", headers=auth()).status_code == 404
     assert client.get("/shorts/2026-12-20-0730/manifest.json", headers=auth()).status_code == 404
+
+
+def test_newsletter_page(app_client):
+    client, _ = app_client
+    page = client.get("/newsletter", headers=auth())
+    assert page.status_code == 200 and "Subscribed" in page.text and "off" in page.text

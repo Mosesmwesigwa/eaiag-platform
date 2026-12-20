@@ -171,3 +171,16 @@ a.board-row:hover .b-sector{color:var(--redt)}
 @media(prefers-reduced-motion:reduce){.tape-track{animation:none;flex-wrap:wrap;width:auto}.tape-set[aria-hidden]{display:none}.tape-set{flex-wrap:wrap}.reel video,.reel:hover video{transition:none;transform:none}.motion .swoosh path{stroke-dashoffset:0;transition:none}.motion .board-row .bar-col i{transform:none;transition:none}}
 .board-band,.motion-band{padding-bottom:0}
 .reel video{border:1px solid var(--line);border-top:0}
+
+/* Newsletter sign-up */
+.signup{display:grid;gap:var(--s2,16px);max-width:68ch}
+.signup label{display:grid;gap:6px;font-weight:500}
+.signup input[type=email],.signup input[type=text]{font:inherit;padding:12px 14px;border:1px solid #1d1d1b;border-radius:0;background:#fff}
+.signup fieldset{border:0;border-top:1px solid #e2e2e2;padding:12px 0 0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.signup legend{font-weight:600;padding:0 0 6px}
+.signup .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.signup.mini{gap:10px}
+.signup .sr{position:relative}
+.signup .btn{justify-self:start}
+.btn{font:600 16px/1 Inter,sans-serif;background:var(--red);color:#fff;border:0;border-radius:0;padding:14px 22px;cursor:pointer}
+.btn:hover{background:var(--redd)}

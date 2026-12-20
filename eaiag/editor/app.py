@@ -165,6 +165,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return RedirectResponse(f"/shorts?msg={quote(str(exc))}", status_code=303)
         return RedirectResponse(f"/shorts?msg={quote(key + ': ' + action + 'd')}", status_code=303)
 
+    @app.get("/newsletter", response_class=HTMLResponse)
+    def newsletter_page(request: Request, who: str = Depends(editor)):
+        from .. import newsletter
+        with session_scope(settings.database_url) as s:
+            hook = (f"{settings.public_url.rstrip('/')}/brevo/webhook?token={newsletter.webhook_token(settings.public_secret)}"
+                    if settings.public_secret else "")
+            return render(request, "newsletter.html", who, counts=newsletter.subscriber_counts(s),
+                          stats=newsletter.edition_stats(s), sending=settings.newsletter_sending, hook=hook,
+                          limit=settings.email_daily_limit)
+
     @app.get("/sources", response_class=HTMLResponse)
     def sources(request: Request, who: str = Depends(editor)):
         with session_scope(settings.database_url) as s:
