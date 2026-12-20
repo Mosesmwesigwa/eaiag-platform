@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Everyday commands for the EAIAG test server. Installed by deploy/oracle/setup.sh. Run with sudo.
+set -euo pipefail
+BASE=/srv/eaiag
+ENVF="$BASE/.env"
+[ "$(id -u)" -eq 0 ] || { echo "Please run with sudo: sudo eaiag-admin $*" >&2; exit 1; }
+getenv() { grep -m1 "^$1=" "$ENVF" | cut -d= -f2- || true; }
+
+# Keys the owner may set. Anything else is refused so a typo can't break the settings.
+ALLOWED="ANTHROPIC_API_KEY EAIAG_OPENALEX_KEY EAIAG_RELIEFWEB_APPNAME EAIAG_CONTACT_EMAIL EAIAG_BREVO_API_KEY"
+
+case "${1:-help}" in
+  login)
+    site="$(getenv EAIAG_SITE_URL)"
+    echo "Site:      $site      (user name: eaiag)"
+    echo "Newsroom:  ${site/https:\/\//https://newsroom.}      (user name: your own name)"
+    echo "Join:      $(getenv EAIAG_PUBLIC_URL)      (user name: eaiag)"
+    echo "Password for all three: $(getenv EAIAG_EDITOR_TOKEN)"
+    echo "Keep this password private. Don't paste it into chats or emails."
+    ;;
+  set-key)
+    name="${2:-}"
+    case " $ALLOWED " in *" $name "*) ;; *) echo "Use one of: $ALLOWED" >&2; exit 1;; esac
+    read -r -s -p "Paste the value for $name (it won't show), then press Enter: " value; echo
+    [ -n "$value" ] || { echo "Nothing entered, no change." >&2; exit 1; }
+    python3 - "$ENVF" "$name" "$value" <<'PY'
+import sys, pathlib
+path, name, value = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+lines = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith(name + "=")]
+path.write_text("\n".join(lines + [f"{name}={value}"]) + "\n", encoding="utf-8")
+PY
+    chmod 600 "$ENVF"; chown eaiag:eaiag "$ENVF"
+    systemctl restart eaiag-editor eaiag-public
+    echo "Saved $name. Services restarted."
+    ;;
+  update)
+    src="$(cat "$BASE/source-checkout")"
+    owner="$(stat -c %U "$src")"
+    sudo -u "$owner" git -C "$src" pull --ff-only
+    bash "$src/deploy/oracle/setup.sh"
+    ;;
+  run)
+    shift
+    cd "$BASE"
+    sudo -u eaiag bash -c 'set -a && . "$0" && set +a && exec "$1/venv/bin/eaiag" "${@:2}"' "$ENVF" "$BASE" "$@"
+    ;;
+  status)
+    systemctl --no-pager --lines=0 status caddy eaiag-editor eaiag-public || true
+    tail -n 20 "$BASE/logs/eaiag.log" 2>/dev/null || echo "No collection log yet."
+    ;;
+  *)
+    cat <<HELP
+EAIAG test server commands (run with sudo):
+  eaiag-admin login               show the addresses and the password
+  eaiag-admin set-key NAME        save a key privately (e.g. ANTHROPIC_API_KEY)
+  eaiag-admin update              get the latest code and restart
+  eaiag-admin run collect         run any eaiag command (collect, draft, build, budget ...)
+  eaiag-admin status              check that everything is running
+HELP
+    ;;
+esac
