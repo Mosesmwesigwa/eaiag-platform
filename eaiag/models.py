@@ -122,3 +122,20 @@ class AuditLog(Base):
     actor: Mapped[str] = mapped_column(String(100))
     action: Mapped[str] = mapped_column(String(60))
     detail: Mapped[str] = mapped_column(Text, default="")
+
+
+class Short(Base):
+    """One EAIAG Short (video, carousel and captions) cut from published briefs."""
+
+    __tablename__ = "shorts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(40), unique=True)  # YYYY-MM-DD-HHMM (EAT slot)
+    segment: Mapped[str] = mapped_column(String(60))
+    fmt: Mapped[str] = mapped_column(String(20))
+    brief_ids: Mapped[list] = mapped_column(JSON, default=list)
+    folder: Mapped[str] = mapped_column(String(300), default="")
+    # rendered -> approved | rejected ; approved -> exported (copied to the outbox for posting)
+    status: Mapped[str] = mapped_column(String(20), default="rendered", index=True)
+    reviewed_by: Mapped[str] = mapped_column(String(100), default="")
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

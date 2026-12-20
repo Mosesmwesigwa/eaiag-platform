@@ -61,3 +61,24 @@ def test_edit_reruns_checks_and_escapes(app_client):
     assert "Figures not found in the source: 99" in page
     assert "javascript:alert" not in page
     assert 'value="company" selected' in page
+
+
+def test_shorts_page_review_and_file_guard(app_client, db_url, tmp_path):
+    from eaiag.models import Short
+    client, _ = app_client
+    folder = tmp_path / "2026-12-20-0730"
+    folder.mkdir()
+    (folder / "post-linkedin.txt").write_text("caption")
+    with session_scope(db_url) as s:
+        s.add(Short(key="2026-12-20-0730", segment="EAIAG in 60", fmt="market", brief_ids=[1], folder=str(folder)))
+    page = client.get("/shorts", headers=auth())
+    assert page.status_code == 200 and "EAIAG in 60" in page.text and "off" in page.text
+    token = page.text.split('name="csrf" value="')[1].split('"')[0]
+    assert client.post("/shorts/2026-12-20-0730/approve", data={"csrf": "bad"}, headers=auth()).status_code == 403
+    r = client.post("/shorts/2026-12-20-0730/approve", data={"csrf": token}, headers=auth(), follow_redirects=False)
+    assert r.status_code == 303
+    with session_scope(db_url) as s:
+        assert s.query(Short).one().status == "approved"
+    assert client.get("/shorts/2026-12-20-0730/post-linkedin.txt", headers=auth()).text == "caption"
+    assert client.get("/shorts/2026-12-20-0730/..%2Feaiag.db", headers=auth()).status_code == 404
+    assert client.get("/shorts/2026-12-20-0730/manifest.json", headers=auth()).status_code == 404

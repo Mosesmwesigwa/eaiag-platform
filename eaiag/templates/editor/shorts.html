@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Shorts{% endblock %}
+{% block main %}
+<h1>EAIAG Shorts</h1>
+<p class="note">Seven a day, cut only from published briefs. Watch each one before approving: the text on screen must match the brief. Posting is <strong>{{ 'on' if posting else 'off' }}</strong>{% if not posting %}; approved shorts wait until the owner switches posting on{% endif %}.</p>
+{% if msg %}<p class="note"><strong>{{ msg }}</strong></p>{% endif %}
+<div style="overflow-x:auto"><table><thead><tr><th>Slot (EAT)</th><th>Short</th><th>Preview</th><th>Status</th></tr></thead><tbody>
+{% for s in shorts %}<tr><td>{{ s.key[:10] }}<br>{{ s.key[11:13] }}:{{ s.key[13:] }}</td>
+<td><strong>{{ s.segment }}</strong><br><span class="note">{{ s.fmt }} · briefs {% for b in s.brief_ids %}<a href="/brief/{{ b }}">{{ b }}</a> {% endfor %}</span></td>
+<td><video src="/shorts/{{ s.key }}/video-9x16.mp4" width="135" height="240" controls preload="none"></video><br>
+<a class="note" href="/shorts/{{ s.key }}/video-1x1.mp4">1:1</a> · <a class="note" href="/shorts/{{ s.key }}/video-16x9.mp4">16:9</a> · <a class="note" href="/shorts/{{ s.key }}/post-linkedin.txt">caption</a></td>
+<td>{{ s.status|capitalize }}{% if s.reviewed_by %}<br><span class="note">{{ s.reviewed_by }}</span>{% endif %}
+{% if s.status in ('rendered', 'rejected', 'approved') %}<form method="post" action="/shorts/{{ s.key }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><button {{ 'disabled' if s.status == 'approved' }}>Approve</button></form>
+<form method="post" action="/shorts/{{ s.key }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}"><button {{ 'disabled' if s.status == 'rejected' }}>Reject</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No shorts yet. Run <code>eaiag shorts render</code> after an edition is published.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

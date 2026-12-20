@@ -102,6 +102,36 @@ def cmd_budget(args, settings) -> int:
     return 0
 
 
+def cmd_shorts(args, settings) -> int:
+    from datetime import date, datetime
+
+    from .shorts import service
+    from .shorts.plan import plan_day
+
+    day = date.fromisoformat(args.date) if args.date else datetime.now(settings.timezone).date()
+    with session_scope(settings.database_url) as s:
+        if args.action == "plan":
+            for p in plan_day(s, day):
+                print(f"{p.slot.at:%H:%M} EAT  {p.slot.segment:<18} {p.slot.fmt:<11} briefs {[b.id for b in p.briefs]}")
+        elif args.action == "render":
+            made = service.render_day(s, day, settings.shorts_dir, settings.site_url, args.aspects.split(",") if args.aspects else None)
+            print(f"Rendered {len(made)} shorts into {settings.shorts_dir}. Each needs an editor's approval.")
+        elif args.action in ("approve", "reject"):
+            if not args.key or not args.editor:
+                print("Give --key and --editor")
+                return 2
+            short = service.review(s, args.key, args.editor, args.action == "approve")
+            print(f"{short.key}: {short.status} by {short.reviewed_by}")
+        elif args.action == "outbox":
+            try:
+                written = service.export_outbox(s, settings.shorts_dir / "outbox", settings.shorts_posting)
+            except service.ShortError as exc:
+                print(exc)
+                return 1
+            print(f"Copied {len(written)} channel packages to {settings.shorts_dir / 'outbox'}")
+    return 0
+
+
 def cmd_editor(args, settings) -> int:
     import uvicorn
 
@@ -125,6 +155,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kind", choices=["tue", "fri"], help="override the edition day")
     sub.add_parser("build", help="rebuild the static site, for example after a correction")
     sub.add_parser("budget", help="show this month's AI spending")
+    p = sub.add_parser("shorts", help="plan, render, review and release EAIAG Shorts (posting is off by default)")
+    p.add_argument("action", choices=["plan", "render", "approve", "reject", "outbox"])
+    p.add_argument("--date", help="YYYY-MM-DD, default today in EAT")
+    p.add_argument("--aspects", help="comma list of 9x16,1x1,16x9 (default all)")
+    p.add_argument("--key", help="short key for approve or reject, e.g. 2026-12-22-0730")
+    p.add_argument("--editor", help="editor name for approve or reject")
     p = sub.add_parser("editor", help="run the newsroom review app")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)

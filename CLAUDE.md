@@ -10,7 +10,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - **Concept note:** the latest is v9, in the claude.ai project files under `revisions/`.
 - **Clickable prototype:** https://claude.ai/artifact/E6bButaNzM1hesdC7kzWQq. It is the design and feature reference, and all its content is sample content.
 - **Pilot:** 90 days, focused on Uganda, Kenya and Rwanda, with wider African and global coverage.
-- **Budget:** external services are capped at US$30 a month, of which about US$10 is for AI.
+- **Budget:** external services are capped at US$30 a month, of which about US$10 is for AI. Owner rule (Dec 2026): only free sources and free tools until EAIAG earns. No paid APIs, licences or video services.
 
 ## Decisions already made (do not reopen)
 
@@ -73,6 +73,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
 - Human-made, editorial layout (owner, Dec 2026): one type scale in CSS variables (body 17px with 1.65 line height, lede 19 to 22px, headings 26 to 56px, hero up to 80px, tight heading letter-spacing), reading columns of about 68 characters, a 12-column grid with a large lead story, hairline rules instead of boxed cards, section heads with a charcoal rule and a small red kicker, and generous spacing on an 8px base. Keep new pages on these variables in `eaiag/static/site.css`.
 - Business-terminal density with energetic motion (owner, Dec 2026, inspired by data-heavy financial news and immersive agency sites, technique only, no names or marks): a scrolling headline tape, a sector data board counted only from published briefs, short original MP4 sector loops in `eaiag/static/media/` (logistics, AI and technology, culture; under 100 KB each, poster image, play only on screen, never under reduced motion), spring easing on reveals, a drawn red swoosh under the hero headline, and cross-page view transitions. Use only original or licensed media. New sector loops are welcome; keep them small.
+- EAIAG Shorts (owner, Dec 2026: lots of videos, daily posting): seven shorts a day cut only from published briefs, rendered free on our own server (Pillow and ffmpeg, `eaiag/shorts/`, see `docs/shorts.md`), in 9:16, 1:1 and 16:9 with captions, carousels and per-channel captions. An editor approves each one. Posting stays off until the owner sets `EAIAG_SHORTS_POSTING=on`.
 - Works well on phones and slow connections.
 - AI-first motion (owner, Dec 2026): the home page hero is a live network of African and world business hubs on a dotted map of Africa, with an AI pipeline ticker, count-up figures and scroll reveals (`eaiag/static/motion.js`, no external libraries). Inspired by immersive agency sites in technique only. Keep it light: it pauses off screen, and it turns off for readers who ask for reduced motion.
 

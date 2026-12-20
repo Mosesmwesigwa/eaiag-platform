@@ -10,10 +10,11 @@ import hashlib
 import hmac
 import secrets
 from datetime import date
+from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, PackageLoader, select_autoescape
@@ -23,7 +24,7 @@ from .. import taxonomy, workflow
 from ..budget import Budget
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
-from ..models import AuditLog, Brief, Item, Source
+from ..models import AuditLog, Brief, Item, Short, Source
 from ..publish import build_site
 
 STATUSES = ["pending", "changes", "approved", "published", "rejected"]
@@ -133,6 +134,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with session_scope(settings.database_url) as s:
             rows = s.scalars(select(Item).where(Item.status == "lead").order_by(Item.score.desc(), Item.collected_at.desc()).limit(200)).all()
             return render(request, "leads.html", who, items=rows)
+
+    @app.get("/shorts", response_class=HTMLResponse)
+    def shorts(request: Request, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            rows = s.scalars(select(Short).order_by(Short.key.desc()).limit(60)).all()
+            return render(request, "shorts.html", who, shorts=rows, msg=msg, posting=settings.shorts_posting)
+
+    @app.get("/shorts/{key}/{name}")
+    def short_file(key: str, name: str, who: str = Depends(editor)):
+        allowed = name.startswith(("video-", "carousel-", "post-", "captions")) and "/" not in name and ".." not in name
+        with session_scope(settings.database_url) as s:
+            short = s.scalars(select(Short).where(Short.key == key)).first()
+            folder = Path(short.folder) if short else None
+        path = (folder / name) if folder and allowed else None
+        if path is None or not path.is_file():
+            raise HTTPException(404, "No such file")
+        return FileResponse(path)
+
+    @app.post("/shorts/{key}/{action}")
+    def short_review(key: str, action: str, csrf: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        if action not in ("approve", "reject"):
+            raise HTTPException(404, "No such action")
+        from ..shorts.service import ShortError, review
+        with session_scope(settings.database_url) as s:
+            try:
+                review(s, key, who, action == "approve")
+            except ShortError as exc:
+                return RedirectResponse(f"/shorts?msg={quote(str(exc))}", status_code=303)
+        return RedirectResponse(f"/shorts?msg={quote(key + ': ' + action + 'd')}", status_code=303)
 
     @app.get("/sources", response_class=HTMLResponse)
     def sources(request: Request, who: str = Depends(editor)):
