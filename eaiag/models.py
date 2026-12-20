@@ -252,3 +252,58 @@ class AdClick(Base):
     ad_id: Mapped[int] = mapped_column(ForeignKey("ads.id"), index=True)
     via: Mapped[str] = mapped_column(String(20), default="web")  # web | qr | email | social
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Event(Base):
+    """A conference, summit, workshop or deadline-driven event for the calendar. Editors add them."""
+
+    __tablename__ = "events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    organiser: Mapped[str] = mapped_column(String(160), default="")
+    starts: Mapped[date] = mapped_column(Date, index=True)
+    ends: Mapped[date | None] = mapped_column(Date, nullable=True)
+    city: Mapped[str] = mapped_column(String(100), default="")
+    country: Mapped[str] = mapped_column(String(60), default="")  # empty for online or worldwide
+    online: Mapped[bool] = mapped_column(Boolean, default=False)
+    url: Mapped[str] = mapped_column(String(500))  # the organiser's official page
+    sectors: Mapped[list] = mapped_column(JSON, default=list)
+    diaspora: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String(20), default="published")  # published | hidden
+    added_by: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class DealListing(Base):
+    """A deal room listing for a verified company. Contact details are never shown publicly."""
+
+    __tablename__ = "deal_listings"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    contributor_id: Mapped[int] = mapped_column(ForeignKey("contributors.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    summary: Mapped[str] = mapped_column(Text)
+    sector: Mapped[str] = mapped_column(String(40), default="")
+    country: Mapped[str] = mapped_column(String(60), default="")
+    seeking: Mapped[str] = mapped_column(String(160), default="")  # e.g. equity partner, offtaker, distributor
+    size: Mapped[str] = mapped_column(String(80), default="")  # as stated by the company
+    diaspora: Mapped[bool] = mapped_column(Boolean, default=False)  # open to diaspora investors
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft | live | closed
+    added_by: Mapped[str] = mapped_column(String(100), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class IntroRequest(Base):
+    """A request to be introduced to a deal room company. Contacts are shared only when both agree."""
+
+    __tablename__ = "intro_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    listing_id: Mapped[int] = mapped_column(ForeignKey("deal_listings.id"), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254))
+    organisation: Mapped[str] = mapped_column(String(160), default="")
+    message: Mapped[str] = mapped_column(Text, default="")
+    # pending -> introduced | declined
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    decided_by: Mapped[str] = mapped_column(String(100), default="")
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

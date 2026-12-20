@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Events | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap reading"><div class="section-head"><div><p class="kicker">Calendar</p><h1>Business events</h1></div><p class="note">Summits, conferences and workshops across Africa and the world. <a href="/events.ics">Add to your calendar</a></p></div>
+{% for e in events %}<article class="event">
+ <p class="ev-date">{{ e.starts|day }}{% if e.ends and e.ends != e.starts %} to {{ e.ends|day }}{% endif %}</p>
+ <h2><a href="{{ e.url }}" rel="noopener">{{ e.title }}</a></h2>
+ <p class="note">{% if e.organiser %}{{ e.organiser }} · {% endif %}{{ 'Online' if e.online else ([e.city, e.country]|select|join(', ')) }}{% for s in e.sectors %} · {{ sector_label(s) }}{% endfor %}</p>
+</article>{% else %}<p>No upcoming events listed yet.</p>{% endfor %}
+<p class="note">Dates come from the organisers. Always confirm on the official event page.</p>
+</div></section>
+{% endblock %}

@@ -103,6 +103,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/contributors.py` | Registered contributors and companies (PR 7): apply with terms at `/contribute`, editor identity check in the newsroom, private submission link, submissions enter the review queue with the label set automatically. See `docs/contributors.md` |
 | `eaiag/alerts.py` | Watchlists and daily email alerts, and the free WhatsApp Channel digest (PR 8). See `docs/alerts.md` |
 | `eaiag/ads.py` | Advertising (PR 9): labelled sponsor slots, tracked `/go/<code>` links, dynamic QR codes and click reports. See `docs/advertising.md` |
+| `eaiag/dealroom.py` | Country pages, events calendar with `.ics`, deal room with consent-only introductions, diaspora corner (PR 10). See `docs/dealroom.md` |
 | `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Events{% endblock %}
+{% block main %}
+<h1>Events calendar</h1>
+{% if msg %}<p class="note" role="status">{{ msg }}</p>{% endif %}
+<p class="note">Add summits, conferences and workshops from the organiser's official page. Don't copy their photos or descriptions: the calendar shows only the name, dates, place and a link.</p>
+<div class="panel"><form method="post" action="/events/new" class="grid">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <label>Event name<input name="title" required maxlength="200"></label>
+ <label>Organiser<input name="organiser" maxlength="160"></label>
+ <label>Official page<input type="url" name="url" required maxlength="500" placeholder="https://"></label>
+ <label>Starts<input type="date" name="starts" required></label><label>Ends<input type="date" name="ends"></label>
+ <label>City<input name="city" maxlength="100"></label>
+ <label>Country<select name="country"><option value="">Outside Africa or worldwide</option>{% for c in countries %}<option>{{ c }}</option>{% endfor %}</select></label>
+ <label><input type="checkbox" name="online" value="yes"> Online</label>
+ <label><input type="checkbox" name="diaspora" value="yes"> Of interest to the diaspora</label>
+ <fieldset><legend>Sectors</legend><div class="sectors">{% for key, v in sectors.items() %}<label><input type="checkbox" name="sectors" value="{{ key }}"> {{ v[0] }}</label>{% endfor %}</div></fieldset>
+ <button type="submit">Add event</button>
+</form></div>
+<table><thead><tr><th>Date</th><th>Event</th><th>Where</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.starts }}</td><td><a href="{{ e.url }}" rel="noopener noreferrer">{{ e.title }}</a><br><span class="note">{{ e.organiser }}</span></td><td>{{ 'Online' if e.online else e.city ~ ' ' ~ e.country }}</td>
+<td><form method="post" action="/events/{{ e.id }}/{{ 'show' if e.status == 'hidden' else 'hide' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ 'Show' if e.status == 'hidden' else 'Hide' }}</button></form></td></tr>
+{% else %}<tr><td colspan="4">No events yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

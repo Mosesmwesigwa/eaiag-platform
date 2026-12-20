@@ -14,7 +14,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import ads, contributors, newsletter, taxonomy
+from .. import ads, contributors, dealroom, newsletter, taxonomy
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
 
@@ -123,6 +123,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     site_url=settings.site_url, person=person, c=c, t=t, sectors=taxonomy.SECTORS,
                     countries=countries, error=str(exc), v=v), status_code=400)
         return page("Submission received", "submitted")
+
+    @app.post("/intro", response_class=HTMLResponse)
+    def intro(l: int = 0, name: str = Form(""), email: str = Form(""), organisation: str = Form(""),
+              message: str = Form(""), website: str = Form("")):
+        if website or limited(f"intro:{email.strip().lower()}"):
+            return page("Request received", "intro")
+        try:
+            with session_scope(settings.database_url) as s:
+                dealroom.request_intro(s, l, name, email, organisation, message)
+        except dealroom.DealError as exc:
+            return page("We couldn't send your request", str(exc), 400)
+        return page("Request received", "intro")
 
     @app.get("/go/{code}")
     def go(code: str, v: str = "web"):

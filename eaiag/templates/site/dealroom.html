@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Deal room | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap reading"><div class="section-head"><div><p class="kicker">Deal room</p><h1>Projects looking for partners</h1></div></div>
+<p class="lede">Projects from companies whose identity EAIAG has checked. Ask for an introduction and we ask the company. Contact details are shared only when both sides agree.</p>
+<p class="note">Listings are supplied by the companies and labelled Company or sponsored. EAIAG makes introductions only: it does not advise on, check or take part in any deal. Do your own checks.</p>
+{% for x in listings %}<article class="deal" id="deal-{{ x.id }}">
+ <p><span class="opp-tag">Deal</span> {% if x.sector %}<span class="note">{{ sector_label(x.sector) }}</span>{% endif %}{% if x.country %} <span class="note">· <a href="/country/{{ x.country|country_slug }}.html">{{ x.country }}</a></span>{% endif %}{% if x.diaspora %} <span class="note">· Open to diaspora investors</span>{% endif %}</p>
+ <h2>{{ x.title }}</h2>
+ <p>{{ x.summary }}</p>
+ <p class="note">{% if x.seeking %}Seeking: <strong>{{ x.seeking }}</strong>{% endif %}{% if x.size %} · Size stated by the company: <span class="figure">{{ x.size }}</span>{% endif %}</p>
+ <p class="note"><span class="label company">{{ labels['company'][0] }}</span></p>
+ <details><summary>Ask for an introduction</summary>
+ <form class="signup" method="post" action="{{ public_url }}/intro?l={{ x.id }}">
+  <label>Your name<input name="name" required maxlength="120" autocomplete="name"></label>
+  <label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+  <label>Organisation<input name="organisation" maxlength="160" autocomplete="organization"></label>
+  <label>Why you'd like to talk<textarea name="message" rows="3" maxlength="2000"></textarea></label>
+  <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+  <button class="btn" type="submit">Ask for an introduction</button>
+ </form></details>
+</article>{% else %}<p>No projects listed yet. Verified companies can ask an EAIAG editor to list one.</p>{% endfor %}
+</div></section>
+{% endblock %}

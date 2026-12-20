@@ -191,3 +191,11 @@ a.board-row:hover .b-sector{color:var(--redt)}
 .ad-label{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 4px}
 .ad-title{font:600 var(--t-h3)/1.3 "Inter Tight",Inter,sans-serif;color:var(--red)}
 .ad p{margin:6px 0 0}
+
+/* Countries, events and deal room */
+.country-list{list-style:none;padding:0;margin:0 0 var(--s4);columns:3 14rem;column-gap:var(--s4)}
+.country-list li{padding:6px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.event,.deal{border-top:1px solid var(--line);padding:var(--s3) 0}
+.ev-date{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--red);margin:0 0 4px;font-weight:600}
+.deal details{margin-top:var(--s2)}.deal summary{cursor:pointer;color:var(--red);font-weight:600}
+.figure{color:var(--goldt);font-weight:600}

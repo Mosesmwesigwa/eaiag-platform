@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Deal room{% endblock %}
+{% block main %}
+<h1>Deal room</h1>
+{% if msg %}<p class="note" role="status">{{ msg }}</p>{% endif %}
+<p class="note">List projects only for verified companies (see Contributors). The public page never shows their contact details. When someone asks for an introduction, ask the company first. Press "Company agreed" only after they say yes: that emails both sides each other's details. Sales and advisory staff must not decide what is listed.</p>
+<h2>Introduction requests</h2>
+<table><thead><tr><th>From</th><th>Project</th><th>Message</th><th>Answer</th></tr></thead><tbody>
+{% for r in requests %}<tr><td><strong>{{ r.name }}</strong><br>{{ r.organisation }}<br><span class="note">{{ r.email }}</span></td><td>{{ titles.get(r.listing_id, '') }}</td><td class="note">{{ r.message }}</td>
+<td>{% if r.status == 'pending' %}<form method="post" action="/intros/{{ r.id }}/agreed"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Company agreed: introduce</button></form>
+<form method="post" action="/intros/{{ r.id }}/declined"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Company declined</button></form>{% else %}{{ r.status|capitalize }} by {{ r.decided_by }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="4">No requests yet.</td></tr>{% endfor %}</tbody></table>
+<h2>Listings</h2>
+<div class="panel"><form method="post" action="/deals/new" class="grid">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <label>Company<select name="contributor_id" required>{% for id, c in owners.items() %}<option value="{{ id }}">{{ c.organisation or c.name }}</option>{% else %}<option value="0">No verified companies yet</option>{% endfor %}</select></label>
+ <label>Project title<input name="title" required maxlength="200"></label>
+ <label>Summary, as the company describes it<textarea name="summary" rows="4" required maxlength="3000"></textarea></label>
+ <label>Seeking<input name="seeking" maxlength="160" placeholder="For example: equity partner, offtaker"></label>
+ <label>Size, as stated by the company<input name="size" maxlength="80"></label>
+ <label>Sector<select name="sector"><option value="">None</option>{% for k, v in sectors.items() %}<option value="{{ k }}">{{ v[0] }}</option>{% endfor %}</select></label>
+ <label>Country<select name="country"><option value="">None</option>{% for c in countries %}<option>{{ c }}</option>{% endfor %}</select></label>
+ <label><input type="checkbox" name="diaspora" value="yes"> Open to diaspora investors</label>
+ <button type="submit">Save as draft</button>
+</form></div>
+<table><thead><tr><th>Project</th><th>Company</th><th>Status</th><th></th></tr></thead><tbody>
+{% for x in listings %}<tr><td><strong>{{ x.title }}</strong><br><span class="note">{{ x.seeking }} · {{ x.country }}</span></td><td>{{ (owners.get(x.contributor_id).organisation or owners.get(x.contributor_id).name) if owners.get(x.contributor_id) else 'Not verified' }}</td><td>{{ x.status|capitalize }}</td>
+<td>{% for st in ['live', 'closed', 'draft'] if st != x.status %}<form method="post" action="/deals/{{ x.id }}/{{ st }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ {'live': 'Publish', 'closed': 'Close', 'draft': 'Back to draft'}[st] }}</button></form>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="4">No listings yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
