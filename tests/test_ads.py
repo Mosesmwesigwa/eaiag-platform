@@ -93,7 +93,7 @@ def test_newsletter_ad_is_labelled(db_url, tmp_path):
         ed = Edition(slug="2026-12-22-tue", kind="tue", focus="Business and markets")
         s.add(ed)
         s.flush()
-        b = Brief(headline="SAMPLE: story", summary="SAMPLE.", sectors=["farming"], countries=["Kenya"], status="published", edition_id=ed.id)
+        b = Brief(headline="SAMPLE: story", summary="SAMPLE.", sectors=["farming"], countries=["Kenya"], status="published", edition_id=ed.id, label="reported")
         a = ads.create(s, "Amina", "Sample Bank", "Trade finance", "https://example.org/a", slot="newsletter")
         sub = newsletter.subscribe(s, "r@example.org")
         mail = newsletter.edition_mail(settings, ed, [b], sub, a)
