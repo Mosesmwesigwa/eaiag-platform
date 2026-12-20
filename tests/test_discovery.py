@@ -65,3 +65,35 @@ def test_duplicate_titles_and_revocation(session, source, feed_client):
     source.active = True
     session.flush()
     assert len(shortlist(session, 10)) == 1
+
+
+@pytest.mark.parametrize("title", [
+    "African swine fever spreads in Vietnam",
+    "African American entrepreneurs launch a fund in Atlanta",
+    "Bishkek investment workshop",
+])
+def test_bare_african_is_not_enough(title):
+    assert tags.africa_region(title) is None
+
+
+@pytest.mark.parametrize("title", [
+    "African banks raise capital for trade finance",
+    "Investors pile into Africa's fintech startups",
+    "The African Union adopts carbon market rules",
+])
+def test_africa_as_business_subject(title):
+    assert tags.africa_region(title) == "Africa"
+
+
+def test_world_stories_go_to_global_markets(session, source, feed_client):
+    Collector(session, "test", client=feed_client).collect_source(source, NOW)
+    items = session.query(Item).filter_by(status="new").all()
+    titles = ["Fed holds interest rates as inflation cools", "Copper price hits a record on supply fears",
+              "Kenya opens a solar energy investment programme"]
+    for item, title in zip(items, titles):
+        item.title, item.summary, item.score = title, "", 10
+    session.flush()
+    chosen = shortlist(session, 4)                  # room for one Global Markets story in four
+    assert sorted(i.region for i in chosen) == ["East Africa", tags.GLOBAL]
+    assert not tags.is_global_market("Bishkek investment workshop")
+    assert tags.region_for([], "Copper price hits a record") == tags.GLOBAL

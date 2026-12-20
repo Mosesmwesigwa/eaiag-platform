@@ -161,8 +161,15 @@ class Collector:
         return results
 
 
-def shortlist(session: Session, limit: int, min_score: float = 3.0) -> list[Item]:
-    """Mark the best new items for drafting. Items with no sector are skipped."""
+def shortlist(session: Session, limit: int, min_score: float = 3.0, global_share: float = 0.25) -> list[Item]:
+    """Mark the best new items for drafting.
+
+    Stories about Africa come first. World stories with no Africa link go to Global Markets
+    when they move markets African businesses trade in, up to `global_share` of the run.
+    Items with no sector, or world stories with no market signal, are skipped.
+    """
+    global_limit = int(limit * global_share)
+    global_count = 0
     candidates = session.scalars(
         select(Item).join(Source).where(Source.active.is_(True), Item.status == "new").order_by(Item.score.desc(), Item.collected_at.desc())
     ).all()
@@ -173,8 +180,10 @@ def shortlist(session: Session, limit: int, min_score: float = 3.0) -> list[Item
         text = f"{item.title} {item.summary}"
         region = taxonomy.africa_region(text)
         if not region:
-            item.status = "skipped"
-            continue
+            if not taxonomy.is_global_market(text):
+                item.status = "skipped"
+                continue
+            region = taxonomy.GLOBAL
         item.region = region
         item.countries = taxonomy.find_countries(text)
         item.sectors = taxonomy.classify_sectors(text)
@@ -187,7 +196,12 @@ def shortlist(session: Session, limit: int, min_score: float = 3.0) -> list[Item
             continue
         if key:
             seen.add(key)
-        if len(chosen) < limit:
-            item.status = "shortlisted"
-            chosen.append(item)
+        if len(chosen) >= limit:
+            continue
+        if region == taxonomy.GLOBAL:
+            if global_count >= global_limit:
+                continue
+            global_count += 1
+        item.status = "shortlisted"
+        chosen.append(item)
     return chosen
