@@ -28,6 +28,7 @@ def test_preview_changes_nothing(db_url, tmp_path):
     page = (out / "review.html").read_text(encoding="utf-8")
     assert "needs specialist sign-off" in page and "noindex" in page
     assert "Disallow: /" in (out / "robots.txt").read_text(encoding="utf-8")
+    assert "noindex" in (out / "_headers").read_text(encoding="utf-8")
     with session_scope(db_url) as s:
         assert {b.status for b in s.scalars(select(Brief))} == {"pending"}
         assert s.scalar(select(Edition)) is None
@@ -46,3 +47,21 @@ def test_owner_approves_with_holds_and_sign_off(db_url):
     with session_scope(db_url) as s:
         assert s.get(Brief, a).approved_by == "owner"
         assert s.get(Brief, held).status == "pending"
+
+
+def test_static_site_without_public_service(db_url, tmp_path, monkeypatch):
+    from eaiag.publish import build_site
+
+    monkeypatch.setenv("EAIAG_SIGNUP_URL", "https://sample.sibforms.com/serve/SAMPLE")
+    with session_scope(db_url) as s:
+        build_site(s, tmp_path, "https://eaiag.example", public_url="")
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert 'action="https://sample.sibforms.com/serve/SAMPLE"' in home and 'name="EMAIL"' in home
+    assert "/ask" not in home and "/contribute" not in home and "Applications open soon." in home
+    page = (tmp_path / "newsletter.html").read_text(encoding="utf-8")
+    assert 'name="COUNTRY"' in page and 'name="SECTOR"' in page
+    assert "/newsletter.html" in (tmp_path / "_redirects").read_text(encoding="utf-8")
+    monkeypatch.setenv("EAIAG_SIGNUP_URL", "javascript:alert(1)")
+    with session_scope(db_url) as s:
+        build_site(s, tmp_path, "https://eaiag.example", public_url="")
+    assert "Sign-up opens soon." in (tmp_path / "index.html").read_text(encoding="utf-8")

@@ -24,6 +24,8 @@ env:
   EAIAG_SITE_DIR: site
   EAIAG_SHORTS_DIR: shorts
   EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
+  EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
+  EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
   ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   PYTHONUTF8: "1"
@@ -58,8 +60,8 @@ jobs:
         if: steps.step.outputs.name == 'draft'
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret yet: skipping drafting"; else eaiag draft; fi
-      - name: Publish the edition (owner-approved drafts only)
-        if: steps.step.outputs.name == 'publish'
+      - name: Publish the edition (owner-approved drafts only, and only once the owner turns publishing on)
+        if: steps.step.outputs.name == 'publish' && vars.EAIAG_PUBLISHING == 'on'
         run: eaiag publish || echo "No edition published"
       - name: Render Shorts
         if: steps.step.outputs.name == 'shorts'
@@ -76,5 +78,7 @@ jobs:
           eaiag build
           eaiag review preview --out review
       - run: deploy/github/sync.sh push-data "${{ steps.step.outputs.name }} ${{ github.run_id }}"
-      - run: deploy/github/sync.sh push-dir site site
+      - name: Update the public site (off until the owner sets EAIAG_PUBLISHING to on)
+        if: vars.EAIAG_PUBLISHING == 'on'
+        run: deploy/github/sync.sh push-dir site site
       - run: deploy/github/sync.sh push-dir review review

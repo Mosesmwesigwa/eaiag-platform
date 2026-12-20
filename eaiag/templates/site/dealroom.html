@@ -10,7 +10,7 @@
  <p>{{ x.summary }}</p>
  <p class="note">{% if x.seeking %}Seeking: <strong>{{ x.seeking }}</strong>{% endif %}{% if x.size %} · Size stated by the company: <span class="figure">{{ x.size }}</span>{% endif %}</p>
  <p class="note"><span class="label company">{{ labels['company'][0] }}</span></p>
- <details><summary>Ask for an introduction</summary>
+ {% if public_url %}<details><summary>Ask for an introduction</summary>
  <form class="signup" method="post" action="{{ public_url }}/intro?l={{ x.id }}">
   <label>Your name<input name="name" required maxlength="120" autocomplete="name"></label>
   <label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
@@ -18,7 +18,7 @@
   <label>Why you'd like to talk<textarea name="message" rows="3" maxlength="2000"></textarea></label>
   <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
   <button class="btn" type="submit">Ask for an introduction</button>
- </form></details>
+ </form></details>{% else %}<p class="note">Introductions are not available yet.</p>{% endif %}
 </article>{% else %}<p>No projects listed yet. Verified companies can ask an EAIAG editor to list one.</p>{% endfor %}
 </div></section>
 {% endblock %}

@@ -1,5 +1,5 @@
-/newsletter  {{ public_url }}/subscribe  302
-/join        {{ public_url }}/subscribe  302
+{% set join = public_url ~ '/subscribe' if public_url else '/newsletter.html' %}/newsletter  {{ join }}  302
+/join        {{ join }}  302
 /deals       /dealroom.html  302
 /events      /events.html  302
 /diaspora    /diaspora.html  302
@@ -7,5 +7,5 @@
 /grants      /opportunities.html  302
 /markets     /markets.html  302
 /today       /  302
-/ask         {{ public_url }}/ask  302
-/editions    /editions.html  302
+{% if public_url %}/ask         {{ public_url }}/ask  302
+{% endif %}/editions    /editions.html  302

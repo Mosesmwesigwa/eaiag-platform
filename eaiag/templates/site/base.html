@@ -14,7 +14,7 @@
 <body>
 <header class="top"><div class="wrap">
  <a class="logo" href="/"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#db0011"/><path d="M7 24c6-10 16-10 22-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="14" r="3" fill="#fff"/><circle cx="26" cy="11" r="3" fill="#1d1d1b"/></svg><span>EAIAG<small>Business intelligence network</small></span></a>
- <nav class="main" aria-label="Main"><a href="/">Newsfeed</a><a href="/editions.html">Editions</a><a href="/opportunities.html">Opportunities</a><a href="/countries.html">Countries</a><a href="/events.html">Events</a><a href="/dealroom.html">Deal room</a><a href="/diaspora.html">Diaspora</a><a href="/markets.html">Global markets</a><a href="{{ public_url }}/ask">Ask EAIAG</a><a href="/standards.html">Standards</a><a href="{{ public_url }}/subscribe">Newsletter</a></nav>
+ <nav class="main" aria-label="Main"><a href="/">Newsfeed</a><a href="/editions.html">Editions</a><a href="/opportunities.html">Opportunities</a><a href="/countries.html">Countries</a><a href="/events.html">Events</a><a href="/dealroom.html">Deal room</a><a href="/diaspora.html">Diaspora</a><a href="/markets.html">Global markets</a>{% if public_url %}<a href="{{ public_url }}/ask">Ask EAIAG</a>{% endif %}<a href="/standards.html">Standards</a><a href="{{ public_url ~ '/subscribe' if public_url else '/newsletter.html' }}">Newsletter</a></nav>
  <nav class="langs" aria-label="Languages"><a href="/" hreflang="en" lang="en">English</a>{% for code, (name, d) in langs.items() %}<a href="/{{ code }}/" hreflang="{{ code }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</nav>
 </div></header>
 <div class="strip"><div class="wrap">New editions every Tuesday and Friday at 07:00 East Africa Time. Every item is reviewed by an editor and labelled by origin.</div></div>
@@ -23,11 +23,15 @@
  <div><h3>EAIAG</h3><p>A free, AI-assisted and editor-reviewed business publication connecting African markets with each other and with the world.</p></div>
  <div><h3>Our standards</h3><p>AI assistance is disclosed. Every item is labelled Reported, Registered contributor, or Company or sponsored. Responsibility for reported facts stays with the original publisher. <a href="/standards.html">Read more</a></p></div>
  <div><h3>Free newsletter</h3><p>Tuesdays and Fridays at 07:00 EAT. Choose your sectors and countries.</p>
-  <form class="signup mini" method="post" action="{{ public_url }}/subscribe"><label class="sr">Email<input type="email" name="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"></label>
+  {% if public_url %}<form class="signup mini" method="post" action="{{ public_url }}/subscribe"><label class="sr">Email<input type="email" name="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"></label>
   <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
   <button class="btn" type="submit">Subscribe</button> <a href="{{ public_url }}/subscribe">Pick sectors and countries</a></form>
+  {% elif signup_url %}<form class="signup mini" method="post" action="{{ signup_url }}"><label class="sr">Email<input type="email" name="EMAIL" required maxlength="254" placeholder="you@company.com" autocomplete="email"></label>
+  <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off"></div><input type="hidden" name="locale" value="en">
+  <button class="btn" type="submit">Subscribe</button> <a href="/newsletter.html">Pick sectors and countries</a></form>
+  {% else %}<p class="note">Sign-up opens soon.</p>{% endif %}
   <p class="note">Unsubscribe any time with one click. <a href="/privacy.html">Privacy</a></p></div>
- <div><h3>Write for EAIAG</h3><p>Experts, advisers and companies can register to publish under their own name. <a href="{{ public_url }}/contribute">Apply to contribute</a></p>
+ <div><h3>Write for EAIAG</h3><p>Experts, advisers and companies can register to publish under their own name. {% if public_url %}<a href="{{ public_url }}/contribute">Apply to contribute</a>{% else %}Applications open soon.{% endif %}</p>
  <h3>Corrections</h3><p>Found an error? Corrections are logged publicly on the standards page.</p></div>
 </div></footer>
 </body>

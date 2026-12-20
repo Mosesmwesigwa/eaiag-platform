@@ -64,6 +64,7 @@ def build_preview(url: str, out_dir: Path, site_url: str, kind: str | None = Non
             from .publish import build_site
             build_site(session, out_dir, site_url, now)
         (out_dir / "robots.txt").write_text(NOINDEX, encoding="utf-8", newline="")
+        (out_dir / "_headers").write_text("/*\n  X-Robots-Tag: noindex, nofollow\n", encoding="utf-8", newline="")
         items = "".join(
             f"<tr><td>{i}</td><td>{html.escape(h)}</td><td>{html.escape(w) or 'ready'}</td></tr>" for i, h, w in rows)
         (out_dir / "review.html").write_text(
