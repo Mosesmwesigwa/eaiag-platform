@@ -37,7 +37,10 @@ def update_brief(session: Session, brief: Brief, editor: str, fields: dict, toda
         brief.region = taxonomy.region_for(brief.countries, f"{brief.headline} {brief.summary}")
     if "explore_links" in fields:
         brief.explore_links = [link for link in fields["explore_links"] if link.get("url", "").startswith("https://")]
-    source_text = " ".join(filter(None, [brief.item.title, brief.item.summary])) if brief.item else brief.summary
+    if brief.submitted_text:
+        source_text = brief.submitted_text  # a contributor's own words are the source
+    else:
+        source_text = " ".join(filter(None, [brief.item.title, brief.item.summary])) if brief.item else brief.summary
     brief.checks = run_checks(brief, source_text, today)
     audit(session, editor, "edit", f"brief {brief.id}")
     return brief

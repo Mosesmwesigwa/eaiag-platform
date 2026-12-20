@@ -20,11 +20,11 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, PackageLoader, select_autoescape
 from sqlalchemy import func, select
 
-from .. import taxonomy, workflow
+from .. import contributors, taxonomy, workflow
 from ..budget import Budget
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
-from ..models import AuditLog, Brief, Item, Short, Source
+from ..models import AuditLog, Brief, Contributor, Item, Short, Source
 from ..publish import build_site
 
 STATUSES = ["pending", "changes", "approved", "published", "rejected"]
@@ -164,6 +164,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except ShortError as exc:
                 return RedirectResponse(f"/shorts?msg={quote(str(exc))}", status_code=303)
         return RedirectResponse(f"/shorts?msg={quote(key + ': ' + action + 'd')}", status_code=303)
+
+    @app.get("/contributors", response_class=HTMLResponse)
+    def contributors_page(request: Request, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            people = s.scalars(select(Contributor).order_by(Contributor.status, Contributor.created_at.desc()).limit(500)).all()
+            links = {p.id: contributors.submit_url(settings.public_url, settings.public_secret, p)
+                     for p in people if p.status == "verified" and settings.public_secret}
+            counts = dict(s.execute(select(Brief.contributor_id, func.count()).where(Brief.contributor_id.is_not(None))
+                                    .group_by(Brief.contributor_id)).all())
+            return render(request, "contributors.html", who, people=people, links=links, counts=counts,
+                          kinds=contributors.KINDS, msg=msg)
+
+    @app.post("/contributors/{cid}/{action}")
+    def contributor_action(cid: int, action: str, csrf: str = Form(""), how: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        with session_scope(settings.database_url) as s:
+            person = s.get(Contributor, cid) or _missing()
+            try:
+                if action == "verify":
+                    contributors.verify(s, person, who, how)
+                elif action in ("decline", "suspend", "reopen"):
+                    contributors.set_status(s, person, who, {"decline": "declined", "suspend": "suspended", "reopen": "pending"}[action])
+                else:
+                    raise HTTPException(404)
+            except contributors.ContributorError as exc:
+                return RedirectResponse(f"/contributors?msg={quote(str(exc))}", status_code=303)
+        return RedirectResponse("/contributors?msg=Saved", status_code=303)
 
     @app.get("/newsletter", response_class=HTMLResponse)
     def newsletter_page(request: Request, who: str = Depends(editor)):

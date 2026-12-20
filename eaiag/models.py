@@ -88,6 +88,11 @@ class Brief(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
     corrections: Mapped[list] = mapped_column(JSON, default=list)  # [{"date", "text"}]
+    # Set only for submissions from a verified contributor or company.
+    contributor_id: Mapped[int | None] = mapped_column(ForeignKey("contributors.id"), nullable=True)
+    byline: Mapped[str] = mapped_column(String(200), default="")
+    disclosure: Mapped[str] = mapped_column(String(300), default="")
+    submitted_text: Mapped[str] = mapped_column(Text, default="")
     item: Mapped[Item | None] = relationship()
 
 
@@ -175,3 +180,29 @@ class EmailSend(Base):
     clicked_links: Mapped[list] = mapped_column(JSON, default=list)
     error: Mapped[str] = mapped_column(String(300), default="")
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Contributor(Base):
+    """A registered contributor or a company that writes about its own business.
+
+    Only an editor can mark someone verified, after checking who they are. Until then
+    they cannot submit. Verified contributors have accepted terms that make them
+    responsible for the accuracy of what they submit.
+    """
+
+    __tablename__ = "contributors"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), default="contributor")  # contributor | company
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
+    organisation: Mapped[str] = mapped_column(String(160), default="")
+    website: Mapped[str] = mapped_column(String(300), default="")
+    about: Mapped[str] = mapped_column(Text, default="")
+    # pending -> verified | declined ; verified -> suspended
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    terms_version: Mapped[str] = mapped_column(String(20), default="")
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verified_by: Mapped[str] = mapped_column(String(100), default="")
+    verified_how: Mapped[str] = mapped_column(String(300), default="")
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Contributors{% endblock %}
+{% block main %}
+<h1>Contributors</h1>
+{% if msg %}<p class="note" role="status">{{ msg }}</p>{% endif %}
+<p class="note">People and companies apply on the public site and accept the contributor terms. Check who they are before you verify them: for example a call to a number you found yourself, a company register entry, or a reply from an official email domain. Note how you checked. Verified contributors get a private link to send stories. Their stories come into the review queue labelled Registered contributor, or Company or sponsored, and need your approval like any other.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Applied</th><th>Stories</th><th>Action</th></tr></thead><tbody>
+{% for p in people %}<tr>
+<td><strong>{{ p.name }}</strong>{% if p.organisation %}<br>{{ p.organisation }}{% endif %}<br><span class="note">{{ p.email }}{% if p.website %} · <a href="{{ p.website }}" rel="noopener noreferrer">website</a>{% endif %}</span>{% if p.about %}<br><span class="note">{{ p.about }}</span>{% endif %}</td>
+<td>{{ kinds[p.kind] }}</td>
+<td>{{ p.status|capitalize }}{% if p.status == 'verified' %}<br><span class="note">by {{ p.verified_by }}: {{ p.verified_how }}</span>{% endif %}<br><span class="note">Terms {{ p.terms_version }}</span></td>
+<td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+<td>{{ counts.get(p.id, 0) }}</td>
+<td>{% if p.status in ('pending', 'declined', 'suspended') %}<form method="post" action="/contributors/{{ p.id }}/verify"><input type="hidden" name="csrf" value="{{ csrf }}"><label>How you checked<input name="how" required maxlength="300"></label><button type="submit">Verify</button></form>{% endif %}
+{% if p.status == 'pending' %}<form method="post" action="/contributors/{{ p.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Decline</button></form>{% endif %}
+{% if p.status == 'verified' %}{% if links.get(p.id) %}<p class="note">Send them this private link:<br><code>{{ links[p.id] }}</code></p>{% else %}<p class="warn">Set EAIAG_PUBLIC_SECRET to create submission links.</p>{% endif %}
+<form method="post" action="/contributors/{{ p.id }}/suspend"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Suspend</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="6">No applications yet. The form is at /contribute on the public service.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

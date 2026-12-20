@@ -86,6 +86,7 @@ nav.main a:hover,nav.main a[aria-current=page]{color:var(--ink);border-bottom-co
 .article{max-width:calc(var(--measure) + 2 * clamp(20px,5vw,64px))}
 .article h1{margin:var(--s2) 0 var(--s3)}
 .article .lede{margin-bottom:var(--s4)}
+.byline{font-weight:600;font-size:var(--t-sm);margin:calc(-1 * var(--s3)) 0 var(--s4)}
 .article p,.article li{max-width:var(--measure)}
 .article h2{font-size:var(--t-h3);margin:var(--s5) 0 var(--s2);padding-top:var(--s2);border-top:1px solid var(--line)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin:var(--s4) 0;border-top:2px solid var(--rule);padding-top:var(--s3)}
