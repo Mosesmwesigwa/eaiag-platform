@@ -14,7 +14,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import ads, contributors, dealroom, newsletter, taxonomy
+from .. import ads, ask as ask_module, contributors, dealroom, newsletter, taxonomy
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
 
@@ -34,12 +34,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return HTMLResponse(env.get_template("page.html").render(title=title, body=body, site_url=settings.site_url, **extra),
                             status_code=status)
 
-    def limited(key: str) -> bool:
+    def limited(key: str, maximum: int = MAX_PER_WINDOW) -> bool:
         now, q = time.monotonic(), recent[key]
         while q and now - q[0] > WINDOW_SECONDS:
             q.popleft()
         q.append(now)
-        return len(q) > MAX_PER_WINDOW
+        return len(q) > maximum
 
     @app.get("/subscribe", response_class=HTMLResponse)
     def form():
@@ -123,6 +123,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     site_url=settings.site_url, person=person, c=c, t=t, sectors=taxonomy.SECTORS,
                     countries=countries, error=str(exc), v=v), status_code=400)
         return page("Submission received", "submitted")
+
+    @app.get("/ask", response_class=HTMLResponse)
+    def ask(q: str = "", request: Request = None):
+        q = q.strip()[:300]
+        result = None
+        if q:
+            client_ip = request.client.host if request and request.client else "anon"
+            if limited(f"ask:{client_ip}", 30):
+                return page("Please wait", "You have asked several questions this hour. Please try again later.", 429)
+            with session_scope(settings.database_url) as s:
+                result = ask_module.ask(s, q, settings)
+                stories = [{"id": b.id, "headline": b.headline, "summary": b.summary, "label": b.label,
+                            "countries": b.countries, "approved_at": b.approved_at} for b in result.stories]
+        return HTMLResponse(env.get_template("ask.html").render(
+            site_url=settings.site_url, q=q, result=result, stories=stories if q else [], labels=taxonomy.LABELS))
 
     @app.post("/intro", response_class=HTMLResponse)
     def intro(l: int = 0, name: str = Form(""), email: str = Form(""), organisation: str = Form(""),

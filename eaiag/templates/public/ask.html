@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if q %}{{ q }} | {% endif %}Ask EAIAG</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ site_url }}/static/site.css"></head>
+<body><header class="top"><div class="wrap"><a class="logo" href="{{ site_url }}/"><span>EAIAG<small>Business intelligence network</small></span></a></div></header>
+<main><section class="band"><div class="wrap reading">
+<div class="section-head"><div><p class="kicker">Ask EAIAG</p><h1>Ask our archive</h1></div></div>
+<p class="lede">Answers come only from stories EAIAG has published, with links to each one.</p>
+<form class="signup" method="get" action="/ask" role="search">
+ <label>Your question<input type="search" name="q" value="{{ q }}" required maxlength="300" placeholder="For example: solar tenders in Uganda"></label>
+ <button class="btn" type="submit">Ask</button>
+</form>
+{% if q %}
+ {% if result and result.text %}<div class="answer"><p>{{ result.text }}</p>
+  <p class="note">Automatic answer written from the stories below. It has not been reviewed by an editor. Check each story, and the original sources linked there.</p></div>{% endif %}
+ {% if result and result.note %}<p class="note">{{ result.note }}</p>{% endif %}
+ {% if stories %}<h2>{{ 'Stories used' if result and result.text else 'Stories that match' }}</h2>
+ {% for b in stories %}<article class="event"><h3><a href="{{ site_url }}/brief/{{ b.id }}.html">{{ b.headline }}</a></h3>
+  <p>{{ b.summary }}</p><p class="note"><span class="label {{ b.label }}">{{ labels[b.label][0] }}</span> {{ b.countries|join(', ') }}</p></article>{% endfor %}
+ {% else %}<p>EAIAG hasn't published anything that matches yet. Try other words, or <a href="{{ site_url }}/newsletter">get the free newsletter</a>.</p>{% endif %}
+{% endif %}
+</div></section></main></body></html>
