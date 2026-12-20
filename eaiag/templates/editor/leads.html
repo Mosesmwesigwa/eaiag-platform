@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Leads{% endblock %}
+{% block main %}
+<h1>Discovery leads</h1>
+<p class="note">Found through open indexes such as GDELT. Each lead points to another publisher's story, whose copyright stays with them. Find the primary source (the ministry, regulator, company or exchange notice) and add it to sources.yaml if it is permitted. Leads are never drafted directly.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Lead</th><th>Sectors</th><th>Where</th><th>Score</th></tr></thead><tbody>
+{% for i in items %}<tr><td><a href="{{ i.url }}" rel="noopener nofollow" target="_blank">{{ i.title }}</a><br><span class="note">{{ i.url.split('/')[2] }}</span></td><td>{{ i.sectors|join(', ') }}</td><td>{{ i.countries|join(', ') or i.region }}</td><td>{{ i.score }}</td></tr>
+{% else %}<tr><td colspan="4">No leads yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

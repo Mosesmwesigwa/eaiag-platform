@@ -10,6 +10,82 @@ Checked on 19 December 2026. The machine-readable list is [`sources.yaml`](../so
 - **25 are for later.** They need an API collector, a working feed, or more checks. **6 are excluded** (paywall, licence-only, robots.txt block, or a dead feed).
 - Together, the 29 active feeds cover all 19 sectors. Real estate, minerals, oil and gas, and sports business are still thin (see "Gaps" below).
 
+## Update, 20 December 2026: going wide on free sources
+
+The owner asked for many more sources, free only until EAIAG earns. The list now has **116 sources, 65 switched on**:
+
+- **19 GDELT discovery searches**, one per sector plus minerals, across world media every day. GDELT's terms allow commercial use free of charge with a citation. Its results arrive as **leads** in the newsroom (`/leads`), never as drafts: an editor traces each lead to its primary source and registers that source.
+- **Free official APIs**: World Bank procurement notices and news, arXiv, OpenAlex (free key), Crossref, ReliefWeb (free appname) and the US Federal Register.
+- **Public-domain and open-licence government feeds**: US Federal Reserve releases (public domain) and GOV.UK news for eight African countries (Open Government Licence v3.0, commercial reuse allowed with attribution).
+- World stories with no Africa link now go to **Global markets** when they move rates, commodities, trade rules or capital flows.
+
+Free keys to set before the first run (all free): `EAIAG_OPENALEX_KEY` (OpenAlex account), `EAIAG_RELIEFWEB_APPNAME` (request at apidoc.reliefweb.int) and `EAIAG_CONTACT_EMAIL` (Crossref polite pool). Sources without their key wait and say so in the Sources page.
+
+### Why each remaining source is off, and the free way to switch it on
+
+Nothing here costs money. Each route is a terms check or a permission email.
+
+| Source | Status | Reason and route |
+|---|---|---|
+| TechCabal | ask permission | Terms forbid robots, spiders and data mining. Do not collect until Big Cabal Media gives written permission or a licence. |
+| Mining Review Africa | ask permission | Terms forbid reproduction, transfer or storage without written permission. One request to Spintelligent covers this and ESI Africa. |
+| ESI Africa | ask permission | Terms forbid reproduction, transfer or storage without written permission. |
+| Construction Review Online | ask permission | Terms forbid republishing or copying material. Needed for real estate coverage: ask for permission. |
+| IMF news | ask permission | IMF terms need written permission for any systematic copying or downloading. Feed URL also needs confirming: the address tried returned a web page, not a feed. |
+| African Union press releases | ask permission | AU notice says none of the site's materials may be used without permission. Ask the AU Directorate of Information and Communication. The feed's newest item was June 2026, so also ask for a current feed of summit decisions and declarations. |
+| How we made it in Africa | check terms | Commercial publisher with no terms found. Ask before collecting. |
+| Farmers Review Africa | check terms | Likely the same restrictions as Construction Review. Ask Group Africa Publishing once for both. |
+| Techpoint Africa | check terms | Commercial publisher. Check terms or ask before collecting. |
+| Carbon Herald | check terms | Free carbon-market news site. Check terms or ask before collecting. |
+| Rest of World | check terms | Non-profit tech newsroom. Check its republishing terms; if non-commercial, summary and link only. |
+| Climate Home News | check terms | Strong source for COP negotiations. Check its republishing terms before collecting. |
+| Africa Is a Country | check terms | Culture, arts and football writing. Check terms before collecting. |
+| Energy Capital & Power | check terms | Investment-promotion publisher and events organiser. Check terms before collecting. |
+| BBC News: Africa | ask permission | BBC feeds are for non-commercial use. The ad-funded site needs a BBC licence. Internal testing only until then. |
+| The Guardian: Africa | ask permission | Personal, non-commercial use only. The Guardian sells a commercial Open Platform key. Internal testing only until then. |
+| DW: Africa | ask permission | DW's partner terms say further use of its feeds needs DW's agreement. Ask DW before collecting. |
+| Al Jazeera English | check terms | All-world feed (no Africa-only feed found). Read the terms before any use beyond internal testing. |
+| France 24: Africa | check terms | Strong for French-speaking Africa. Read the terms before any use beyond internal testing. |
+| South African Reserve Bank: latest publications | ask permission | SARB disclaimer: material 'may not be copied, reproduced, adapted, published or distributed in any form whatsoever without the prior written consent' of the Bank. Free route: email SARB Communications asking consent to monitor the feed and publish EAIAG's own summaries with a link. Until then, rate decisions can still be reported from free public-domain or OGL coverage. |
+| Nigerian Exchange Group: exchange news | check terms | Feed is live and public, but the site terms were not found. Free route: read the NGX website terms, or email NGX corporate communications for written permission to summarise and link. Activate once either confirms. |
+| SEC Nigeria: news | check terms | Regulator notices are public, but the site terms were not read. Free route: read the SEC Nigeria site terms; enforcement items need specialist sign-off. |
+| World Economic Forum stories and events | ask permission | No RSS feed found. Track Davos and regional meetings by hand, or ask WEF for permission. Never copy WEF text on the ad-funded site. |
+| UNFCCC news and COP press releases | summary only | No RSS feed found (the old /rss.xml is empty). UN News climate feed covers COP for now. |
+| UN Economic Commission for Africa | approved | UN copyright page: 'News-related material can be used as long as the appropriate credit is given and the United Nations is advised.' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN News (one-off notice, not yet sent). |
+| UNESCO World Heritage events | approved | Listed on the official syndication page but returned no items when checked. |
+| IEA news | check terms | RSS address not found. Find the official feed and check the licence. |
+| IRENA news | check terms | Its RSS address was blocked by a web firewall. Find the official feed. |
+| UNCTAD news | summary only | No RSS feed found; World Investment Report and trade data are key for investment stories. |
+| UNEP news | summary only | No RSS feed found. |
+| SADC news | check terms | No RSS feed found. |
+| UN Global Marketplace tenders | check terms | No public RSS feed found. Check whether a registered account or data export is allowed. |
+| Kenya Public Procurement Information Portal | check terms | No official feed or API found. Ask PPRA about an open data export. |
+| University World News: Africa edition | check terms | No RSS address found. Commercial publisher: check terms. |
+| ISS Today | ask permission | Ask ISS before use. |
+| EITI news | check terms | Good source for mining and oil revenue data. No feed found. |
+| IGF on Mining, Minerals, Metals and Sustainable Development | check terms | Mining policy research for Africa. No feed found. |
+| Afreximbank news | check terms | Feed address returned no items. Find the official news feed. |
+| Africa Finance Corporation news | check terms | No feed found. |
+| Uganda Investment Authority | check terms | Site did not load when checked. |
+| Makerere, UCT and Wits news | check terms | The feed addresses tried returned no items. Find each university's official feed. |
+| CAF, IOC and FIFA news | ask permission | No feeds found. Sports business needs a licensed or permitted source; see the summary. |
+| USGS mineral statistics | check terms | No collection. Review commercial terms, access and cost first. |
+| Wikidata geographic metadata | check terms | No collection. Review commercial terms, access and cost first. |
+| Reddit commercial permission review | check terms | No collection. Review commercial terms, access and cost first. |
+
+### Excluded
+
+These stay off because their terms, paywall or robots.txt rule out free use. The only route is a paid licence, which waits until EAIAG earns.
+
+| Source | Status | Reason |
+|---|---|---|
+| Carbon Pulse | excluded | Paywalled. Do not collect. |
+| Business Daily Africa | excluded | robots.txt blocks all crawlers and the site is paywalled. Do not collect. |
+| Disrupt Africa | excluded | Feed is titled 'Old Disrupt Africa' and stopped in January 2024. |
+| Google News RSS searches | excluded | Works for a quick manual look, but it repackages other publishers' headlines under Google's terms. Do not collect. |
+| Reuters Africa | excluded | Reuters ended public RSS feeds in 2020. Licence only. |
+| Bloomberg and Financial Times Africa | excluded | Paywalled. Do not collect. |
+
 ## How each source was checked
 
 1. **Feed.** The feed was fetched through Firecrawl and counted for items and the date of the newest item. Feeds with no item for months are marked.

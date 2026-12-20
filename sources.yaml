@@ -915,79 +915,831 @@ sources:
     permitted_use: Strong for French-speaking Africa. Read the terms before any use beyond internal testing.
 
 
+  # ---- Added 2026-12-20: free official feeds, free APIs and open discovery
+
+  - key: gdelt-business
+    name: 'GDELT discovery: business'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28economy%20OR%20banking%20OR%20inflation%20OR%20%22stock%20exchange%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-invest
+    name: 'GDELT discovery: invest'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28investment%20OR%20%22private%20equity%22%20OR%20%22venture%20capital%22%20OR%20financing%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - invest
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-transport
+    name: 'GDELT discovery: transport'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28port%20OR%20railway%20OR%20logistics%20OR%20airline%20OR%20corridor%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - transport
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-realestate
+    name: 'GDELT discovery: realestate'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28%22real%20estate%22%20OR%20housing%20OR%20construction%20OR%20mortgage%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - realestate
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-farming
+    name: 'GDELT discovery: farming'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28agriculture%20OR%20agribusiness%20OR%20cocoa%20OR%20coffee%20OR%20fertiliser%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - farming
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-land
+    name: 'GDELT discovery: land'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28%22land%20rights%22%20OR%20%22land%20title%22%20OR%20%22land%20registry%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - land
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-carbon
+    name: 'GDELT discovery: carbon'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28%22carbon%20credits%22%20OR%20%22carbon%20market%22%20OR%20offsets%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - carbon
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-tech
+    name: 'GDELT discovery: tech'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28fintech%20OR%20startup%20OR%20%22artificial%20intelligence%22%20OR%20%22data%20centre%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - tech
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-oil
+    name: 'GDELT discovery: oil'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28oil%20OR%20LNG%20OR%20refinery%20OR%20%22gas%20field%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - oil
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-energy
+    name: 'GDELT discovery: energy'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28solar%20OR%20%22power%20plant%22%20OR%20electricity%20OR%20hydropower%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - energy
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-tourism
+    name: 'GDELT discovery: tourism'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28tourism%20OR%20hotels%20OR%20safari%20OR%20visitors%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - tourism
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-arts
+    name: 'GDELT discovery: arts'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28film%20OR%20music%20OR%20artists%20OR%20%22creative%20economy%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - arts
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-environment
+    name: 'GDELT discovery: environment'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28climate%20OR%20drought%20OR%20%22green%20bond%22%20OR%20conservation%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - environment
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-manufacturing
+    name: 'GDELT discovery: manufacturing'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28manufacturing%20OR%20factory%20OR%20industrial%20OR%20assembly%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - manufacturing
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-health
+    name: 'GDELT discovery: health'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28pharmaceutical%20OR%20hospital%20OR%20vaccine%20OR%20%22health%20financing%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - health
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-education
+    name: 'GDELT discovery: education'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28university%20OR%20skills%20OR%20scholarship%20OR%20edtech%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - education
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-sports
+    name: 'GDELT discovery: sports'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28football%20OR%20AFCON%20OR%20athletics%20OR%20%22sports%20business%22%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - sports
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: gdelt-culture
+    name: 'GDELT discovery: culture'
+    kind: gdelt
+    family: open_data
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20%28heritage%20OR%20festival%20OR%20museum%20OR%20fashion%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    publisher: The GDELT Project
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - culture
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    terms_url: https://www.gdeltproject.org/about.html
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
+
+  - key: fed-monetary-policy
+    name: 'US Federal Reserve: monetary policy releases'
+    kind: rss
+    family: government
+    url: https://www.federalreserve.gov/feeds/press_monetary.xml
+    publisher: Board of Governors of the Federal Reserve System
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    regions:
+    - World
+    licence: Public domain; cite the Board as the source
+    terms_url: https://federalreserve.gov/disclaimer.htm
+    robots: checked at run time
+    checked: '2026-12-20'
+    permitted_use: 'Board terms: ''information on Board''s website is in the public domain and may be copied and distributed
+      without permission''; cite the Board. Feeds Global Markets (rates move African currencies and debt). Material marked as
+      third-party needs that party''s permission.'
+
+  - key: fed-press-all
+    name: 'US Federal Reserve: all press releases'
+    kind: rss
+    family: government
+    url: https://www.federalreserve.gov/feeds/press_all.xml
+    publisher: Board of Governors of the Federal Reserve System
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    regions:
+    - World
+    licence: Public domain; cite the Board as the source
+    terms_url: https://federalreserve.gov/disclaimer.htm
+    robots: checked at run time
+    checked: '2026-12-20'
+    permitted_use: Public domain with citation to the Board (see fed-monetary-policy). Global Markets only when a market signal
+      is present.
+
+  - key: federal-register-africa
+    name: 'US Federal Register: documents naming Africa'
+    kind: federal_register
+    family: government
+    url: https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=Africa&order=newest&per_page=50
+    publisher: US Office of the Federal Register
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - minerals
+    - farming
+    regions:
+    - World
+    - Africa
+    licence: US government works are public domain
+    terms_url: https://www.federalregister.gov/reader-aids/developer-resources/rest-api
+    robots: checked at run time
+    checked: '2026-12-20'
+    permitted_use: 'Free official API, no key. US federal documents are public domain: trade rules, tariffs, sanctions and programmes
+      that affect African exporters. Title, abstract facts and link.'
+
+  - key: govuk-kenya
+    name: 'GOV.UK news: Kenya'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=kenya
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-uganda
+    name: 'GOV.UK news: Uganda'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=uganda
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-rwanda
+    name: 'GOV.UK news: Rwanda'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=rwanda
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-nigeria
+    name: 'GOV.UK news: Nigeria'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=nigeria
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-south-africa
+    name: 'GOV.UK news: South Africa'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=south-africa
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-ghana
+    name: 'GOV.UK news: Ghana'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=ghana
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-ethiopia
+    name: 'GOV.UK news: Ethiopia'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=ethiopia
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: govuk-tanzania
+    name: 'GOV.UK news: Tanzania'
+    kind: rss
+    family: government
+    url: https://www.gov.uk/search/news-and-communications.atom?world_locations%5B%5D=tanzania
+    publisher: UK Government
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - business
+    - invest
+    - transport
+    - energy
+    regions:
+    - Africa
+    licence: Open Government Licence v3.0 (commercial reuse allowed with attribution)
+    terms_url: https://www.gov.uk/world/kenya/news
+    robots: checked at run time
+    checked: '2026-12-20'
+    notes: GOV.UK search pages publish an Atom feed at the same address plus .atom. Confirm the first run returns items.
+    permitted_use: GOV.UK content is under the Open Government Licence v3.0 'except where otherwise stated', which allows commercial
+      reuse with the attribution 'Contains public sector information licensed under the Open Government Licence v3.0'. Skip
+      items marked as third-party material.
+
+  - key: sarb-publications
+    name: 'South African Reserve Bank: latest publications'
+    kind: rss
+    family: government
+    url: https://www.resbank.co.za/bin/sarb/solr/publications/rss
+    publisher: South African Reserve Bank
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors:
+    - business
+    - invest
+    regions:
+    - Southern Africa
+    licence: All rights reserved; prior written consent needed
+    terms_url: https://www.resbank.co.za/en/home/quick-links/disclaimer
+    checked: '2026-12-20'
+    notes: Feed works (items to 22 Dec 2026; links are relative and the collector now resolves them).
+    permitted_use: 'SARB disclaimer: material ''may not be copied, reproduced, adapted, published or distributed in any form
+      whatsoever without the prior written consent'' of the Bank. Free route: email SARB Communications asking consent to monitor
+      the feed and publish EAIAG''s own summaries with a link. Until then, rate decisions can still be reported from free public-domain
+      or OGL coverage.'
+
+  - key: ngx-exchange-news
+    name: 'Nigerian Exchange Group: exchange news'
+    kind: rss
+    family: company
+    url: https://ngxgroup.com/category/exchange/feed/
+    publisher: Nigerian Exchange Group
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors:
+    - business
+    - invest
+    regions:
+    - West Africa
+    licence: Not read yet
+    checked: '2026-12-20'
+    notes: Feed works (newest item 14 Dec 2026).
+    permitted_use: 'Feed is live and public, but the site terms were not found. Free route: read the NGX website terms, or email
+      NGX corporate communications for written permission to summarise and link. Activate once either confirms.'
+
+  - key: sec-nigeria-news
+    name: 'SEC Nigeria: news'
+    kind: rss
+    family: government
+    url: https://sec.gov.ng/feeds/news.rss
+    publisher: Securities and Exchange Commission, Nigeria
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors:
+    - business
+    - invest
+    regions:
+    - West Africa
+    licence: Not read yet
+    checked: '2026-12-20'
+    notes: Feed works but updates rarely (newest item May 2026). Circulars and enforcement feeds also exist at /feeds/circulars.rss
+      and /feeds/enforcement-updates.rss.
+    permitted_use: 'Regulator notices are public, but the site terms were not read. Free route: read the SEC Nigeria site terms;
+      enforcement items need specialist sign-off.'
+
+
   # ---- Later: needs an API collector, a working feed, or more checks (inactive) (25)
 
   - key: worldbank-procurement-api
     name: World Bank procurement notices API
     url: https://search.worldbank.org/api/v2/procnotices?format=json&rows=100&regionname_exact=Africa
-    kind: api
+    kind: worldbank
     family: procurement
     publisher: World Bank
-    tier: later
+    tier: pilot
     status: summary_only
-    active: false
-    sectors: [invest, transport, energy, farming, health, education]
-    regions: [Africa]
+    active: true
+    sectors:
+    - invest
+    - transport
+    - energy
+    - farming
+    - health
+    - education
+    regions:
+    - Africa
     licence: 'World Bank terms: non-commercial unless stated; public notices'
     robots: allowed
     terms_url: https://www.worldbank.org/en/about/legal/terms-and-conditions
-    checked: '2026-12-19'
-    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
-      tender notices with deadlines. Needs a JSON API collector (only rss is supported today).
+    checked: '2026-12-20'
+    permitted_use: 'Official tender notices: headline facts, country, deadline and a link to the notice. EAIAG writes its own
+      summary and never copies notice text, images or charts. Read by the World Bank API reader.'
 
   - key: worldbank-news-api
     name: World Bank news API
     url: https://search.worldbank.org/api/v2/news?format=json&rows=50&lang_exact=English
-    kind: api
+    kind: worldbank
     family: government
     publisher: World Bank
-    tier: later
+    tier: pilot
     status: summary_only
-    active: false
-    sectors: [invest, business]
-    regions: [World, Africa]
+    active: true
+    sectors:
+    - invest
+    - business
+    regions:
+    - World
+    - Africa
     licence: 'World Bank terms: non-commercial unless stated'
     robots: allowed
     terms_url: https://www.worldbank.org/en/about/legal/terms-and-conditions
-    checked: '2026-12-19'
-    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Needs a JSON
-      API collector.
+    checked: '2026-12-20'
+    permitted_use: Headline facts and a link only. EAIAG writes its own summary; never copy text, images or charts. Read by
+      the World Bank API reader.
 
   - key: arxiv-africa-ai
     name: 'arXiv: Africa and AI, economics'
     url: https://export.arxiv.org/api/query?search_query=abs:Africa+AND+(cat:cs.AI+OR+cat:cs.CY+OR+cat:econ.GN)&sortBy=submittedDate&sortOrder=descending&max_results=50
-    kind: api
+    kind: arxiv
     family: research
     publisher: arXiv (Cornell University)
-    tier: later
+    tier: pilot
     status: approved
-    active: false
-    sectors: [tech, education, business]
-    regions: [World, Africa]
+    active: true
+    sectors:
+    - tech
+    - education
+    - business
+    regions:
+    - World
+    - Africa
     licence: Metadata CC0 under the arXiv API terms; paper licences vary
     robots: export.arxiv.org robots.txt disallows all; use only under the API terms
     terms_url: https://info.arxiv.org/help/api/tou.html
-    checked: '2026-12-19'
+    checked: '2026-12-20'
     last_item: '2026-12-19'
-    permitted_use: Metadata is CC0. Use the API under its terms (no more than one request every 3 seconds). The current collector
-      honours robots.txt, which blocks this host, so it needs an API collector that follows the API terms instead.
+    permitted_use: 'Metadata is CC0 under the arXiv API terms, which invite API clients (one request every 3 seconds; EAIAG
+      makes one per run). Title, authors'' finding in EAIAG''s words, and a link. Paper text keeps its own licence: check it
+      before quoting.'
 
   - key: reliefweb-api
     name: ReliefWeb API
-    url: https://api.reliefweb.int/v2/reports
-    kind: api
+    url: https://api.reliefweb.int/v2/reports?query%5Bvalue%5D=Africa%20AND%20(investment%20OR%20trade%20OR%20prices%20OR%20markets)&fields%5Binclude%5D%5B%5D=url_alias&fields%5Binclude%5D%5B%5D=source&fields%5Binclude%5D%5B%5D=date.created&sort%5B%5D=date:desc&limit=50
+    kind: reliefweb
     family: open_data
     publisher: UN OCHA
-    tier: later
-    status: check_terms
-    active: false
-    sectors: [health, farming, environment]
-    regions: [Africa]
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors:
+    - health
+    - farming
+    - environment
+    regions:
+    - Africa
     licence: Free API; appname must be registered; reuse terms set by each original publisher
     robots: n/a
     terms_url: https://apidoc.reliefweb.int/
-    checked: '2026-12-19'
-    permitted_use: Register an appname first. Check each report's original publisher.
+    checked: '2026-12-20'
+    permitted_use: 'Free API. Needs a free appname (request at apidoc.reliefweb.int, set EAIAG_RELIEFWEB_APPNAME); the collector
+      waits until it is set. Reports keep their original publisher''s terms, so items arrive as leads: editors find and register
+      the primary source before drafting.'
 
   - key: wef-stories
     name: World Economic Forum stories and events
@@ -1319,22 +2071,29 @@ sources:
 
   - key: gdelt-africa-search
     name: 'GDELT DOC API: Africa searches'
-    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20(mining%20OR%20lithium%20OR%20copper)&mode=artlist&format=rss&maxrecords=50
-    kind: rss
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20(mining%20OR%20lithium%20OR%20copper%20OR%20cobalt)%20sourcelang:english&mode=artlist&format=json&maxrecords=250&timespan=1d&sort=datedesc
+    kind: gdelt
     family: open_data
     publisher: The GDELT Project
-    tier: later
-    status: check_terms
-    active: false
-    sectors: [minerals, oil, realestate, transport, tourism, sports]
-    regions: [World, Africa]
-    licence: GDELT index is open; each linked article keeps its publisher's copyright
-    robots: not checked
-    checked: '2026-12-19'
-    permitted_use: 'Discovery and internal testing: finds African stories in world media, one search per sector. Returned no
-      items when checked, so the query format needs tuning. Each article found must be checked against its own publisher''s
-      terms.'
-
+    tier: pilot
+    status: approved
+    active: true
+    sectors:
+    - minerals
+    - oil
+    - realestate
+    - transport
+    - tourism
+    - sports
+    regions:
+    - World
+    - Africa
+    licence: 'GDELT open data: free for commercial use with citation; each linked article keeps its publisher''s copyright'
+    robots: checked at run time
+    checked: '2026-12-20'
+    permitted_use: 'GDELT terms: unlimited commercial use without fee, with a citation and link to https://www.gdeltproject.org/.
+      Discovery only: titles and links to world media arrive as leads in the newsroom, never drafted directly. Editors trace
+      each lead to its primary source (ministry, regulator, company, exchange) and register that.'
 
   # ---- Excluded: never collect (6)
 
@@ -1440,22 +2199,51 @@ sources:
   # Inactive research candidates only
   - key: crossref
     name: Crossref works
-    url: https://api.crossref.org/works
+    url: https://api.crossref.org/works?query=Africa%20business%20investment&sort=published&order=desc&rows=50
     family: research
-    kind: offline
-    tier: later
-    active: false
-    status: check_terms
-    permitted_use: No collection. Review commercial terms, access and cost first.
+    kind: crossref
+    tier: pilot
+    active: true
+    status: summary_only
+    permitted_use: Free public API (polite pool with EAIAG_CONTACT_EMAIL). Title, journal, date and DOI link only; abstracts
+      are not copied. EAIAG writes its own summary.
+    publisher: Crossref
+    sectors:
+    - invest
+    - business
+    - education
+    regions:
+    - World
+    - Africa
+    licence: Free public REST API; bibliographic metadata only (abstracts are not copied)
+    terms_url: https://crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/
+    checked: '2026-12-20'
+
   - key: openalex
     name: OpenAlex works
-    url: https://api.openalex.org/works
+    url: https://api.openalex.org/works?search=Africa%20investment%20OR%20trade%20OR%20infrastructure&sort=publication_date:desc&per_page=50
     family: research
-    kind: offline
-    tier: later
-    active: false
-    status: check_terms
-    permitted_use: No collection. Review commercial terms, access and cost first.
+    kind: openalex
+    tier: pilot
+    active: true
+    status: approved
+    permitted_use: 'CC0 metadata: title, venue, date and link. Needs a free account key in EAIAG_OPENALEX_KEY; one call per
+      run stays far inside the free daily allowance. Paper text keeps its own licence: check before quoting.'
+    publisher: OurResearch (OpenAlex)
+    sectors:
+    - invest
+    - business
+    - tech
+    - education
+    - farming
+    - energy
+    regions:
+    - World
+    - Africa
+    licence: CC0 (public domain) metadata; free account key with US$1 of use a day
+    terms_url: https://help.openalex.org/access/pricing/
+    checked: '2026-12-20'
+
   - key: usgs-minerals
     name: USGS mineral statistics
     url: https://www.usgs.gov/centers/national-minerals-information-center
