@@ -1,0 +1,1439 @@
+# EAIAG source registry.
+#
+# Checked on 2026-12-19 with Firecrawl (feed fetch, robots.txt and terms pages).
+# A readable summary is in docs/sources.md.
+#
+# Fields used by the loader: key, name, url, kind, family, publisher, permitted_use, active.
+# Extra fields record the check: tier, status, sectors (keys from eaiag/taxonomy.py),
+# regions, countries, licence, robots, terms_url, checked, last_item, notes.
+#
+# tier:   pilot (collect now) | pilot_pending (waiting on terms or permission) | later | excluded
+# status: approved       open licence, or the publisher allows news reuse with credit
+#         summary_only   EAIAG's own summary, facts and a link; never copy text, images or charts
+#         ask_permission terms need written permission before automated collection
+#         check_terms    terms not found or not readable yet
+#         excluded       paywalled, blocked by robots.txt, or dead
+#
+# Only sources with active: true are collected. Facts are free to report; wording,
+# images and charts are not. Every brief keeps the "Reported" label and a source link.
+
+sources:
+
+  # ---- Pilot: collect now (29)
+
+  - key: un-news-africa
+    name: 'UN News: Africa'
+    url: https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml
+    kind: rss
+    family: media
+    publisher: United Nations
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, farming, energy, environment, health, education]
+    regions: [Africa]
+    licence: UN news reuse with credit and notice to the UN
+    robots: allowed
+    terms_url: https://www.un.org/en/about-us/copyright
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: 'UN copyright page: ''News-related material can be used as long as the appropriate credit is given and the
+      United Nations is advised.'' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN
+      News (one-off notice, not yet sent).'
+
+  - key: un-news-economic-development
+    name: 'UN News: Economic development'
+    url: https://news.un.org/feed/subscribe/en/news/topic/economic-development/feed/rss.xml
+    kind: rss
+    family: media
+    publisher: United Nations
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, manufacturing, transport]
+    regions: [World]
+    licence: UN news reuse with credit and notice to the UN
+    robots: allowed
+    terms_url: https://www.un.org/en/about-us/copyright
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: 'UN copyright page: ''News-related material can be used as long as the appropriate credit is given and the
+      United Nations is advised.'' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN
+      News (one-off notice, not yet sent).'
+
+  - key: un-news-climate
+    name: 'UN News: Climate change'
+    url: https://news.un.org/feed/subscribe/en/news/topic/climate-change/feed/rss.xml
+    kind: rss
+    family: events
+    publisher: United Nations
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [environment, carbon, energy]
+    regions: [World]
+    licence: UN news reuse with credit and notice to the UN
+    robots: allowed
+    terms_url: https://www.un.org/en/about-us/copyright
+    checked: '2026-12-19'
+    last_item: '2026-12-14'
+    permitted_use: 'UN copyright page: ''News-related material can be used as long as the appropriate credit is given and the
+      United Nations is advised.'' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN
+      News (one-off notice, not yet sent).'
+    notes: Main pilot feed for COP and other UN climate meetings and declarations.
+
+  - key: un-news-culture-education
+    name: 'UN News: Culture and education'
+    url: https://news.un.org/feed/subscribe/en/news/topic/culture-and-education/feed/rss.xml
+    kind: rss
+    family: media
+    publisher: United Nations
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [education, culture, arts]
+    regions: [World]
+    licence: UN news reuse with credit and notice to the UN
+    robots: allowed
+    terms_url: https://www.un.org/en/about-us/copyright
+    checked: '2026-12-19'
+    last_item: '2026-12-10'
+    permitted_use: 'UN copyright page: ''News-related material can be used as long as the appropriate credit is given and the
+      United Nations is advised.'' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN
+      News (one-off notice, not yet sent).'
+
+  - key: conversation-africa
+    name: The Conversation Africa
+    url: https://theconversation.com/africa/articles.atom
+    kind: rss
+    family: research
+    publisher: The Conversation Africa
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, education, health, environment, tech, farming, culture, sports, realestate]
+    regions: [Africa]
+    licence: CC BY-ND 4.0
+    robots: allowed (named AI-training bots blocked; EAIAG does not train models)
+    terms_url: https://theconversation.com/africa/republishing-guidelines
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: CC BY-ND 4.0 (republishing guidelines). EAIAG writes its own summary, credits author, institution and The
+      Conversation, and links the article. Do not edit and republish whole articles.
+    notes: Written by university researchers, so it is the main pilot source for African university research.
+
+  - key: conversation-global
+    name: The Conversation Global
+    url: https://theconversation.com/global/articles.atom
+    kind: rss
+    family: research
+    publisher: The Conversation
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, tech, energy, environment, health, education]
+    regions: [World]
+    licence: CC BY-ND 4.0
+    robots: allowed (named AI-training bots blocked; EAIAG does not train models)
+    terms_url: https://theconversation.com/africa/republishing-guidelines
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: CC BY-ND 4.0 (republishing guidelines). EAIAG writes its own summary, credits author, institution and The
+      Conversation, and links the article. Do not edit and republish whole articles.
+    notes: University research from around the world, for world-market stories.
+
+  - key: global-voices-ssa
+    name: 'Global Voices: Sub-Saharan Africa'
+    url: https://globalvoices.org/-/world/sub-saharan-africa/feed/
+    kind: rss
+    family: media
+    publisher: Global Voices
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [culture, tech, environment, business]
+    regions: [Africa]
+    licence: CC BY 3.0
+    robots: allowed
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: CC BY 3.0 (Global Voices attribution policy). Original summary, credit author and Global Voices, link the
+      post.
+
+  - key: global-voices-arts-culture
+    name: 'Global Voices: Arts and culture'
+    url: https://globalvoices.org/-/topics/arts-culture/feed/
+    kind: rss
+    family: media
+    publisher: Global Voices
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [arts, culture, tourism]
+    regions: [World]
+    licence: CC BY 3.0
+    robots: allowed
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: CC BY 3.0 (Global Voices attribution policy). Original summary, credit author and Global Voices, link the
+      post.
+
+  - key: global-voices-sport
+    name: 'Global Voices: Sport'
+    url: https://globalvoices.org/-/topics/sport/feed/
+    kind: rss
+    family: media
+    publisher: Global Voices
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [sports]
+    regions: [World]
+    licence: CC BY 3.0
+    robots: allowed
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: CC BY 3.0 (Global Voices attribution policy). Original summary, credit author and Global Voices, link the
+      post.
+    notes: Low volume. Sports business is the thinnest sector; see the summary for gaps.
+
+  - key: global-voices-technology
+    name: 'Global Voices: Technology'
+    url: https://globalvoices.org/-/topics/technology/feed/
+    kind: rss
+    family: media
+    publisher: Global Voices
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [tech]
+    regions: [World]
+    licence: CC BY 3.0
+    robots: allowed
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: CC BY 3.0 (Global Voices attribution policy). Original summary, credit author and Global Voices, link the
+      post.
+
+  - key: mongabay-africa
+    name: 'Mongabay: Africa'
+    url: https://news.mongabay.com/feed/?s&type=post&location=africa
+    kind: rss
+    family: media
+    publisher: Mongabay
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [environment, land, farming, minerals, carbon]
+    regions: [Africa]
+    licence: CC BY-ND 4.0
+    robots: allowed
+    terms_url: https://news.mongabay.com/creative-commons/
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: CC BY-ND 4.0 (Mongabay Creative Commons page). Original summary, credit author and Mongabay, link the exact
+      article URL.
+
+  - key: mongabay-carbon
+    name: 'Mongabay: Carbon credits'
+    url: https://news.mongabay.com/feed/?s&type=post&topic=carbon-credits
+    kind: rss
+    family: media
+    publisher: Mongabay
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [carbon, environment, land]
+    regions: [World]
+    licence: CC BY-ND 4.0
+    robots: allowed
+    terms_url: https://news.mongabay.com/creative-commons/
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: CC BY-ND 4.0 (Mongabay Creative Commons page). Original summary, credit author and Mongabay, link the exact
+      article URL.
+
+  - key: land-portal
+    name: Land Portal news
+    url: https://landportal.org/rss.xml
+    kind: rss
+    family: registry
+    publisher: Land Portal Foundation
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [land, farming, realestate]
+    regions: [World, Africa]
+    licence: CC BY 4.0 for Land Portal's own content
+    robots: allowed
+    terms_url: https://landportal.org/developers/license
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: 'CC BY 4.0, commercial use allowed with attribution. Some items are aggregated from other publishers: check
+      the original publisher on each item and link to it.'
+
+  - key: unesco-whc-news
+    name: UNESCO World Heritage Centre news
+    url: https://whc.unesco.org/en/news/rss/
+    kind: rss
+    family: government
+    publisher: UNESCO World Heritage Centre
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [culture, tourism, environment]
+    regions: [World]
+    licence: CC BY-SA 3.0 IGO for UNESCO-owned material
+    robots: allowed; Content-Signal search=yes, ai-input=yes, ai-train=no
+    terms_url: https://whc.unesco.org/en/disclaimer/
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: UNESCO-owned material is CC BY-SA 3.0 IGO and the site signals ai-input=yes. Original summary, credit UNESCO,
+      link the item. Do not reuse photos without checking their credit.
+
+  - key: our-world-in-data
+    name: Our World in Data
+    url: https://ourworldindata.org/atom.xml
+    kind: rss
+    family: open_data
+    publisher: Global Change Data Lab
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [energy, health, environment, farming, education, business]
+    regions: [World]
+    licence: CC BY 4.0 for charts, data and writing
+    robots: allowed
+    terms_url: https://ourworldindata.org/faqs
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: CC BY 4.0. Charts and data may be reused with credit and a link. Third-party data in charts keeps its own
+      licence.
+
+  - key: wto-news
+    name: WTO latest news
+    url: https://www.wto.org/library/rss/latest_news_e.xml
+    kind: rss
+    family: government
+    publisher: World Trade Organization
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business, manufacturing, farming, transport]
+    regions: [World]
+    licence: Not stated on a page we could reach (copyright page returned 404)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Public news
+      releases. Confirm the WTO copyright notice before quoting.
+
+  - key: fao-newsroom
+    name: FAO Newsroom
+    url: https://www.fao.org/feeds/fao-newsroom-rss
+    kind: rss
+    family: government
+    publisher: Food and Agriculture Organization of the UN
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [farming, land, environment]
+    regions: [World, Africa]
+    licence: FAO materials are generally CC BY-NC-SA 3.0 IGO (non-commercial)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-15'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. The licence
+      is non-commercial, so do not reproduce FAO text or images on the ad-funded site.
+
+  - key: who-news
+    name: WHO news releases
+    url: https://www.who.int/rss-feeds/news-english.xml
+    kind: rss
+    family: government
+    publisher: World Health Organization
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [health]
+    regions: [World]
+    licence: WHO publications CC BY-NC-SA 3.0 IGO (non-commercial)
+    robots: allowed
+    terms_url: https://www.who.int/about/policies/publishing/copyright
+    checked: '2026-12-19'
+    last_item: '2026-10-10'
+    permitted_use: 'Headline, facts and a link only. Write EAIAG''s own summary; do not copy text, images or charts. Non-commercial
+      licence: no reproduction of WHO text or images.'
+    notes: Feed's newest item was 10 Oct 2026, so it updates irregularly. Africa CDC is the main health source.
+
+  - key: afdb-news
+    name: African Development Bank news
+    url: https://www.afdb.org/en/rss.xml
+    kind: rss
+    family: government
+    publisher: African Development Bank Group
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [invest, business, energy, transport, farming]
+    regions: [Africa]
+    licence: Personal non-commercial copying only; no commercial redistribution or derivative works without consent
+    robots: allowed
+    terms_url: https://www.afdb.org/en/terms-and-conditions
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: 'Headline, facts and a link only. Write EAIAG''s own summary; do not copy text, images or charts. Linking
+      is allowed without permission. Never copy AfDB text or images. Recommended: ask AfDB (dai@afdb.org) for written permission
+      to summarise its news on an ad-funded site.'
+
+  - key: afdb-procurement
+    name: AfDB project procurement notices
+    url: https://www.afdb.org/en/projects-and-operations/procurement.xml
+    kind: rss
+    family: procurement
+    publisher: African Development Bank Group
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [invest, transport, energy, farming, manufacturing]
+    regions: [Africa]
+    licence: Same AfDB terms as above
+    robots: allowed
+    terms_url: https://www.afdb.org/en/terms-and-conditions
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: 'Headline, facts and a link only. Write EAIAG''s own summary; do not copy text, images or charts. Public
+      procurement notices: give the deadline and link to the official notice. Re-check deadlines before each edition.'
+    notes: About 100 notices in the feed.
+
+  - key: eac-press
+    name: East African Community press releases
+    url: https://www.eac.int/press-releases?format=feed&type=rss
+    kind: rss
+    family: government
+    publisher: East African Community
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business, transport, invest, farming]
+    regions: [East Africa]
+    licence: No terms page found (disclaimer page returned 404)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-15'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      press releases issued for publication.
+
+  - key: comesa-news
+    name: COMESA news
+    url: https://www.comesa.int/feed/
+    kind: rss
+    family: government
+    publisher: Common Market for Eastern and Southern Africa
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business, transport, manufacturing, invest]
+    regions: [East Africa, Southern Africa]
+    licence: No terms page found
+    robots: allowed for general agents; Content-Signal search=yes, ai-train=no, use=reference; AI crawlers blocked
+    checked: '2026-12-19'
+    last_item: '2026-12-16'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Collect with
+      EAIAG's own user agent only, never an AI-crawler name. Reference use only, no training.
+
+  - key: afcfta-news
+    name: AfCFTA Secretariat news
+    url: https://au-afcfta.org/feed/
+    kind: rss
+    family: government
+    publisher: AfCFTA Secretariat
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business, manufacturing, transport, invest]
+    regions: [Africa]
+    licence: No terms page found
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-14'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      news and press releases.
+
+  - key: un-tourism-news
+    name: UN Tourism news
+    url: https://www.untourism.int/rss.xml
+    kind: rss
+    family: government
+    publisher: UN Tourism
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [tourism]
+    regions: [World]
+    licence: No terms page found
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-10'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      news releases.
+
+  - key: africa-cdc-news
+    name: Africa CDC news
+    url: https://africacdc.org/feed/
+    kind: rss
+    family: government
+    publisher: Africa Centres for Disease Control and Prevention
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [health]
+    regions: [Africa]
+    licence: Terms page could not be loaded (certificate error)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      news and statements.
+
+  - key: cbk-news
+    name: Central Bank of Kenya news
+    url: https://www.centralbank.go.ke/feed/
+    kind: rss
+    family: government
+    publisher: Central Bank of Kenya
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business]
+    regions: [East Africa]
+    countries: [Kenya]
+    licence: No reuse terms found
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      notices, rates and press releases. Quote figures exactly as published.
+
+  - key: wipo-press
+    name: WIPO press releases
+    url: https://www.wipo.int/pressroom/en/rss.xml
+    kind: rss
+    family: government
+    publisher: World Intellectual Property Organization
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [tech, arts, culture]
+    regions: [World]
+    licence: Not checked in detail
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-11-18'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      press releases.
+
+  - key: verra-news
+    name: Verra news
+    url: https://verra.org/feed/
+    kind: rss
+    family: registry
+    publisher: Verra
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [carbon, environment, land]
+    regions: [World]
+    licence: Terms page not found
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Carbon-standard
+      news from the registry body. Carbon stories always need specialist sign-off.
+
+  - key: africa-energy-chamber
+    name: African Energy Chamber news
+    url: https://energychamber.org/feed/
+    kind: rss
+    family: company
+    publisher: African Energy Chamber
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [oil, energy, invest]
+    regions: [Africa]
+    licence: Terms page not found
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Industry-body
+      press releases. Treat claims as the Chamber's own position and say so.
+
+
+  # ---- Pilot candidates waiting on terms or permission (inactive) (19)
+
+  - key: techcabal
+    name: TechCabal
+    url: https://techcabal.com/feed/
+    kind: rss
+    family: media
+    publisher: Big Cabal Media
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [tech, business, invest]
+    regions: [Africa]
+    licence: Personal, non-commercial use only
+    robots: allowed
+    terms_url: https://techcabal.com/terms-use/
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Terms forbid robots, spiders and data mining. Do not collect until Big Cabal Media gives written permission
+      or a licence.
+
+  - key: mining-review-africa
+    name: Mining Review Africa
+    url: https://www.miningreview.com/feed/
+    kind: rss
+    family: media
+    publisher: Spintelligent (Pty) Ltd
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [minerals]
+    regions: [Africa]
+    licence: All rights reserved
+    robots: allowed
+    terms_url: https://www.miningreview.com/terms-and-conditions/
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Terms forbid reproduction, transfer or storage without written permission. One request to Spintelligent covers
+      this and ESI Africa.
+
+  - key: esi-africa
+    name: ESI Africa
+    url: https://www.esi-africa.com/feed/
+    kind: rss
+    family: media
+    publisher: Spintelligent (Pty) Ltd
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [energy]
+    regions: [Africa]
+    licence: All rights reserved
+    robots: allowed
+    terms_url: https://www.esi-africa.com/terms-and-conditions/
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Terms forbid reproduction, transfer or storage without written permission.
+
+  - key: construction-review
+    name: Construction Review Online
+    url: https://constructionreviewonline.com/feed/
+    kind: rss
+    family: media
+    publisher: Group Africa Publishing Ltd
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [realestate, transport, energy]
+    regions: [Africa]
+    licence: All rights reserved
+    robots: allowed
+    terms_url: https://constructionreviewonline.com/terms-and-conditions/
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: 'Terms forbid republishing or copying material. Needed for real estate coverage: ask for permission.'
+
+  - key: imf-news
+    name: IMF news
+    url: https://www.imf.org/en/News/RSS
+    kind: rss
+    family: government
+    publisher: International Monetary Fund
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, invest]
+    regions: [World, Africa]
+    licence: IMF copyright; systematic copying needs written permission
+    robots: allowed
+    terms_url: https://www.imf.org/en/about/copyright-and-terms
+    checked: '2026-12-19'
+    permitted_use: 'IMF terms need written permission for any systematic copying or downloading. Feed URL also needs confirming:
+      the address tried returned a web page, not a feed.'
+
+  - key: african-union-news
+    name: African Union press releases
+    url: https://au.int/en/rss.xml
+    kind: rss
+    family: events
+    publisher: African Union Commission
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, invest, environment, health, culture]
+    regions: [Africa]
+    licence: All rights reserved
+    robots: allowed; Content-Signal search=yes, ai-train=no, use=reference
+    terms_url: https://au.int/en/legal_notice
+    checked: '2026-12-19'
+    last_item: '2026-06-03'
+    permitted_use: AU notice says none of the site's materials may be used without permission. Ask the AU Directorate of Information
+      and Communication. The feed's newest item was June 2026, so also ask for a current feed of summit decisions and declarations.
+
+  - key: how-we-made-it-in-africa
+    name: How we made it in Africa
+    url: https://www.howwemadeitinafrica.com/feed/
+    kind: rss
+    family: media
+    publisher: Maritz Africa
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [business, invest, farming, manufacturing]
+    regions: [Africa]
+    licence: Unknown (terms page not found)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-12'
+    permitted_use: Commercial publisher with no terms found. Ask before collecting.
+
+  - key: farmers-review-africa
+    name: Farmers Review Africa
+    url: https://www.farmersreviewafrica.com/feed/
+    kind: rss
+    family: media
+    publisher: Group Africa Publishing Ltd
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [farming]
+    regions: [Africa]
+    licence: Unknown; same publisher as Construction Review, whose terms forbid copying
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Likely the same restrictions as Construction Review. Ask Group Africa Publishing once for both.
+
+  - key: techpoint-africa
+    name: Techpoint Africa
+    url: https://techpoint.africa/feed/
+    kind: rss
+    family: media
+    publisher: Techpoint Africa
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [tech, invest]
+    regions: [Africa]
+    countries: [Nigeria]
+    licence: Unknown (terms page did not load)
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Commercial publisher. Check terms or ask before collecting.
+
+  - key: carbon-herald
+    name: Carbon Herald
+    url: https://carbonherald.com/feed/
+    kind: rss
+    family: media
+    publisher: Carbon Herald
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [carbon]
+    regions: [World]
+    licence: Unknown (terms page did not load)
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Free carbon-market news site. Check terms or ask before collecting.
+
+  - key: rest-of-world
+    name: Rest of World
+    url: https://restofworld.org/feed/latest/
+    kind: rss
+    family: media
+    publisher: Rest of World
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [tech]
+    regions: [World]
+    licence: Unknown (republishing page did not load)
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Non-profit tech newsroom. Check its republishing terms; if non-commercial, summary and link only.
+
+  - key: climate-home-news
+    name: Climate Home News
+    url: https://www.climatechangenews.com/feed/
+    kind: rss
+    family: media
+    publisher: Climate Home News Ltd
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [environment, carbon, energy]
+    regions: [World]
+    licence: Unknown (republishing page did not load)
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Strong source for COP negotiations. Check its republishing terms before collecting.
+
+  - key: africa-is-a-country
+    name: Africa Is a Country
+    url: https://africasacountry.com/feed
+    kind: rss
+    family: media
+    publisher: Africa Is a Country
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [culture, arts, sports, business]
+    regions: [Africa]
+    licence: Unknown
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: Culture, arts and football writing. Check terms before collecting.
+
+  - key: energy-capital-power
+    name: Energy Capital & Power
+    url: https://energycapitalpower.com/feed/
+    kind: rss
+    family: company
+    publisher: Energy Capital & Power
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [oil, energy, invest]
+    regions: [Africa]
+    licence: All rights reserved (footer); terms page 404
+    robots: allowed; Content-Signal search=yes, ai-train=no, use=reference
+    checked: '2026-12-19'
+    last_item: '2026-10-26'
+    permitted_use: Investment-promotion publisher and events organiser. Check terms before collecting.
+
+  - key: bbc-africa
+    name: 'BBC News: Africa'
+    url: https://feeds.bbci.co.uk/news/world/africa/rss.xml
+    kind: rss
+    family: media
+    publisher: BBC
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, invest, minerals, oil, sports, culture, transport]
+    regions: [Africa]
+    licence: 'BBC feed terms: non-commercial use only'
+    robots: not checked
+    terms_url: http://news.bbc.co.uk/1/hi/help/5338006.stm
+    checked: '2026-12-19'
+    last_item: '2026-12-18'
+    permitted_use: BBC feeds are for non-commercial use. The ad-funded site needs a BBC licence. Internal testing only until
+      then.
+
+  - key: guardian-africa
+    name: 'The Guardian: Africa'
+    url: https://www.theguardian.com/world/africa/rss
+    kind: rss
+    family: media
+    publisher: Guardian News & Media
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, environment, minerals, health, culture]
+    regions: [Africa]
+    licence: Feeds for personal, non-commercial use; commercial Open Platform licence available
+    robots: not checked
+    terms_url: https://www.theguardian.com/help/feeds
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Personal, non-commercial use only. The Guardian sells a commercial Open Platform key. Internal testing only
+      until then.
+
+  - key: dw-africa
+    name: 'DW: Africa'
+    url: https://rss.dw.com/rdf/rss-en-africa
+    kind: rss
+    family: media
+    publisher: Deutsche Welle
+    tier: pilot_pending
+    status: ask_permission
+    active: false
+    sectors: [business, environment, culture, sports]
+    regions: [Africa]
+    licence: Partner use of DW feeds needs an agreement with DW
+    robots: not checked
+    terms_url: https://www.dw.com/en/general-terms-and-conditions-german-news-service/a-18507160
+    checked: '2026-12-19'
+    permitted_use: DW's partner terms say further use of its feeds needs DW's agreement. Ask DW before collecting.
+
+  - key: al-jazeera
+    name: Al Jazeera English
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    kind: rss
+    family: media
+    publisher: Al Jazeera Media Network
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [business, oil, environment, sports]
+    regions: [World, Africa]
+    licence: Not read (terms page did not load)
+    robots: not checked
+    terms_url: https://terms.aljazeera.net/
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: All-world feed (no Africa-only feed found). Read the terms before any use beyond internal testing.
+
+  - key: france24-africa
+    name: 'France 24: Africa'
+    url: https://www.france24.com/en/africa/rss
+    kind: rss
+    family: media
+    publisher: France Médias Monde
+    tier: pilot_pending
+    status: check_terms
+    active: false
+    sectors: [business, oil, minerals, culture, sports]
+    regions: [Africa]
+    licence: Not read (terms page did not load)
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-17'
+    permitted_use: Strong for French-speaking Africa. Read the terms before any use beyond internal testing.
+
+
+  # ---- Later: needs an API collector, a working feed, or more checks (inactive) (25)
+
+  - key: worldbank-procurement-api
+    name: World Bank procurement notices API
+    url: https://search.worldbank.org/api/v2/procnotices?format=json&rows=100&regionname_exact=Africa
+    kind: api
+    family: procurement
+    publisher: World Bank
+    tier: later
+    status: summary_only
+    active: false
+    sectors: [invest, transport, energy, farming, health, education]
+    regions: [Africa]
+    licence: 'World Bank terms: non-commercial unless stated; public notices'
+    robots: allowed
+    terms_url: https://www.worldbank.org/en/about/legal/terms-and-conditions
+    checked: '2026-12-19'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Official
+      tender notices with deadlines. Needs a JSON API collector (only rss is supported today).
+
+  - key: worldbank-news-api
+    name: World Bank news API
+    url: https://search.worldbank.org/api/v2/news?format=json&rows=50&lang_exact=English
+    kind: api
+    family: government
+    publisher: World Bank
+    tier: later
+    status: summary_only
+    active: false
+    sectors: [invest, business]
+    regions: [World, Africa]
+    licence: 'World Bank terms: non-commercial unless stated'
+    robots: allowed
+    terms_url: https://www.worldbank.org/en/about/legal/terms-and-conditions
+    checked: '2026-12-19'
+    permitted_use: Headline, facts and a link only. Write EAIAG's own summary; do not copy text, images or charts. Needs a JSON
+      API collector.
+
+  - key: arxiv-africa-ai
+    name: 'arXiv: Africa and AI, economics'
+    url: https://export.arxiv.org/api/query?search_query=abs:Africa+AND+(cat:cs.AI+OR+cat:cs.CY+OR+cat:econ.GN)&sortBy=submittedDate&sortOrder=descending&max_results=50
+    kind: api
+    family: research
+    publisher: arXiv (Cornell University)
+    tier: later
+    status: approved
+    active: false
+    sectors: [tech, education, business]
+    regions: [World, Africa]
+    licence: Metadata CC0 under the arXiv API terms; paper licences vary
+    robots: export.arxiv.org robots.txt disallows all; use only under the API terms
+    terms_url: https://info.arxiv.org/help/api/tou.html
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Metadata is CC0. Use the API under its terms (no more than one request every 3 seconds). The current collector
+      honours robots.txt, which blocks this host, so it needs an API collector that follows the API terms instead.
+
+  - key: reliefweb-api
+    name: ReliefWeb API
+    url: https://api.reliefweb.int/v2/reports
+    kind: api
+    family: open_data
+    publisher: UN OCHA
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [health, farming, environment]
+    regions: [Africa]
+    licence: Free API; appname must be registered; reuse terms set by each original publisher
+    robots: n/a
+    terms_url: https://apidoc.reliefweb.int/
+    checked: '2026-12-19'
+    permitted_use: Register an appname first. Check each report's original publisher.
+
+  - key: wef-stories
+    name: World Economic Forum stories and events
+    url: https://www.weforum.org/stories/
+    kind: html
+    family: events
+    publisher: World Economic Forum
+    tier: later
+    status: ask_permission
+    active: false
+    sectors: [business, invest, tech, energy, environment]
+    regions: [World]
+    licence: CC BY-NC-ND 4.0; commercial use needs prior written permission
+    robots: allowed
+    terms_url: https://www.weforum.org/about/licence-terms-on-the-use-of-forum-publications-and-materials
+    checked: '2026-12-19'
+    permitted_use: No RSS feed found. Track Davos and regional meetings by hand, or ask WEF for permission. Never copy WEF text
+      on the ad-funded site.
+
+  - key: unfccc-news
+    name: UNFCCC news and COP press releases
+    url: https://unfccc.int/news
+    kind: html
+    family: events
+    publisher: UN Climate Change
+    tier: later
+    status: summary_only
+    active: false
+    sectors: [environment, carbon, energy]
+    regions: [World]
+    licence: UN secretariat site; news reuse with credit
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: No RSS feed found (the old /rss.xml is empty). UN News climate feed covers COP for now.
+
+  - key: uneca-news
+    name: UN Economic Commission for Africa
+    url: https://www.uneca.org/rss.xml
+    kind: rss
+    family: research
+    publisher: UNECA
+    tier: later
+    status: approved
+    active: false
+    sectors: [business, invest, manufacturing]
+    regions: [Africa]
+    licence: UN news reuse with credit and notice to the UN
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2026-06-23'
+    permitted_use: 'UN copyright page: ''News-related material can be used as long as the appropriate credit is given and the
+      United Nations is advised.'' Original summary, credit UN News, link to the story. Advise the UN once that EAIAG uses UN
+      News (one-off notice, not yet sent).'
+    notes: Feed works but its newest item was June 2026. Activate if it starts updating again.
+
+  - key: unesco-whc-events
+    name: UNESCO World Heritage events
+    url: https://whc.unesco.org/en/events/rss/
+    kind: rss
+    family: events
+    publisher: UNESCO World Heritage Centre
+    tier: later
+    status: approved
+    active: false
+    sectors: [culture, tourism]
+    regions: [World]
+    licence: CC BY-SA 3.0 IGO
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: Listed on the official syndication page but returned no items when checked.
+
+  - key: iea-news
+    name: IEA news
+    url: https://www.iea.org/news
+    kind: html
+    family: research
+    publisher: International Energy Agency
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [energy, oil, minerals]
+    regions: [World]
+    licence: Not checked
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: RSS address not found. Find the official feed and check the licence.
+
+  - key: irena-news
+    name: IRENA news
+    url: https://www.irena.org/News
+    kind: html
+    family: research
+    publisher: International Renewable Energy Agency
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [energy]
+    regions: [World]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Its RSS address was blocked by a web firewall. Find the official feed.
+
+  - key: unctad-news
+    name: UNCTAD news
+    url: https://unctad.org/news
+    kind: html
+    family: research
+    publisher: UN Trade and Development
+    tier: later
+    status: summary_only
+    active: false
+    sectors: [invest, business, transport]
+    regions: [World]
+    licence: UN
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: No RSS feed found; World Investment Report and trade data are key for investment stories.
+
+  - key: unep-news
+    name: UNEP news
+    url: https://www.unep.org/news-and-stories
+    kind: html
+    family: government
+    publisher: UN Environment Programme
+    tier: later
+    status: summary_only
+    active: false
+    sectors: [environment]
+    regions: [World]
+    licence: UN
+    robots: allowed; Content-Signal ai-train=no, use=reference
+    checked: '2026-12-19'
+    permitted_use: No RSS feed found.
+
+  - key: sadc-news
+    name: SADC news
+    url: https://www.sadc.int/latest-news
+    kind: html
+    family: government
+    publisher: Southern African Development Community
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [business, transport]
+    regions: [Southern Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: No RSS feed found.
+
+  - key: ungm-notices
+    name: UN Global Marketplace tenders
+    url: https://www.ungm.org/Public/Notice
+    kind: html
+    family: procurement
+    publisher: UN Global Marketplace
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [invest, health, transport]
+    regions: [World, Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: No public RSS feed found. Check whether a registered account or data export is allowed.
+
+  - key: kenya-ppip-tenders
+    name: Kenya Public Procurement Information Portal
+    url: https://tenders.go.ke/
+    kind: html
+    family: procurement
+    publisher: Public Procurement Regulatory Authority (Kenya)
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [invest, transport, health, education]
+    regions: [East Africa]
+    countries: [Kenya]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: No official feed or API found. Ask PPRA about an open data export.
+
+  - key: university-world-news-africa
+    name: 'University World News: Africa edition'
+    url: https://www.universityworldnews.com/
+    kind: html
+    family: research
+    publisher: University World News
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [education]
+    regions: [Africa]
+    licence: Not checked
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: 'No RSS address found. Commercial publisher: check terms.'
+
+  - key: iss-today
+    name: ISS Today
+    url: https://issafrica.org/iss-today
+    kind: html
+    family: research
+    publisher: Institute for Security Studies
+    tier: later
+    status: ask_permission
+    active: false
+    sectors: [business, invest]
+    regions: [Africa]
+    licence: Republishing needs permission by email; News24 holds South African rights
+    robots: allowed
+    checked: '2026-12-19'
+    permitted_use: Ask ISS before use.
+
+  - key: eiti-news
+    name: EITI news
+    url: https://eiti.org/news
+    kind: html
+    family: government
+    publisher: Extractive Industries Transparency Initiative
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [minerals, oil]
+    regions: [World, Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Good source for mining and oil revenue data. No feed found.
+
+  - key: igf-mining
+    name: IGF on Mining, Minerals, Metals and Sustainable Development
+    url: https://www.igfmining.org/
+    kind: html
+    family: research
+    publisher: IGF
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [minerals]
+    regions: [World, Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Mining policy research for Africa. No feed found.
+
+  - key: afreximbank-news
+    name: Afreximbank news
+    url: https://www.afreximbank.com/feed/
+    kind: rss
+    family: government
+    publisher: African Export-Import Bank
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [invest, business, manufacturing]
+    regions: [Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Feed address returned no items. Find the official news feed.
+
+  - key: africa-finance-corporation
+    name: Africa Finance Corporation news
+    url: https://www.africafc.org/news-and-insights/news
+    kind: html
+    family: company
+    publisher: Africa Finance Corporation
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [invest, energy, transport, minerals]
+    regions: [Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: No feed found.
+
+  - key: uganda-investment-authority
+    name: Uganda Investment Authority
+    url: https://www.ugandainvest.go.ug/
+    kind: html
+    family: government
+    publisher: Uganda Investment Authority
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [invest]
+    regions: [East Africa]
+    countries: [Uganda]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Site did not load when checked.
+
+  - key: university-news-east-southern-africa
+    name: Makerere, UCT and Wits news
+    url: https://news.mak.ac.ug/
+    kind: html
+    family: research
+    publisher: Makerere University; University of Cape Town; University of the Witwatersrand
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [education]
+    regions: [East Africa, Southern Africa]
+    licence: Not checked
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: The feed addresses tried returned no items. Find each university's official feed.
+
+  - key: sports-federations
+    name: CAF, IOC and FIFA news
+    url: https://www.cafonline.com/news/
+    kind: html
+    family: events
+    publisher: CAF; IOC; FIFA
+    tier: later
+    status: ask_permission
+    active: false
+    sectors: [sports]
+    regions: [Africa, World]
+    licence: Not checked; sports bodies usually restrict reuse
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: No feeds found. Sports business needs a licensed or permitted source; see the summary.
+
+  - key: gdelt-africa-search
+    name: 'GDELT DOC API: Africa searches'
+    url: https://api.gdeltproject.org/api/v2/doc/doc?query=Africa%20(mining%20OR%20lithium%20OR%20copper)&mode=artlist&format=rss&maxrecords=50
+    kind: rss
+    family: open_data
+    publisher: The GDELT Project
+    tier: later
+    status: check_terms
+    active: false
+    sectors: [minerals, oil, realestate, transport, tourism, sports]
+    regions: [World, Africa]
+    licence: GDELT index is open; each linked article keeps its publisher's copyright
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: 'Discovery and internal testing: finds African stories in world media, one search per sector. Returned no
+      items when checked, so the query format needs tuning. Each article found must be checked against its own publisher''s
+      terms.'
+
+
+  # ---- Excluded: never collect (6)
+
+  - key: carbon-pulse
+    name: Carbon Pulse
+    url: https://carbon-pulse.com/feed/
+    kind: rss
+    family: media
+    publisher: Carbon Pulse
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [carbon]
+    regions: [World]
+    licence: Subscription
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Paywalled. Do not collect.
+
+  - key: business-daily-africa
+    name: Business Daily Africa
+    url: https://www.businessdailyafrica.com/
+    kind: html
+    family: media
+    publisher: Nation Media Group
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [business]
+    regions: [East Africa]
+    licence: Metered paywall
+    robots: 'Disallow: / for all agents; Content-Signal ai-train=no'
+    checked: '2026-12-19'
+    permitted_use: robots.txt blocks all crawlers and the site is paywalled. Do not collect.
+
+  - key: disrupt-africa
+    name: Disrupt Africa
+    url: https://disrupt-africa.com/feed/
+    kind: rss
+    family: media
+    publisher: Disrupt Africa
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [tech]
+    regions: [Africa]
+    licence: Not checked
+    robots: allowed
+    checked: '2026-12-19'
+    last_item: '2024-01-23'
+    permitted_use: Feed is titled 'Old Disrupt Africa' and stopped in January 2024.
+
+  - key: google-news-rss
+    name: Google News RSS searches
+    url: https://news.google.com/rss/search?q=Africa+mining&hl=en
+    kind: rss
+    family: media
+    publisher: Google
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [minerals]
+    regions: [World]
+    licence: Google terms; headlines belong to each publisher
+    robots: not checked
+    checked: '2026-12-19'
+    last_item: '2026-12-19'
+    permitted_use: Works for a quick manual look, but it repackages other publishers' headlines under Google's terms. Do not
+      collect.
+
+  - key: reuters-africa
+    name: Reuters Africa
+    url: https://www.reuters.com/world/africa/
+    kind: html
+    family: media
+    publisher: Thomson Reuters
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [business]
+    regions: [Africa]
+    licence: Licensed news agency
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Reuters ended public RSS feeds in 2020. Licence only.
+
+  - key: bloomberg-ft-africa
+    name: Bloomberg and Financial Times Africa
+    url: https://www.ft.com/world/africa
+    kind: html
+    family: media
+    publisher: Bloomberg; Financial Times
+    tier: excluded
+    status: excluded
+    active: false
+    sectors: [business, invest]
+    regions: [Africa]
+    licence: Subscription
+    robots: not checked
+    checked: '2026-12-19'
+    permitted_use: Paywalled. Do not collect.
+

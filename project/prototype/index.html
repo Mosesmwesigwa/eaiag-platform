@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EAIAG platform prototype</title>
+<meta name="claude:search" content="A clickable prototype of EAIAG, a free AI-assisted business and investment newsfeed for Africa and the world, published twice a week. Readers browse a sector-coloured newsfeed, follow a watchlist, see country pages, events, a deal room and diaspora guides, ask questions of the archive, see how sources are gathered and scheduled, open edition pages, track project opportunities by stage, and visit company profiles with QR codes. Editors approve AI drafts in a newsroom review queue, and advertisers build tracked campaigns. Looks like a clean, modern red, pure white and charcoal news and business-intelligence web app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--soft:#f3f3f3;--card:#ffffff;
+--ink:#1d1d1b;--mute:#575757;--line:#e2e2e2;
+--red:#db0011;--redd:#a8000b;--redt:#db0011;--grey:#767676;--deep:#1d1d1b;
+--sky:var(--red);--org:var(--red);--orgt:var(--redt);
+--biz:#3b5bdb;--trn:#f08c00;--re:#d6336c;--farm:#2f9e44;--land:#9c5a2e;--carb:#0ca678;--tech:#7048e8;--inv:#e03131;--min:#5f3dc4;--oil:#495057;--ener:#f59f00;--tour:#1098ad;--arts:#c2255c;--env:#2b8a3e;--mfg:#364fc7;--hlth:#0b7285;--edu:#e8590c;--sport:#0ca5e9;--cult:#b8860b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Inter Tight',Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:19px}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}
+.scroll{overflow-x:auto}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:18px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px 'Inter Tight',sans-serif}
+.logo small{font:500 13px Inter;color:var(--mute);display:block;line-height:1.1}
+nav.main{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav.main a{flex:none;text-decoration:none;padding:10px 14px;font-weight:500;color:var(--mute);min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}
+nav.main a:hover{color:var(--ink)}
+nav.main a[aria-current=page]{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+.sub{background:var(--red);color:#fff;border:0;border-radius:0;padding:10px 18px;font-weight:600;min-height:44px}
+nav.main{order:3;flex-basis:100%;border-top:1px solid var(--line)}
+nav.main a{padding:8px 11px;font-size:15px}
+.logo{margin-right:auto}
+@media(min-width:1000px){nav.main{flex-wrap:wrap;overflow:visible}}
+@media(max-width:860px){header.top .wrap{padding-block:8px}}
+/* hero */
+.hero{background:var(--bg);color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p.lede{font-size:18px;max-width:56ch;margin:14px 0 22px}
+.kick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:0;padding:4px 11px;font-size:13px;font-weight:600;line-height:1.3}
+.hero .pill.w{background:var(--soft);color:var(--ink)}
+.hero .pill.o{background:var(--red);color:#fff}
+.figs{display:flex;gap:clamp(16px,3vw,36px);flex-wrap:wrap;margin-top:22px}
+.figs b{display:block;font:600 36px 'Inter Tight',sans-serif;line-height:1;color:var(--redt)}
+.figs>div{border-left:1px solid var(--line);padding-left:16px}
+.figs span{font-size:14px}
+.figs.eng b{color:#ff5a64}.figs.eng>div{border-left-color:#ffffff40}
+.scene{width:100%;height:auto;display:block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* countdown strip */
+.strip{background:var(--deep);color:#fff}
+.strip .wrap{display:flex;gap:14px 30px;flex-wrap:wrap;align-items:center;padding-block:12px;font-size:15px}
+.strip b{color:#ff5a64;font-family:'Inter Tight',Inter,system-ui,sans-serif;font-size:18px}
+/* filters */
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:0;padding:8px 14px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{border:1.5px solid var(--line);background:var(--card);border-radius:0;padding:10px 14px;min-height:44px;width:100%}
+.search{flex:1 1 240px;max-width:360px}
+select.field{width:auto}
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:0;overflow:hidden;display:flex;flex-direction:column}
+.card .top{height:5px}
+.card .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:hover{text-decoration:underline}
+.card h3 button:focus-visible{outline:3px solid var(--org)}
+.meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--mute);align-items:center}
+.sec{color:#fff}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:0;padding:2px 9px;color:var(--mute)}
+.ok{color:var(--carb);font-weight:600;font-size:13px}
+.lk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.lk li{display:grid;gap:0;border-left:3px solid var(--grey);padding:4px 0 4px 10px}
+.lk.ex li{border-left-color:var(--red)}
+.lk button{all:unset;cursor:pointer;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.lk button:focus-visible{outline:3px solid var(--red)}
+.lk span{font-size:13px;color:var(--mute)}
+.att{color:var(--mute);font-weight:600;font-size:13px}
+.cs{color:var(--redt);font-weight:600;font-size:13px}
+.spons{background:var(--red);color:#fff}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:0;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.o{background:var(--red);color:#fff}
+.btn.o:hover{background:var(--redd)}
+.btn.s{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.r{background:#e03131;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.section-head p{margin:6px 0 0;color:var(--mute);max-width:64ch}
+.note{font-size:13px;color:var(--mute)}
+.alt{background:var(--bg);border-top:1px solid var(--line)}
+/* views */
+.view{display:none}.view.on{display:block}
+/* opportunities */
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.stages span{height:8px;border-radius:0;background:var(--line)}
+.stages span.d{background:var(--grey)}.stages span.c{background:var(--org)}
+.stlab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:13px;color:var(--mute)}
+.dl{font:600 26px 'Inter Tight',Inter,system-ui,sans-serif;line-height:1}
+.dl.hot{color:var(--orgt)}
+.funnel{display:grid;gap:10px}
+.funnel div{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.funnel .b{height:26px;background:var(--grey)}
+.funnel div:nth-child(3) .b{background:var(--org)}
+/* edition */
+.ed{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:0;overflow:hidden}
+.ed header{background:var(--deep);color:#fff;padding:26px 28px;border-top:6px solid var(--red)}
+.ed header p{margin:6px 0 0;color:#c8c8c8}
+.ed .it{padding:20px 28px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.ed .n{font:700 28px 'Inter Tight',Inter,system-ui,sans-serif;color:var(--redt);line-height:1}
+.ed .it p{margin:6px 0;color:var(--mute)}
+.ed .ad{background:var(--soft);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+/* newsroom */
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:24px}
+.pipe div{background:var(--card);border:1px solid var(--line);border-radius:0;padding:12px}
+.pipe b{display:block;font:600 28px 'Inter Tight',Inter,system-ui,sans-serif;line-height:1.05}
+.pipe span{font-size:13px;color:var(--mute)}
+.pipe div.hl{background:var(--red);color:#fff;border-color:var(--red)}
+.pipe div.hl span{color:#fff}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.q{grid-template-columns:minmax(0,1fr)}}
+.qlist{display:flex;flex-direction:column;gap:8px}
+.qi{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:var(--card);border:1.5px solid var(--line);border-radius:0;padding:12px 14px}
+.qi[aria-current=true]{border-color:var(--org);box-shadow:0 0 0 2px var(--org) inset}
+.qi:focus-visible{outline:3px solid var(--org)}
+.qi b{display:block;font-weight:600;line-height:1.3;margin:4px 0}
+.st{font-size:13px;font-weight:600;border-radius:0;padding:2px 9px}
+.st.pending{background:#ffe8d6;color:#8a3a00}.st.approved{background:#d3f9e8;color:#05603f}.st.changes{background:#fff3bf;color:#6b5200}.st.rejected{background:#ffe3e3;color:#9b1c1c}.st.flag{background:#e5dbff;color:#4527a0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0;padding:20px 22px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+@media(max-width:700px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.cols3>div{border-radius:0;padding:12px;background:var(--soft);font-size:15px}
+.cols3 h4{font-size:14px;margin-bottom:6px}
+.checks{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.checks li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.checks .y{color:var(--carb);font-weight:700}.checks .n2{color:#e03131;font-weight:700}.checks .w{color:var(--orgt);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.meter{height:12px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--grey)}
+.log{font-size:14px;color:var(--mute);display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto}
+/* engine */
+.srcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:0;padding:16px 18px;display:grid;gap:6px}
+.src b{font:600 30px 'Inter Tight',Inter,system-ui,sans-serif;line-height:1;color:var(--redt)}
+.src h3{font-size:17px}.src p{margin:0;color:var(--mute);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 12px}
+.flow div{padding:14px 0;border-top:6px solid var(--grey);font-size:14px;color:var(--mute)}
+.flow div.h{border-top-color:var(--red)}
+.flow h4{font-size:16px;color:var(--ink);margin:0 0 4px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
+.cal{display:grid;grid-template-columns:8.5em repeat(7,minmax(0,1fr));gap:3px;font-size:13px;min-width:640px}
+.cal>span{padding:8px 6px;background:var(--soft)}
+.cal .hd{background:transparent;font-weight:600;color:var(--ink)}
+.cal .rl{background:transparent;font-weight:600;font-size:14px}
+.cal .on1{background:var(--grey);color:#fff}.cal .on2{background:var(--ink);color:var(--bg)}.cal .pub{background:var(--red);color:#fff;font-weight:600}
+.tz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.tz div{border-left:3px solid var(--line);padding:4px 0 4px 12px}
+.tz div.h{border-left-color:var(--red)}
+.tz b{display:block;font:600 22px 'Inter Tight',Inter,system-ui,sans-serif}.tz span{font-size:13px;color:var(--mute)}
+.inc{display:grid;gap:0}
+.inc div{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:start}
+.inc em{font-style:normal;color:var(--mute);display:block;font-size:13px}
+/* new features */
+.lang{width:auto;background:transparent;border-color:var(--line);min-height:44px;padding:8px 10px}
+.phone{width:min(300px,100%);margin:0 auto;border:10px solid #1d1d1b;border-radius:34px;background:#e9e3da;overflow:hidden}
+.phone .bar2{background:#1d1d1b;color:#fff;padding:10px 14px;font-weight:600;font-size:14px}
+.bub{background:#fff;color:#1d1d1b;margin:10px;border-radius:0;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 1px 1px #0002}
+.bub b{display:block}
+.wl{display:grid;gap:8px}
+.wl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);padding:10px 12px;background:var(--card)}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:18px 0}
+.kf div{border-top:4px solid var(--red);padding-top:8px}
+.kf b{display:block;font:600 30px 'Inter Tight',Inter,system-ui,sans-serif;line-height:1.1}
+.kf span{font-size:13px;color:var(--mute)}
+.evl{display:grid;gap:0}
+.ev{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.ev .dt{font:600 15px 'Inter Tight',Inter,system-ui,sans-serif;line-height:1.2}
+.ev .dt b{display:block;font-size:30px;color:var(--redt)}
+.ev p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.ev.past .dt b{color:var(--grey)}
+.need{font-size:13px;font-weight:700;color:#fff;background:var(--ink);padding:2px 8px}
+.ans{border-left:5px solid var(--red);padding:4px 0 4px 18px;margin:20px 0}
+.ans p{margin:0 0 10px;font-size:17px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plans div{border:1px solid var(--line);background:var(--card);padding:22px}
+.plans div.h{border:2px solid var(--red)}
+.plans b{font:600 32px 'Inter Tight',Inter,system-ui,sans-serif;display:block;margin:6px 0}
+.plans ul{padding-left:18px;margin:10px 0 0;color:var(--mute);font-size:15px}
+.warn{border-left:5px solid var(--red);background:var(--soft);padding:14px 16px}
+.warn h3{font-size:17px;margin-bottom:4px}.warn p{margin:0;font-size:15px;color:var(--mute)}
+/* companies */
+.co .logo2{width:54px;height:54px;border-radius:0;display:grid;place-items:center;font:700 20px 'Inter Tight',Inter,system-ui,sans-serif;color:#fff;flex:none}
+.cohead{display:flex;gap:14px;align-items:center}
+/* modal */
+dialog{border:0;border-radius:0;padding:0;max-width:min(860px,94vw);width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:#000000b3}
+.dlg-h{padding:22px 24px;color:#fff;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dlg-b{padding:22px 24px;display:grid;gap:16px}
+.x{background:#ffffff26;color:#fff;border:0;border-radius:0;width:44px;height:44px;font-size:22px;flex:none}
+.qrbox{background:#fff;padding:12px;border-radius:14px;display:inline-block;line-height:0}
+.qrbox img,.qrbox canvas{width:150px;height:150px}
+.cogrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+@media(max-width:620px){.cogrid{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding-bottom:12px;position:relative;font-size:15px}
+.tl li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--line);margin-top:4px}
+.tl li.d::before{background:var(--grey)}.tl li.c::before{background:var(--red);box-shadow:0 0 0 4px #db001133}
+.tl b{display:block}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+form.f{display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 20px;border-left:5px solid var(--red);z-index:50;box-shadow:0 10px 30px #0006;display:none;max-width:92vw}
+.toast.on{display:block}
+/* advertise */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.pk{grid-template-columns:minmax(0,1fr)}}
+.pkc{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-radius:0;padding:20px;background:var(--card);display:grid;gap:6px}
+.pkc[aria-pressed=true]{border-color:var(--org);box-shadow:0 0 0 2px var(--org) inset}
+.pkc:focus-visible{outline:3px solid var(--org)}
+.pkc b{font:600 36px 'Inter Tight',Inter,system-ui,sans-serif;color:var(--redt);line-height:1}
+.pkc span{color:var(--mute);font-size:15px}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:20px;background:var(--grey)}
+.bars div.o i{background:var(--org)}
+code.link{background:var(--soft);padding:8px 12px;border-radius:0;display:block;font-size:14px;overflow-wrap:anywhere}
+footer{background:var(--deep);color:#c8c8c8;border-top:6px solid var(--red)}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px}
+footer h4{color:#fff;margin-bottom:8px}
+footer p{margin:0;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0000001f}}
+@media(max-width:600px){table{font-size:13px}}
+/* Motion layer (motion.js). Content is fully visible without JavaScript or with reduced motion. */
+.ihero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg)}
+.ihero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ihero::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.86);pointer-events:none}
+.ihero.map-side::after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 62%)}
+.ihero-in{position:relative;z-index:1;padding-block:clamp(40px,8vw,104px)}
+.kicker{margin:0 0 14px;font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--redt)}
+.ihero h1{font-size:clamp(34px,6vw,68px);max-width:15ch;letter-spacing:-.02em}
+.ihero-sub{max-width:56ch;font-size:clamp(16px,1.6vw,19px);color:var(--mute);margin:18px 0 22px}
+.ticker{display:flex;width:min(100%,520px);align-items:center;gap:10px;background:var(--ink);color:#fff;padding:10px 14px;font:500 14px/1.4 Inter,sans-serif;min-height:44px;max-width:100%}
+.ticker [data-ticker-text]::after{content:"";display:inline-block;width:7px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--red)}
+.ticker .dot{width:8px;height:8px;background:var(--red);flex:none;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.istats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:28px 0 24px;max-width:760px;border-top:1px solid var(--line)}
+.istats div{padding:14px 16px 0 0}
+.istats b{display:block;font:700 clamp(28px,4vw,42px)/1 "Inter Tight",sans-serif;color:var(--ink)}
+.istats div:first-child b{color:var(--redt)}
+.istats span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.istats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ihero .cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.ihero .cta:hover{background:#a8000b}
+.motion [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .6s ease var(--d,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.motion [data-reveal].in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.ticker .dot{animation:none}.motion [data-reveal]{opacity:1;transform:none;transition:none}}
+
+/* ===== Editorial refinement (owner: "human-made, beautiful font size and layout") =====
+   One fluid type scale, comfortable reading sizes and measures, hairline-ruled stories,
+   section heads with a charcoal rule, generous spacing on an 8px base, square corners. */
+:root{--ink2:#3d3d3b;--mute:#5f5f5c;--line:#e4e4e1;
+ --t-xs:.8125rem;--t-sm:.9375rem;--t-base:1.0625rem;--t-lead:clamp(1.1875rem,1.05rem + .5vw,1.375rem);
+ --t-h3:clamp(1.1875rem,1.1rem + .35vw,1.375rem);--t-h2:clamp(1.625rem,1.3rem + 1.3vw,2.25rem);--t-h1:clamp(2.125rem,1.5rem + 2.6vw,3.5rem)}
+body{font:400 var(--t-base)/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+h1,h2,h3,h4{text-wrap:balance}
+h1{font-size:var(--t-h1);line-height:1.06;letter-spacing:-.022em}
+h2{font-size:var(--t-h2);line-height:1.12;letter-spacing:-.016em}
+h3{font-size:var(--t-h3);line-height:1.25;letter-spacing:-.008em}
+p{text-wrap:pretty}
+a{text-underline-offset:.18em;text-decoration-thickness:1px}
+.wrap{max-width:1280px;padding-inline:clamp(20px,5vw,64px)}
+.band{padding-block:clamp(48px,6vw,96px)}
+.logo{font-size:1.375rem;letter-spacing:-.01em}
+.logo small{font-size:var(--t-xs);margin-top:3px}
+nav.main a{font-size:var(--t-sm)}
+.strip .wrap{font-size:var(--t-sm)}
+.note{font-size:.875rem;line-height:1.55}
+.lede,.hero p.lede{font-size:var(--t-lead);line-height:1.5;color:var(--ink2);max-width:58ch}
+.hero h1{font-size:var(--t-h1)}
+.section-head{border-top:2px solid var(--ink);padding-top:16px;margin-bottom:32px;align-items:baseline}
+.section-head p{font-size:var(--t-sm);line-height:1.55;max-width:56ch}
+/* Stories: hairline rules and a sector-coloured accent instead of boxes */
+.grid{gap:48px 32px}
+.card{border:0;border-top:1px solid var(--ink);border-radius:0;overflow:visible;background:none}
+.card .top{height:3px;margin-top:-1px}
+.card .in{padding:16px 0 0;gap:10px}
+.card h3{font-size:var(--t-h3)}
+.card p{font-size:var(--t-sm);line-height:1.6}
+.card h3 button{background:linear-gradient(var(--red),var(--red)) 0 100%/0 2px no-repeat;transition:background-size .3s ease}
+.card h3 button:hover{text-decoration:none;background-size:100% 2px}
+.meta,.foot{font-size:var(--t-xs);letter-spacing:.01em}
+/* Square corners throughout */
+.pill,.tag,.chip,.field,.card,.ed,.pipe div,.stages span,.co .logo2{border-radius:0}
+.chip{border-width:1px;font-size:var(--t-sm)}
+.btn{font-size:var(--t-sm);padding:0 20px}
+.figs b{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ed .it{padding:24px 32px}.ed header{padding:32px}
+@media(prefers-reduced-motion:reduce){.card h3 button{transition:none}}
+.lnk{all:unset;cursor:pointer;background:linear-gradient(var(--red),var(--red)) 0 100%/0 2px no-repeat;transition:background-size .3s ease}
+.lnk:hover{background-size:100% 2px}.lnk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:640px){#sectorBar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}#sectorBar .chip{flex:none}}
+
+/* Palette F, Red and Gold (owner, Dec 2026). Gold marks investment opportunities and deals only.
+   Text on gold is charcoal; gold-coloured text on white uses --goldt; gold is never a button. */
+:root{--gold:#f2a900;--goldt:#8a5a00;--goldbg:#fdf3d9}
+.pill.gold{background:var(--gold);color:var(--ink)}
+.stages span.c{background:var(--gold)}
+.dl.hot{color:var(--goldt)}
+.need{background:var(--gold);color:var(--ink)}
+.hero .figs div:nth-child(-n+2) b{color:var(--goldt)}.hero .figs div:nth-child(3) b{color:var(--ink)}
+/* Business-terminal density with energetic motion (owner, Dec 2026). Original media only. */
+.swoosh{position:relative;display:inline-block;white-space:nowrap}
+.swoosh svg{position:absolute;left:-2%;right:-2%;bottom:-.12em;width:104%;height:.28em;overflow:visible}
+.swoosh path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:square;stroke-dasharray:330;stroke-dashoffset:0}
+.motion .swoosh path{stroke-dashoffset:330;transition:stroke-dashoffset 1.1s cubic-bezier(.65,0,.35,1) .5s}
+.motion .in .swoosh path,.motion .swoosh.in path,.motion h1.in .swoosh path{stroke-dashoffset:0}
+.tape{background:var(--deep);color:#fff;overflow:hidden;border-bottom:3px solid var(--red)}
+.tape-track{display:flex;width:max-content;animation:tape 60s linear infinite}
+.tape:hover .tape-track,.tape:focus-within .tape-track{animation-play-state:paused}
+.tape-set{display:flex}
+.tape a{display:inline-flex;gap:10px;align-items:baseline;padding:12px 28px 12px 0;color:#e6e6e3;text-decoration:none;font-size:var(--t-sm);white-space:nowrap}
+.tape a:hover{color:#fff}
+.tape b{font:600 var(--t-xs)/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff5a64}
+@keyframes tape{to{transform:translateX(-50%)}}
+.board{border-top:2px solid var(--ink);font-variant-numeric:tabular-nums}
+.board-row{display:grid;grid-template-columns:minmax(0,2.2fr) 5rem minmax(0,2fr) 9rem 9rem 6rem;gap:var(--s2);align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:var(--t-sm)}
+a.board-row:hover{background:#fafaf9}
+a.board-row:hover .b-sector{color:var(--redt)}
+.board-head{font:600 var(--t-xs)/1.3 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:10px 0}
+.b-sector{font:600 var(--t-base)/1.3 "Inter Tight",sans-serif}
+.board .num{text-align:right}
+.bar-col i{display:block;height:10px;background:var(--ink);width:var(--w);transform-origin:left}
+.motion .board-row[data-reveal] .bar-col i{transform:scaleX(0);transition:transform .9s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + .2s)}
+.motion .board-row.in .bar-col i{transform:scaleX(1)}
+@media(max-width:760px){.board-row{grid-template-columns:minmax(0,1fr) 3.5rem 6.5rem}.board-row>:nth-child(3),.board-row>:nth-child(5),.board-row>:nth-child(6){display:none}}
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+@media(max-width:860px){.reels{grid-template-columns:minmax(0,1fr)}}
+.reel{position:relative;display:block;text-decoration:none;border-top:3px solid var(--ink);overflow:hidden;background:var(--soft)}
+.reel video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.reel:hover video{transform:scale(1.04)}
+.reel-cap{display:grid;gap:4px;padding:var(--s2) 0 0;background:var(--bg)}
+.reel-cap b{font:600 var(--t-h3)/1.2 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.reel-cap span{font-size:var(--t-sm);color:var(--mute)}
+.reel:hover .reel-cap b{color:var(--redt)}
+/* Bouncy entrances */
+.motion [data-reveal]{transition:opacity .6s ease var(--d,0ms),transform .8s cubic-bezier(.34,1.56,.64,1) var(--d,0ms)}
+@media(prefers-reduced-motion:reduce){.tape-track{animation:none;flex-wrap:wrap;width:auto}.tape-set[aria-hidden]{display:none}.tape-set{flex-wrap:wrap}.reel video,.reel:hover video{transition:none;transform:none}.motion .swoosh path{stroke-dashoffset:0;transition:none}.motion .board-row .bar-col i{transform:none;transition:none}}
+.board-band,.motion-band{padding-bottom:0}
+.reel video{border:1px solid var(--line);border-top:0}
+.closes{color:var(--goldt);font-weight:600}
+:root{--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:72px;--s7:104px}
+.section-head .kicker{color:var(--redt);margin:0 0 8px;font:600 var(--t-xs)/1.3 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <a class="logo" href="#feed"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#db0011"/><path d="M7 24c6-10 16-10 22-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="14" r="3" fill="#fff"/><circle cx="26" cy="11" r="3" fill="#1d1d1b"/></svg><span>EAIAG<small>Business intelligence network</small></span></a>
+  <nav class="main" aria-label="Main">
+   <a href="#feed">Newsfeed</a><a href="#edition">Editions</a><a href="#opportunities">Opportunities</a><a href="#countries">Countries</a><a href="#events">Events</a><a href="#dealroom">Deal room</a><a href="#companies">Companies</a><a href="#diaspora">Diaspora</a><a href="#ask">Ask EAIAG</a><a href="#mine">My watchlist</a><a href="#trust">Trust</a><a href="#advertise">Advertise and plans</a><a href="#engine">How it works</a><a href="#newsroom">Newsroom</a>
+  </nav>
+  <select class="field lang" id="lang" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option><option value="sw">Kiswahili</option><option value="ar">العربية</option></select>
+  <button class="sub" id="subBtn" type="button">Subscribe free</button>
+ </div>
+</header>
+
+<div class="strip"><div class="wrap">
+ <span>Next edition <b id="nextEd">Tuesday 7:00 EAT</b></span>
+ <span id="countdown">…</span>
+ <span>Gathered from sources worldwide, organised by AI, reviewed by editors. <a href="#engine" style="color:#fff">How it works</a></span>
+</div></div>
+
+<main>
+<!-- FEED -->
+<section class="view" id="v-feed">
+<section class="ihero" aria-labelledby="ihero-title">
+ <canvas id="hero-net" aria-hidden="true"></canvas>
+ <div class="wrap ihero-in">
+  <p class="kicker" data-reveal>AI-assisted · editor-reviewed · free</p>
+  <h1 id="ihero-title" data-reveal>Africa&rsquo;s markets, <span class="swoosh">connected<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C 70 4, 150 2, 296 12"/></svg></span> to each other and to the world.</h1>
+  <p class="ihero-sub" data-reveal>AI gathers business news, research and opportunities around the clock and drafts short briefs. An editor reviews every item before it appears. New editions every Tuesday and Friday at 07:00 East Africa Time.</p>
+  <div class="ticker" data-ticker data-reveal role="status" aria-live="off" data-steps="Collecting from approved sources|Removing duplicates and tagging sectors and countries|Ranking what matters for African business|Drafting short briefs with AI, from the source text only|Waiting for an editor to review and approve|Publishing Tuesday and Friday at 07:00 EAT"><span class="dot" aria-hidden="true"></span><span data-ticker-text>Collecting from approved sources</span></div>
+  <div class="istats">
+   <div data-reveal><b data-count="24">24</b><span>sample briefs</span></div>
+   <div data-reveal><b data-count="19">19</b><span>sectors covered</span></div>
+   <div data-reveal><b data-count="14">14</b><span>country pages</span></div>
+   <div data-reveal><b>100%</b><span>reviewed by an editor</span></div>
+  </div>
+  <a class="cta" href="#feed" data-reveal id="ihero-cta">See the lead story</a>
+ </div>
+</section>
+<div class="tape" aria-label="Latest headlines (sample)"><div class="tape-track" id="tapeTrack"></div></div>
+<section class="band board-band" aria-labelledby="board-title"><div class="wrap">
+ <div class="section-head" data-reveal><div><p class="kicker">The board</p><h2 id="board-title">Sector coverage at a glance</h2></div><p class="note">Counted from the sample briefs and opportunities in this prototype. The live site counts published briefs only.</p></div>
+ <div class="board" role="table" aria-label="Coverage by sector" id="boardRows"></div>
+</div></section>
+<section class="band motion-band" aria-labelledby="motion-title"><div class="wrap">
+ <div class="section-head" data-reveal><div><p class="kicker">Sectors in motion</p><h2 id="motion-title">Where the momentum is</h2></div><p class="note">Short original loops. They play only while on screen, and stay still if your device asks for reduced motion.</p></div>
+ <div class="reels">
+  <a class="reel" href="#feed" data-sec-go="transport" data-reveal><video muted loop playsinline preload="none" poster="media/logistics.jpg" data-reel aria-hidden="true"><source src="media/logistics.mp4" type="video/mp4"></video><span class="reel-cap"><b>Transport and logistics</b><span>Ports, corridors, cold chains and freight.</span></span></a>
+  <a class="reel" href="#feed" data-sec-go="tech" data-reveal><video muted loop playsinline preload="none" poster="media/ai-tech.jpg" data-reel aria-hidden="true"><source src="media/ai-tech.mp4" type="video/mp4"></video><span class="reel-cap"><b>Technology and AI</b><span>AI, data centres, fintech and connectivity.</span></span></a>
+  <a class="reel" href="#feed" data-sec-go="culture" data-reveal><video muted loop playsinline preload="none" poster="media/culture.jpg" data-reel aria-hidden="true"><source src="media/culture.mp4" type="video/mp4"></video><span class="reel-cap"><b>Culture and heritage</b><span>Festivals, heritage, crafts and creative trade.</span></span></a>
+ </div>
+</div></section>
+
+ <div class="hero band"><div class="wrap">
+  <div>
+   <div class="kick"><span class="pill o">Lead story</span><span class="pill w">Transport and trade</span><span class="pill w">Kenya, Uganda</span></div>
+   <h1 id="heroT" style="margin-top:14px">Northern Corridor cold chain hub moves to financing, opening supplier demand across three countries</h1>
+   <p class="lede" id="heroL">A planned refrigerated logistics hub outside Nairobi has confirmed debt financing. Equipment, construction and transport suppliers in Kenya, Uganda and Rwanda should watch for a tender in the first quarter.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn o" type="button" data-story="s1">Read the brief</button><button class="btn" type="button" data-go="opportunities">Track this project</button></div>
+   <div class="figs"><div><b>US$48m</b><span>Financing confirmed</span></div><div><b>Q1 2027</b><span>Expected tender</span></div><div><b>4 sources</b><span>Linked and attributed</span></div></div>
+  </div>
+  <svg class="scene" viewBox="0 0 600 420" role="img" aria-label="Illustration of a port at sunrise with cranes, containers, a ship and a refrigerated truck">
+   <defs>
+    <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1d1b"/><stop offset="1" stop-color="#5a5a5a"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#111111"/></linearGradient>
+   </defs>
+   <rect width="600" height="420" fill="url(#sk)"/>
+   <circle cx="455" cy="150" r="62" fill="#db0011"/>
+   <path d="M0 230 C120 200 200 215 300 205 C410 195 500 210 600 200 V260 H0Z" fill="#444444"/>
+   <path d="M0 245 C150 228 260 238 380 230 C480 224 540 232 600 228 V270 H0Z" fill="#2e2e2e"/>
+   <rect y="262" width="600" height="158" fill="url(#sea)"/>
+   <g stroke="#ffffff55" stroke-width="2"><path d="M40 300h80M200 330h120M380 310h90M90 370h140M420 360h110"/></g>
+   <!-- crane 1 -->
+   <g fill="#e6e6e6"><rect x="70" y="120" width="10" height="150"/><rect x="110" y="120" width="10" height="150"/><rect x="40" y="110" width="170" height="12"/><rect x="60" y="96" width="12" height="16"/><path d="M95 122 l-4 70 h8z"/></g>
+   <rect x="86" y="190" width="18" height="12" fill="#db0011"/>
+   <!-- crane 2 -->
+   <g fill="#9a9a9a"><rect x="500" y="140" width="9" height="130"/><rect x="534" y="140" width="9" height="130"/><rect x="470" y="130" width="130" height="10"/></g>
+   <!-- ship -->
+   <path d="M150 300 H470 L440 345 H185Z" fill="#f5f5f5"/>
+   <path d="M150 300 H470 L462 312 H158Z" fill="#db0011"/>
+   <rect x="400" y="262" width="44" height="38" fill="#eef4fb"/><rect x="408" y="270" width="28" height="8" fill="#1d1d1b"/>
+   <g>
+    <rect x="180" y="272" width="44" height="28" fill="#ff7a1a"/><rect x="226" y="272" width="44" height="28" fill="#4fb3e8"/><rect x="272" y="272" width="44" height="28" fill="#2f9e44"/><rect x="318" y="272" width="44" height="28" fill="#7048e8"/>
+    <rect x="203" y="244" width="44" height="28" fill="#d6336c"/><rect x="249" y="244" width="44" height="28" fill="#f08c00"/><rect x="295" y="244" width="44" height="28" fill="#3b5bdb"/>
+    <g fill="#00000022"><rect x="180" y="272" width="44" height="6"/><rect x="226" y="272" width="44" height="6"/><rect x="272" y="272" width="44" height="6"/><rect x="318" y="272" width="44" height="6"/><rect x="203" y="244" width="44" height="6"/><rect x="249" y="244" width="44" height="6"/><rect x="295" y="244" width="44" height="6"/></g>
+   </g>
+   <!-- quay + truck -->
+   <rect y="355" width="600" height="65" fill="#262626"/>
+   <rect y="355" width="600" height="6" fill="#db0011"/>
+   <g transform="translate(330 365)"><rect width="150" height="40" rx="4" fill="#eef4fb"/><rect y="0" width="150" height="8" fill="#db0011"/><text x="14" y="30" font-family="Inter Tight,sans-serif" font-size="15" font-weight="700" fill="#1d1d1b">COLD CHAIN</text><rect x="152" y="10" width="42" height="30" rx="5" fill="#db0011"/><rect x="170" y="15" width="18" height="11" fill="#bfe3f7"/><circle cx="30" cy="44" r="9" fill="#1d1d1b"/><circle cx="120" cy="44" r="9" fill="#1d1d1b"/><circle cx="176" cy="44" r="9" fill="#1d1d1b"/></g>
+   <g transform="translate(36 372)"><rect width="170" height="26" rx="13" fill="#ffffffe6"/><circle cx="16" cy="13" r="6" fill="#0ca678"/><text x="28" y="18" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="#1d1d1b">Registered contributor</text></g>
+  </svg>
+ </div></div>
+
+ <div class="band"><div class="wrap">
+  <div class="section-head"><div><h2 id="latestT">Latest from Africa and the world</h2><p>AI collects and drafts, and an editor reviews every item before it appears. Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p></div>
+   <select class="field" id="region" aria-label="Region"><option value="">All regions</option><option>East Africa</option><option>West Africa</option><option>Southern Africa</option><option>North Africa</option><option>Central Africa</option><option>Worldwide to Africa</option></select>
+  </div>
+  <div class="bar" id="sectorBar" role="group" aria-label="Sectors"></div>
+  <div class="bar"><input class="field search" id="q" type="search" placeholder="Search stories, countries, companies" aria-label="Search stories"><span class="note" id="count"></span></div>
+  <div class="grid" id="feedGrid"></div>
+  <p class="note" style="margin-top:18px"><span class="att">Reported</span>: from a published source, not confirmed with the author. <span class="ok">Registered contributor</span>: identity verified, responsible for accuracy. <span class="cs">Company or sponsored</span>: supplied by a business about itself.</p>
+  <p class="note">All stories, companies and figures in this prototype are sample content for demonstration.</p>
+ </div></div>
+
+ <div class="band alt"><div class="wrap two">
+  <div>
+   <h2>From a news story to a business opportunity</h2>
+   <p class="note" style="font-size:16px;max-width:60ch">Each approved story updates its project record. Readers follow a project from first announcement to award, with the official link at every step.</p>
+   <ol class="tl" style="margin-top:18px">
+    <li class="d"><span><b>Announced</b>A dated record of the sponsor's plans. No invitation to bid is implied.</span></li>
+    <li class="d"><span><b>Financing confirmed</b>Source, amount and currency, with an assessment of likely supply needs.</span></li>
+    <li class="c"><span><b>Tender open</b>Official notice, eligibility, closing time with time zone, and the date we last checked it.</span></li>
+    <li><span><b>Closed or awarded</b>The link is marked closed and the record keeps amendments and award details.</span></li>
+   </ol>
+  </div>
+  <div class="panel">
+   <h3>This week's pipeline</h3>
+   <p class="note">Projects tracked across 24 countries</p>
+   <div class="funnel" id="funnel" style="margin-top:14px"></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- EDITIONS -->
+<section class="view" id="v-edition"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2>Editions</h2><p>Tuesday covers business and markets. Friday highlights investments, procurement and deadlines. Both go out at 7:00 East Africa Time by email, web and WhatsApp channel.</p></div></div>
+ <div class="tabs" id="edTabs" role="group" aria-label="Choose edition"></div>
+ <article class="ed" id="edBody"></article>
+</div></div></section>
+
+<!-- OPPORTUNITIES -->
+<section class="view" id="v-opportunities"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2>Opportunities and pipelines</h2><p>Tenders, investment calls and partner searches, each linked to its official source, with the link re-checked before every edition.</p></div>
+  <select class="field" id="stageSel" aria-label="Stage"><option value="">All stages</option><option value="0">Announced</option><option value="1">Financing confirmed</option><option value="2">Tender open</option><option value="3">Closed or awarded</option></select>
+ </div>
+ <div class="grid" id="oppGrid"></div>
+ <p class="note" style="margin-top:18px">Sample opportunities. In the live platform every one carries its official notice link and the date it was last checked.</p>
+</div></div></section>
+
+<!-- COMPANIES -->
+<section class="view" id="v-companies"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2>Company directory</h2><p>Free basic listings for African and international firms. Verified companies can publish as registered contributors, and their own announcements are labelled Company or sponsored. Each profile has a shareable link and QR code, and introductions happen only with both sides' consent.</p></div>
+  <input class="field search" id="coq" type="search" placeholder="Find a company or sector" aria-label="Find a company">
+ </div>
+ <div class="grid" id="coGrid"></div>
+ <p class="note" style="margin-top:18px">Sample companies for demonstration only.</p>
+</div></div></section>
+
+<!-- ADVERTISE -->
+<section class="view" id="v-advertise">
+ <div class="band" style="background:var(--red);color:#fff"><div class="wrap">
+  <h1>Reach decision makers across Africa and beyond</h1>
+  <p style="font-size:18px;max-width:60ch;margin:12px 0 0">Clearly labelled sponsorships and enhanced profiles, with trackable links and dynamic QR codes for print, events and packaging. Sponsors never influence coverage or rankings.</p>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <h2 style="margin-bottom:16px">1. Choose a package</h2>
+  <div class="pk" id="pkGrid"></div>
+  <div class="two" style="margin-top:32px">
+   <div>
+    <h2 style="margin-bottom:16px">2. Build your campaign</h2>
+    <form class="f" id="adForm">
+     <div class="row2"><label>Company name<input class="field" id="adCo" value="Kivu Cold Chain Ltd"></label>
+     <label>Target sector<select class="field" id="adSec" style="width:100%"></select></label></div>
+     <label>Landing page link<input class="field" id="adUrl" type="url" value="https://example.com/cold-storage-solutions"></label>
+     <label>Headline<input class="field" id="adHead" value="Cold storage installed in 90 days, anywhere in East Africa"></label>
+     <div><button class="btn o" type="submit">Generate tracked link and QR</button></div>
+    </form>
+   </div>
+   <div class="panel" id="adPrev">
+    <h3>Your sponsor slot</h3>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:12px;flex-wrap:wrap"><div class="qrbox" id="adQr"></div><div style="flex:1 1 180px"><span class="pill spons">Sponsored</span><p id="adPrevHead" style="font-weight:600;margin:8px 0"></p><code class="link" id="adLink"></code></div></div>
+    <button class="btn g" type="button" id="copyLink" style="margin-top:12px">Copy link</button>
+   </div>
+  </div>
+ </div></div>
+ <div class="band"><div class="wrap"><h2 style="margin-bottom:6px">Plans for readers and teams</h2><p class="note" style="font-size:16px;margin:0 0 18px">News, basic listings and opportunity discovery stay free. Suggested pricing for paid extras.</p>
+  <div class="plans"><div><h3>Free</h3><b>US$0</b><ul><li>All editions and the newsfeed</li><li>WhatsApp daily digest</li><li>Basic company listing</li><li>Watchlist of up to 10 items</li></ul></div>
+  <div class="h"><h3>Team</h3><b>US$25 <small style="font-size:15px">per user a month</small></b><ul><li>Shared team watchlists</li><li>Unlimited alerts</li><li>Exports to Excel</li><li>Deal room priority</li></ul></div>
+  <div><h3>Research and data</h3><b>On request</b><ul><li>Commissioned research</li><li>Licensed data feeds and API</li><li>For banks, funds and consultancies</li></ul></div></div></div></div>
+ <div class="band alt"><div class="wrap two">
+  <div><h2>Campaign report</h2><p class="note" style="font-size:16px">Aggregated visits and enquiries, no personal data. Sample figures for a four-week campaign.</p>
+   <div class="bars" id="adBars" style="margin-top:16px"></div></div>
+  <div class="panel"><h3>Where the scans came from</h3><div class="bars" id="adGeo" style="margin-top:12px"></div></div>
+ </div></div>
+</section>
+
+<!-- ENGINE -->
+<section class="view" id="v-engine">
+ <div class="band" style="background:var(--deep);color:#fff"><div class="wrap two" style="align-items:center">
+  <div><h1>How the intelligence engine works</h1>
+  <p style="font-size:18px;max-width:60ch;margin:14px 0 0;color:#e0e0e0">EAIAG continuously gathers from media, open data, official notices, international events and declarations, and university research around the world. AI organises it by sector, country, project and company, editors review it, and the platform updates on a fixed schedule.</p></div>
+  <div class="figs eng"><div><b>1,500+</b><span>Registered sources at full scale</span></div><div><b>9</b><span>Source families</span></div><div><b>2</b><span>Scheduled editions a week</span></div></div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="section-head"><div><h2>Where the content comes from</h2><p>Only sources whose terms allow monitoring and reuse are registered. Each item keeps its publisher, original link, date and permitted use.</p></div></div>
+  <div class="srcg" id="srcGrid"></div>
+  <p class="note" style="margin-top:14px">Source counts are illustrative targets at full scale; the pilot starts with about 30 to 40 registered sources.</p>
+ </div></div>
+ <div class="band alt"><div class="wrap">
+  <h2 style="margin-bottom:6px">From raw information to a published brief</h2><p class="note" style="font-size:16px;margin:0 0 22px">Automation handles the volume. People decide what is published.</p>
+  <div class="flow" id="flow"></div>
+ </div></div>
+ <div class="band"><div class="wrap two">
+  <div>
+   <h2>Publishing schedule</h2><p class="note" style="font-size:16px;margin:6px 0 18px">Collection never stops. Drafting runs overnight, editors review the day before, and the platform, newsletter and WhatsApp channel update together.</p>
+   <div class="scroll"><div class="cal" id="cal"></div></div>
+   <p class="note" style="margin-top:10px">Urgent corrections go out as soon as they are confirmed, outside the schedule.</p>
+  </div>
+  <div class="panel"><h3>Next edition in your readers' time zones</h3><p class="note" id="tzWhen"></p><div class="tz" id="tz" style="margin-top:12px"></div></div>
+ </div></div>
+ <div class="band alt"><div class="wrap two">
+  <div><h2>Incoming now</h2><p class="note" style="font-size:16px;margin:6px 0 14px">A sample of what the collectors picked up in the last hour, already tagged by sector and country.</p><div class="inc" id="inc"></div><p class="note">Sample items for demonstration.</p></div>
+  <div class="panel"><h3>How items are organised</h3><ul class="checks" style="margin-top:12px">
+   <li><span class="y">✓</span><span><b>Sector:</b> business and finance, investment, transport, real estate, farming, land, carbon trade, technology and AI, minerals and mining, oil and gas, energy, tourism and virtual tourism, arts and virtual arts, environment, manufacturing, health, education, sports business, culture and heritage</span></li>
+   <li><span class="y">✓</span><span><b>Place:</b> country, region, and worldwide stories that affect Africa</span></li>
+   <li><span class="y">✓</span><span><b>Record:</b> linked to the project, company or event it concerns, so each update builds on the last</span></li>
+   <li><span class="y">✓</span><span><b>Type:</b> news, opportunity, tender, policy, research finding, event outcome</span></li>
+   <li><span class="y">✓</span><span><b>Origin label:</b> Reported (from a published source, not confirmed with the author), Registered contributor (identity verified, responsible for accuracy), or Company or sponsored (supplied by a business about itself)</span></li>
+   <li><span class="y">✓</span><span><b>Priority:</b> ranked by commercial relevance, urgency and strength of evidence</span></li>
+  </ul><button class="btn o" type="button" data-go="newsroom" style="margin-top:10px">See the editor review queue</button></div>
+ </div></div>
+</section>
+
+<!-- WATCHLIST -->
+<section class="view" id="v-mine"><div class="band"><div class="wrap two">
+ <div>
+  <h2>My watchlist and alerts</h2><p class="note" style="font-size:16px;margin:6px 0 18px">Follow projects, countries, sectors and companies. EAIAG tells you when something changes, between editions.</p>
+  <h3 style="margin-bottom:8px">Projects and stories I follow</h3><div class="wl" id="wl"></div>
+  <h3 style="margin:22px 0 8px">Topics I follow</h3>
+  <div class="bar" id="wtop"></div>
+  <form class="f" id="topForm" style="grid-template-columns:minmax(0,1fr) auto;align-items:end"><label>Add a country or sector<select class="field" id="topSel" style="width:100%"></select></label><button class="btn" type="submit">Follow</button></form>
+  <h3 style="margin:22px 0 8px">How I get alerts</h3>
+  <div class="bar"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="alWa" checked style="width:22px;height:22px"> WhatsApp</label><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="alEm" checked style="width:22px;height:22px"> Email</label>
+  <select class="field" id="alFreq" aria-label="Alert timing"><option>Instant for deadlines, daily digest for the rest</option><option>Daily digest only</option><option>Editions only (Tue and Fri)</option></select></div>
+  <h3 style="margin:22px 0 8px">Recent alerts</h3><div class="inc" id="alerts"></div>
+ </div>
+ <div><h3 style="margin-bottom:10px">WhatsApp daily digest</h3>
+  <div class="phone"><div class="bar2">EAIAG Daily · channel</div>
+   <div class="bub"><b>Good morning. Today's 3 things to know</b>1. Kenya: cold chain hub financing confirmed, tender expected Q1.<br>2. Nigeria: mini-grid round closes 3 March.<br>3. Uganda: oil supplier register reopens 6 January.</div>
+   <div class="bub"><b>Deadline alert</b>Horticulture supply calls close in 12 days. Tap for the brief and official link.</div>
+   <div class="bub"><b>Full edition</b>Tuesday 7:00 EAT. Reply STOP to unsubscribe, LANG to change language.</div>
+  </div>
+  <p class="note" style="text-align:center">WhatsApp first: a short daily digest and alerts. Full editions go out Tuesday and Friday.</p>
+ </div>
+</div></div></section>
+
+<!-- COUNTRIES -->
+<section class="view" id="v-countries"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2 id="ctT">Kenya</h2><p>Live opportunities, recent briefs and companies for each country.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="field" id="ctSel" aria-label="Country"></select><button class="btn s" type="button" id="ctFollow">Follow country</button></div></div>
+ <div class="kf" id="ctKf"></div>
+ <div class="two"><div><h3 style="margin-bottom:10px">Recent briefs</h3><div class="grid" id="ctGrid"></div></div>
+ <div class="panel"><h3>Open opportunities</h3><div class="inc" id="ctOpp" style="margin-top:8px"></div><p class="note" style="margin-top:12px">In the live platform this page also shows exchange rates, inflation, trade and policy changes from official statistics, each with its source and date.</p></div></div>
+</div></div></section>
+
+<!-- EVENTS -->
+<section class="view" id="v-events"><div class="band"><div class="wrap two">
+ <div><div class="section-head"><div><h2>Events calendar</h2><p>Summits, trade fairs, investment forums and webinars in Africa and abroad, with an outcome summary after each one.</p></div></div>
+  <div class="tabs" id="evTabs" role="group" aria-label="Upcoming or past"></div>
+  <div class="evl" id="evList"></div><p class="note">Sample events for demonstration.</p></div>
+ <div class="panel"><h3>Add your event</h3><p class="note">Organisers can submit events. They are labelled Company or sponsored unless the organiser is a registered contributor.</p>
+  <form class="f" id="evForm"><label>Event name<input class="field" id="evN" required></label><div class="row2"><label>Date<input class="field" id="evD" type="date" required></label><label>City<input class="field" id="evC" required></label></div><div><button class="btn o" type="submit">Submit for review</button></div></form></div>
+</div></div></section>
+
+<!-- DEAL ROOM -->
+<section class="view" id="v-dealroom"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2>Deal room</h2><p>Verified companies post what they need: partners, buyers, suppliers or investors. EAIAG matches interest and makes an introduction only when both sides agree.</p></div>
+  <select class="field" id="dlF" aria-label="Need type"><option value="">All needs</option><option>Investor</option><option>Buyer</option><option>Supplier</option><option>Partner</option><option>Distributor</option></select></div>
+ <div class="two"><div class="grid" id="dlGrid"></div>
+ <div class="panel"><h3>Post a need</h3><p class="note">Only verified companies can post. Your contact details stay private until you accept an introduction.</p>
+  <form class="f" id="dlForm"><label>Company<input class="field" id="dlCo" value="Kivu Cold Chain Ltd"></label><label>Looking for<select class="field" id="dlT" style="width:100%"><option>Investor</option><option>Buyer</option><option>Supplier</option><option>Partner</option><option>Distributor</option></select></label><label>What exactly?<textarea class="field" id="dlTx" rows="3" required></textarea></label><div><button class="btn o" type="submit">Post to the deal room</button></div></form></div></div>
+ <p class="note" style="margin-top:14px">Sample posts for demonstration.</p>
+</div></div></section>
+
+<!-- DIASPORA -->
+<section class="view" id="v-diaspora">
+ <div class="band" style="background:var(--deep);color:#fff"><div class="wrap"><h1>Invest back home, with your eyes open</h1><p style="font-size:18px;max-width:62ch;margin:12px 0 0;color:#e0e0e0">Guides and opportunities for Africans abroad and their families: what to check, who to ask, and how to avoid the common traps.</p></div></div>
+ <div class="band"><div class="wrap">
+  <h2 style="margin-bottom:16px">Guides</h2><div class="grid" id="dgGrid"></div>
+  <h2 style="margin:32px 0 16px">Opportunities open to smaller investors</h2><div class="grid" id="doGrid"></div>
+  <div class="warn" style="margin-top:24px"><h3>Before you send money</h3><p>Check land titles at the official registry, meet sellers in person or through a lawyer you chose yourself, and never pay "processing fees" to secure a tender or a plot. See the <a href="#trust">scam warnings</a>.</p></div>
+  <p class="note" style="margin-top:12px">General information, not investment advice. Sample content.</p>
+ </div></div>
+</section>
+
+<!-- ASK -->
+<section class="view" id="v-ask"><div class="band"><div class="wrap" style="max-width:900px">
+ <h2>Ask EAIAG</h2><p class="note" style="font-size:16px;margin:6px 0 16px">Ask a question in plain words. Answers come only from published EAIAG briefs, with links, and never from the open internet.</p>
+ <form id="askForm" style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="askQ" type="search" style="flex:1 1 260px" placeholder="For example: energy tenders in Nigeria" aria-label="Your question"><button class="btn o" type="submit">Ask</button></form>
+ <div class="bar" style="margin-top:12px" id="askSug"></div>
+ <div id="askA"></div>
+ <p class="note">In the prototype, answers are matched by keywords. The live platform would use AI grounded only in EAIAG's own archive.</p>
+</div></div></section>
+
+<!-- TRUST -->
+<section class="view" id="v-trust"><div class="band"><div class="wrap">
+ <h2>Trust and safety</h2><p class="note" style="font-size:16px;margin:6px 0 22px;max-width:70ch">How EAIAG labels what it publishes, the corrections it has made, and scams to watch out for. Anyone can report an item.</p>
+ <div class="grid" style="margin-bottom:28px"><div class="panel"><span class="att">Reported</span><p class="note" id="tl1"></p></div><div class="panel"><span class="ok">Registered contributor</span><p class="note" id="tl2"></p></div><div class="panel"><span class="cs">Company or sponsored</span><p class="note" id="tl3"></p></div></div>
+ <div class="two"><div><h3 style="margin-bottom:12px">Scam warnings</h3><div style="display:grid;gap:12px" id="scams"></div></div>
+ <div class="panel"><h3>Corrections log</h3><div class="inc" id="corr" style="margin-top:8px"></div><button class="btn o" type="button" data-report="" style="margin-top:14px">Report an item</button></div></div>
+ <p class="note" style="margin-top:14px">Sample corrections and warnings for demonstration.</p>
+</div></div></section>
+
+<!-- NEWSROOM -->
+<section class="view" id="v-newsroom"><div class="band"><div class="wrap">
+ <div class="section-head"><div><h2>Newsroom review queue</h2><p>Automation collects, selects, drafts and checks each brief against its sources. EAIAG cannot confirm authenticity with original authors, so each item is attributed and labelled by origin. Nothing publishes without an editor's approval. Specialist review is required for land rights, carbon claims, allegations and investment promotions.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" type="button" id="runCollect">Run collection now</button><button class="btn o" type="button" id="schedule">Schedule edition</button></div>
+ </div>
+ <div class="pipe" id="pipe"></div>
+ <div class="q">
+  <div>
+   <div class="bar" id="qFilter" role="group" aria-label="Filter queue"></div>
+   <div class="qlist" id="qList"></div>
+  </div>
+  <div class="panel" id="qDetail"></div>
+ </div>
+ <div class="grid" style="margin-top:24px">
+  <div class="panel"><h3>AI budget this month</h3><div class="meter"><i id="aiM"></i></div><p class="note" id="aiT"></p><p class="note">Alert at 75%, nonessential work paused at 90%, paid calls stop at the limit.</p></div>
+  <div class="panel"><h3>Sources monitored</h3><p style="font:600 34px 'Inter Tight';margin:6px 0">38</p><p class="note">Permitted feeds, APIs and public notices. Publisher, link, date and usage rights recorded for each.</p></div>
+  <div class="panel"><h3>Activity</h3><div class="log" id="log"></div></div>
+ </div>
+</div></div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <div><h4>EAIAG</h4><p>A free, AI-assisted and editor-reviewed business publication connecting African markets with each other and with the world.</p></div>
+ <div><h4>Our standards</h4><p>AI assistance is disclosed. Every item is labelled Reported, Registered contributor, or Company or sponsored. Responsibility for reported facts stays with the original publisher. Sponsors are labelled. Sales and advisory staff cannot approve, edit or rank coverage. Corrections are logged publicly.</p></div>
+ <div><h4>Get the editions</h4><p>Email, WhatsApp channel and LinkedIn, Tuesday and Friday at 7:00 EAT.</p></div>
+ <div><h4>Prototype</h4><p>Clickable demonstration with sample content. Forms and buttons do not send anything.</p></div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgT"><div id="dlgC"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const S={business:['Business and finance','--biz'],transport:['Transport and logistics','--trn'],realestate:['Real estate','--re'],farming:['Farming and agribusiness','--farm'],land:['Land','--land'],carbon:['Carbon trade','--carb'],tech:['Technology and AI','--tech'],invest:['Investment','--inv'],minerals:['Minerals and mining','--min'],oil:['Oil and gas','--oil'],energy:['Energy and power','--ener'],tourism:['Tourism and virtual tourism','--tour'],arts:['Arts and virtual arts','--arts'],environment:['Environment and climate','--env'],manufacturing:['Manufacturing','--mfg'],health:['Health','--hlth'],education:['Education and skills','--edu'],sports:['Sports business','--sport'],culture:['Culture and heritage','--cult']};
+const col=k=>`var(${S[k][1]})`;
+const TL={rep:['Reported','att','Summarised from a published source, attributed and linked. EAIAG has checked the summary against the source but has not confirmed the facts with the author.'],rc:['Registered contributor','ok','Written by a contributor whose identity EAIAG has verified and who has accepted terms that make them responsible for the accuracy of their submissions.'],co:['Company or sponsored','cs','Supplied by a company or advertiser about its own business, and shown as such.']};
+const srcN=['Original published article','Official notice or filing','Company announcement','Registry or dataset record','Regional business press'];
+const tk=s=>s.sp?'co':s.rc?'rc':'rep';
+const trust=s=>{const t=TL[tk(s)];return`<span class="${t[1]}">${t[0]}</span>`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+
+const stories=[
+ {id:'s1',ex:[['Background: cold chain and post-harvest loss in East Africa', 'Research'], ['Guide: how to register as a supplier for regional infrastructure projects', 'Guide'], ['Kivu Cold Chain Ltd company profile', 'EAIAG profile']],rc:1,sec:'transport',reg:'East Africa',c:'Kenya, Uganda',t:'Northern Corridor cold chain hub moves to financing',d:'Debt financing confirmed for a refrigerated logistics hub near Nairobi. A tender for refrigeration and racking equipment is expected in Q1 2027.',src:4,co:'kivu',stage:1,ed:'fri',time:'Fri 18 Dec',fact:'US$48m senior debt agreed; site works start in March.',claim:'Sponsor says the hub will cut post-harvest losses by a third.',view:'Equipment suppliers with regional service teams are best placed.'},
+ {id:'s2',sec:'farming',reg:'West Africa',c:'Ghana, Côte d\'Ivoire',t:'Cocoa processors seek certified smallholder aggregators',d:'Two mid-size processors are building traceability networks and invite aggregators with deforestation-free records to register.',src:3,co:'savanna',stage:0,ed:'fri',time:'Fri 18 Dec',fact:'Registration window runs to 31 January.',claim:'Processors expect volumes to double by 2028.',view:'An opening for agritech traceability providers.'},
+ {id:'s3',ex:[['How carbon credit registries record issuance', 'Explainer'], ['Clean cooking market overview for Rwanda', 'Research']],rc:1,sec:'carbon',reg:'East Africa',c:'Rwanda',t:'Clean cookstove programme publishes verified credit issuance',d:'A cookstove programme has published its verification report. Buyers can compare issuance against the registry record.',src:5,co:'mara',stage:3,ed:'tue',time:'Tue 15 Dec',fact:'Registry shows issuance for the 2025 monitoring period.',claim:'Developer reports 40,000 households served.',view:'Specialist reviewer confirmed methodology references.',sp:true},
+ {id:'s4',sec:'tech',reg:'Worldwide to Africa',c:'Nigeria, Kenya, UK',t:'European payments firm opens partner search for African merchant acquirers',d:'A payments processor is looking for licensed acquiring partners in Nigeria and Kenya ahead of a 2027 launch.',src:2,co:null,stage:0,ed:'tue',time:'Tue 15 Dec',fact:'Partner application form live on the company site.',claim:'Company targets 20,000 merchants in year one.',view:'Licence holders should check exclusivity terms.'},
+ {id:'s5',ex:[['Dar es Salaam BRT corridor and land use plans', 'Background'], ['Prequalification checklist for foreign contractors', 'Guide']],rc:1,sec:'realestate',reg:'East Africa',c:'Tanzania',t:'Dar es Salaam mixed-use scheme opens contractor prequalification',d:'Prequalification is open for civil works on a 14-storey mixed-use development near the new BRT line.',src:3,co:'baobab',stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Prequalification closes 22 January, 17:00 EAT.',claim:'Developer says 60% of retail space is pre-let.',view:'Local partnership likely required for foreign contractors.'},
+ {id:'s6',ex:[['Earlier consultations on agricultural land leases in the region', 'Background'], ['Community consent in land investment: principles and practice', 'Research']],sec:'land',reg:'Southern Africa',c:'Zambia',t:'Agricultural land lease framework published for consultation',d:'A draft framework sets terms for long-term leases on irrigated blocks. Comments are invited from investors and communities.',src:4,co:null,stage:0,ed:'tue',time:'Tue 15 Dec',fact:'Consultation closes 12 February.',claim:'Ministry says community consent is required for every lease.',view:'Escalated to specialist review: land rights.'},
+ {id:'s7',ex:[['North African green hydrogen pipeline tracker', 'EAIAG record'], ['Export demand outlook from forum declarations', 'Event outcome']],sec:'invest',reg:'North Africa',c:'Morocco, Egypt',t:'Green hydrogen pipeline adds two projects at feasibility stage',d:'Two new projects enter feasibility, bringing the tracked North African pipeline to nine.',src:3,co:null,stage:0,ed:'fri',time:'Fri 18 Dec',fact:'Feasibility studies due mid-2027.',claim:'Sponsors cite export demand from Europe.',view:'Engineering and advisory firms should follow both records.'},
+ {id:'s8',sec:'business',reg:'Central Africa',c:'DR Congo, Rwanda',t:'Cross-border trade desk launches at Goma–Gisenyi crossing',d:'A one-stop trade desk aims to shorten clearance for small traders moving goods between the two countries.',src:2,co:null,stage:1,ed:'tue',time:'Tue 15 Dec',fact:'Desk opens on weekdays from January.',claim:'Organisers expect clearance times to halve.',view:'Logistics firms serving the Great Lakes should take note.'},
+ {id:'s9',sec:'transport',reg:'West Africa',c:'Senegal',t:'Port expansion awards dredging contract',d:'The dredging package for a new container terminal berth has been awarded. Related marine services tenders follow in 2027.',src:4,co:null,stage:3,ed:'tue',time:'Tue 15 Dec',fact:'Award notice published with contract value.',claim:'Operator expects first vessel calls in 2028.',view:'Watch for marine services and equipment lots.'},
+ {id:'s10',rc:1,sec:'tech',reg:'East Africa',c:'Uganda',t:'Kampala data centre seeks local energy and cooling partners',d:'A new colocation facility is sourcing solar, battery and cooling suppliers for its second hall.',src:3,co:'lumen',stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Request for proposals closes 29 January.',claim:'Operator says the hall will be fully renewable.',view:'Regional EPC firms with battery experience have an edge.',sp:true},
+ {id:'s11',ex:[['Certification requirements for horticulture exports to Europe', 'Guide'], ['Kenya flower and vegetable export statistics', 'Open data']],sec:'farming',reg:'Worldwide to Africa',c:'Kenya, Netherlands',t:'Dutch horticulture buyers open 2027 supplier calls for Kenyan growers',d:'Buyers are inviting Kenyan flower and vegetable exporters to apply for 2027 supply contracts.',src:2,co:'savanna',stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Applications through the buyers\' consortium portal.',claim:'Buyers say volumes will rise 15%.',view:'Certification and cold chain capacity are the gatekeepers.'},
+ {id:'s12',sec:'business',reg:'Southern Africa',c:'South Africa, Botswana',t:'Regional bank launches trade finance line for SME exporters',d:'A new facility offers invoice and pre-export finance for SMEs selling within the free trade area.',src:3,co:null,stage:1,ed:'tue',time:'Tue 15 Dec',fact:'Facility size and eligibility published.',claim:'Bank targets 300 SMEs in the first year.',view:'Useful for manufacturers entering neighbouring markets.'},
+ {id:'s13',sec:'minerals',reg:'Central Africa',c:'DR Congo, Zambia',t:'Copper and cobalt refinery seeks offtake and equipment partners',d:'A planned refinery on the Lobito corridor route is inviting offtake buyers and processing equipment suppliers to register interest.',src:3,co:null,stage:0,ed:'fri',time:'Fri 18 Dec',fact:'Expression of interest window open to 28 February.',claim:'Developer says first output is due in 2029.',view:'Battery supply chain buyers should follow this record.'},
+ {id:'s14',sec:'oil',reg:'East Africa',c:'Uganda, Tanzania',t:'Oil project local content register reopens for service suppliers',d:'Registration for local goods and services suppliers to oil and pipeline projects reopens for the 2027 cycle.',src:3,co:null,stage:2,ed:'tue',time:'Tue 15 Dec',fact:'Register reopens 6 January with updated categories.',claim:'Operators say most catering and transport contracts go to local firms.',view:'Check category eligibility before applying.'},
+ {id:'s15',sec:'energy',reg:'West Africa',c:'Nigeria',t:'Mini-grid programme opens new round for rural solar developers',d:'A results-based financing round invites developers to bid for mini-grid sites in four states.',src:4,co:null,stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Bids close 3 March, 12:00 WAT.',claim:'Programme says 200 communities will be connected.',view:'Developers with operating sites score higher.'},
+ {id:'s16',sec:'tourism',reg:'East Africa',c:'Rwanda, Kenya',t:'Safari operators launch 360° virtual park tours for overseas buyers',d:'A group of operators is offering virtual tours to travel agents abroad, with booking links for in-person trips.',src:2,co:null,stage:0,ed:'tue',time:'Tue 15 Dec',fact:'Tours available to registered agents from January.',claim:'Operators expect higher bookings from new markets.',view:'Travel tech and content studios can partner.'},
+ {id:'s17',sec:'arts',reg:'Worldwide to Africa',c:'Senegal, Nigeria, France',t:'Online gallery opens open call for African digital and virtual artists',d:'A virtual exhibition space invites submissions of digital art, with sales handled through the gallery.',src:2,co:null,stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Open call closes 31 January.',claim:'Gallery says collectors in 30 countries visit monthly.',view:'Read rights and commission terms before submitting.'},
+ {id:'s18',sec:'environment',reg:'Southern Africa',c:'Mozambique, Malawi',t:'Watershed restoration fund invites proposals from local organisations',d:'Grants are available for catchment restoration and climate adaptation projects in the Zambezi basin.',src:3,co:null,stage:2,ed:'tue',time:'Tue 15 Dec',fact:'Concept notes due 20 February.',claim:'Fund expects to back 25 projects.',view:'Community groups may partner with technical NGOs.'},
+ {id:'s19',sec:'manufacturing',reg:'East Africa',c:'Ethiopia, Kenya',t:'Industrial park leases open for textile and leather exporters',d:'Factory sheds are available for export-oriented manufacturers with duty-free trade access.',src:2,co:null,stage:1,ed:'fri',time:'Fri 18 Dec',fact:'Lease terms and incentives published.',claim:'Park operator says power supply is guaranteed.',view:'Check trade agreement rules of origin.'},
+ {id:'s20',sec:'health',reg:'North Africa',c:'Egypt, Morocco',t:'Pharmaceutical makers seek African distribution partners',d:'Two generic drug manufacturers want registered distributors in East and West Africa.',src:2,co:null,stage:0,ed:'tue',time:'Tue 15 Dec',fact:'Partner applications through company sites.',claim:'Companies cite growing regional demand.',view:'Product registration in each market is the main hurdle.'},
+ {id:'s22',sec:'sports',reg:'West Africa',c:'Côte d\'Ivoire, Senegal',t:'Stadium operators seek hospitality and digital ticketing partners',d:'Two stadium operators are tendering concessions for catering, hospitality suites and digital ticketing ahead of the 2027 season.',src:3,co:null,stage:2,ed:'tue',time:'Tue 15 Dec',fact:'Concession bids close 26 February.',claim:'Operators say attendance rose sharply after recent renovations.',view:'Fintech and events firms can bid jointly.'},
+ {id:'s23',sec:'sports',reg:'Worldwide to Africa',c:'Kenya, Rwanda, UK',t:'Athletics and basketball academies open sponsorship packages for 2027',d:'Youth sports academies are offering naming rights and kit sponsorship to regional and international brands.',src:2,co:null,stage:0,ed:'fri',time:'Fri 18 Dec',fact:'Packages listed on academy sites.',claim:'Academies report growing broadcast and social media reach.',view:'A low-cost way for brands to reach young audiences.'},
+ {id:'s24',sec:'culture',reg:'East Africa',c:'Tanzania, Kenya',t:'Swahili coast heritage towns invite partners for cultural festivals and restoration',d:'Heritage town councils are seeking sponsors, event organisers and restoration specialists for a 2027 cultural festival season.',src:3,co:null,stage:0,ed:'fri',time:'Fri 18 Dec',fact:'Partner registration open until 15 February.',claim:'Organisers expect visitor numbers to grow with the festival programme.',view:'Tourism, media and hospitality firms can co-sponsor.'},
+ {id:'s21',sec:'education',reg:'Worldwide to Africa',c:'Ghana, Canada',t:'University partnership offers scholarships in mining engineering',d:'A scholarship programme funds graduate study and industry placements for African engineers.',src:3,co:null,stage:2,ed:'fri',time:'Fri 18 Dec',fact:'Applications close 15 March.',claim:'Programme aims to train 100 engineers.',view:'Mining firms can sponsor placements.'}
+];
+
+const opps=[
+ {t:'Stadium hospitality and ticketing concessions',org:'Stadium operators, Côte d\'Ivoire',sec:'sports',stage:2,days:69,val:'Concession',s:'s22'},
+ {t:'Mini-grid sites, results-based financing',org:'Energy programme, Nigeria',sec:'energy',stage:2,days:74,val:'Grant per connection',s:'s15'},
+ {t:'Local content supplier register',org:'Oil and pipeline projects, Uganda',sec:'oil',stage:2,days:18,val:'Multiple categories',s:'s14'},
+ {t:'Refinery offtake and equipment EOI',org:'Copper and cobalt refinery, DR Congo',sec:'minerals',stage:0,days:71,val:'Offtake',s:'s13'},
+ {t:'Digital artists open call',org:'Online gallery',sec:'arts',stage:2,days:43,val:'Sales commission',s:'s17'},
+ {t:'Refrigeration and racking equipment',org:'Cold chain hub, Kenya',sec:'transport',stage:1,days:null,val:'US$6–9m lots',s:'s1'},
+ {t:'Civil works prequalification',org:'Mixed-use scheme, Tanzania',sec:'realestate',stage:2,days:34,val:'Est. US$22m',s:'s5'},
+ {t:'Solar, battery and cooling RFP',org:'Data centre, Uganda',sec:'tech',stage:2,days:41,val:'Est. US$4m',s:'s10'},
+ {t:'2027 horticulture supply contracts',org:'Buyer consortium, Netherlands',sec:'farming',stage:2,days:12,val:'Multi-year',s:'s11'},
+ {t:'Smallholder aggregator registration',org:'Cocoa processors, Ghana',sec:'farming',stage:0,days:43,val:'Partnership',s:'s2'},
+ {t:'Irrigated land lease consultation',org:'Ministry, Zambia',sec:'land',stage:0,days:55,val:'Policy input',s:'s6'},
+ {t:'Merchant acquiring partners',org:'Payments firm, Europe',sec:'tech',stage:0,days:null,val:'Partnership',s:'s4'},
+ {t:'Marine services lots',org:'Port expansion, Senegal',sec:'transport',stage:3,days:null,val:'Awarded',s:'s9'}
+];
+
+const cos=[
+ {id:'kivu',n:'Kivu Cold Chain Ltd',sec:'transport',c:'Kenya, Uganda, Rwanda',d:'Refrigerated warehousing and last-mile cold transport for fresh produce and pharmaceuticals.',seek:'Equipment financiers, export buyers',sp:true},
+ {id:'savanna',n:'Savanna Harvest Co-op',sec:'farming',c:'Ghana',d:'A network of 4,000 smallholder cocoa and cashew growers with traceable supply records.',seek:'Processors, certification partners'},
+ {id:'mara',n:'Mara Carbon Partners',sec:'carbon',c:'Rwanda, Kenya',d:'Developer of clean cookstove and agroforestry carbon programmes with registry-listed credits.',seek:'Credit buyers, co-investors'},
+ {id:'lumen',n:'Lumen Grid Systems',sec:'tech',c:'Uganda, Nigeria',d:'Data centre power and cooling integration, solar plus storage for critical facilities.',seek:'EPC partners, data centre operators',sp:true},
+ {id:'baobab',n:'Baobab Urban Developments',sec:'realestate',c:'Tanzania',d:'Transit-oriented residential and retail schemes in fast-growing East African cities.',seek:'Contractors, institutional investors'},
+ {id:'atlas',n:'Atlas Trade Bridge GmbH',sec:'business',c:'Germany, Morocco',d:'Market entry and distribution partner for European manufacturers selling into North and West Africa.',seek:'African distributors, importers'}
+];
+
+const queue=[
+ {id:'r1',sec:'farming',t:'Ethiopia coffee exporters gain new direct trade platform',st:'pending',ai:'Drafted 02:14',src:3,checks:[['y','Dates match source'],['y','Amounts and currency (ETB, US$) match'],['w','Company claim on volumes not independently confirmed'],['y','Visual licensed']],fact:'Platform launched by an exporters\' association with 120 members.',claim:'Association expects 25% higher farm-gate prices.',view:'Specialty roasters abroad gain a direct sourcing route.'},
+ {id:'r2',sec:'carbon',t:'Mangrove restoration project lists first credits',st:'flag',flag:'Carbon claim: specialist review required',ai:'Drafted 01:52',src:4,checks:[['y','Registry entry found'],['n2','Issuance volume differs between press release and registry'],['y','Dates match source'],['w','Methodology version to confirm']],fact:'Project appears on the registry with a 2025 vintage.',claim:'Developer says 1.2m tonnes over 20 years.',view:'Hold until the volume conflict is resolved.'},
+ {id:'r3',sec:'transport',t:'Lagos–Abidjan corridor feasibility report released',st:'pending',ai:'Drafted 03:05',src:2,checks:[['y','Report link works'],['y','Figures match report'],['y','No deadline involved'],['y','Map licensed']],fact:'Feasibility report published with route options.',claim:'Governments target financing close in 2027.',view:'Long horizon; follow rather than act.'},
+ {id:'r4',sec:'land',t:'Community land titling pilot expands in northern Uganda',st:'flag',flag:'Land rights: specialist review required',ai:'Drafted 00:47',src:3,checks:[['y','Dates match source'],['w','Disputed parcels mentioned in one source'],['y','Official notice linked']],fact:'Pilot extends to two more districts.',claim:'Programme says 8,000 titles issued so far.',view:'Investors should not treat titled land as available for lease.'},
+ {id:'r5',sec:'invest',t:'Pan-African fund opens call for agritech start-ups',st:'pending',ai:'Drafted 02:40',src:2,checks:[['y','Deadline 15 Feb, 23:59 WAT confirmed'],['y','Application link works'],['w','Investment promotion: confirm financial promotion wording']],fact:'Call open to start-ups in 12 countries.',claim:'Fund says it will back 15 companies.',view:'Early-stage founders with traction are the target.'},
+ {id:'r6',rc:1,sec:'tech',t:'Rwanda AI skills programme announces second cohort',st:'approved',ai:'Drafted 23:58',src:3,checks:[['y','Dates match source'],['y','Eligibility checked'],['y','Application link works']],fact:'Applications open 5 January.',claim:'Organisers aim to train 2,000 developers.',view:'Employers can sponsor places.'}
+];
+
+const eds={tue:{n:'Tuesday 15 December 2026',f:'Business and markets'},fri:{n:'Friday 18 December 2026',f:'Investments, procurement and deadlines'}};
+const pks=[{id:'single',p:'US$50',n:'Single edition',d:'One labelled sponsor slot in a Tuesday or Friday edition, with tracked link and QR.'},{id:'month',p:'US$180',n:'Monthly placement',d:'Eight editions plus an enhanced company profile and monthly report.'},{id:'sector',p:'US$450',n:'Sector partnership',d:'Named sponsor of one sector section for a month, across web, email and WhatsApp.'}];
+
+let state={watch:['s1','s5'],wtopics:['Kenya','Energy and power'],lang:'en',country:'Kenya',sec:'',reg:'',q:'',ed:'fri',stage:'',coq:'',pk:'single',sel:'r1',qf:'all',ai:6.4,log:['06:00 Collection run: 212 items from 38 sources','06:04 Duplicates removed: 61','06:09 Shortlisted for drafting: 14','06:31 Drafts ready for review: 6']};
+const pipeN=()=>({c:212,s:151,sh:14,dr:queue.length,v:queue.filter(x=>x.st!=='flag').length,a:queue.filter(x=>x.st==='approved').length});
+
+/* toast */
+let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)};
+
+/* QR */
+const qr=(el,text)=>{el.innerHTML='';if(window.QRCode){new QRCode(el,{text,width:150,height:150,colorDark:'#1d1d1b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else{el.style.lineHeight='1.4';el.textContent='QR code loads with network access'}};
+
+/* countdown to Tue/Fri 07:00 EAT (UTC+3) */
+const nextEdition=()=>{const now=Date.now();for(let i=0;i<8;i++){const d=new Date(now+i*864e5);const eat=new Date(d.getTime()+3*36e5);const day=eat.getUTCDay();if(day===2||day===5){const t=Date.UTC(eat.getUTCFullYear(),eat.getUTCMonth(),eat.getUTCDate(),4,0);if(t>now)return{t,day}}}return null};
+const tick=()=>{const n=nextEdition();if(!n)return;const ms=n.t-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);$('nextEd').textContent=(n.day===2?'Tuesday':'Friday')+' 7:00 EAT';$('countdown').textContent=`Goes out in ${d} days ${h} hours ${m} minutes`};
+tick();setInterval(tick,30000);
+
+/* feed */
+$('sectorBar').innerHTML=`<button class="chip" type="button" data-sec="" aria-pressed="true">All sectors</button>`+Object.entries(S).map(([k,v])=>`<button class="chip" type="button" data-sec="${k}" aria-pressed="false"><i style="background:${col(k)}"></i>${v[0]}</button>`).join('');
+const storyCard=s=>`<article class="card"><div class="top" style="background:${col(s.sec)}"></div><div class="in">
+ <div class="meta"><span class="pill sec" style="background:${col(s.sec)}">${S[s.sec][0]}</span><span>${s.c}</span></div>
+ <h3><button type="button" data-story="${s.id}">${s.t}</button></h3><p>${s.d}</p>
+ <div class="foot">${trust(s)}<span>${s.src} sources · ${s.time}</span></div></div></article>`;
+const renderFeed=()=>{const q=state.q.toLowerCase();const list=stories.filter(s=>(!state.sec||s.sec===state.sec)&&(!state.reg||s.reg===state.reg)&&(!q||(s.t+s.d+s.c).toLowerCase().includes(q)));
+ $('feedGrid').innerHTML=list.map(storyCard).join('')||'<p class="note">No stories match. Try another sector or region.</p>';$('count').textContent=list.length+' stories';
+ document.querySelectorAll('#sectorBar .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sec===state.sec))};
+const stN=[0,0,0,0];opps.forEach(o=>stN[o.stage]++);const stL=['Announced','Financing confirmed','Tender open','Closed or awarded'];const fN=[64,31,22,17];
+$('funnel').innerHTML=stL.map((l,i)=>`<div><span>${l}</span><span class="b" style="width:${fN[i]/64*100}%"></span><b>${fN[i]}</b></div>`).join('');
+
+/* story dialog */
+const dlg=$('dlg');
+const openStory=id=>{const s=stories.find(x=>x.id===id);if(!s)return;const co=cos.find(c=>c.id===s.co);
+ $('dlgC').innerHTML=`<div class="dlg-h" style="background:${col(s.sec)}"><div><div class="meta" style="color:#fff">${S[s.sec][0]} · ${s.c} · ${s.time} edition</div><h2 id="dlgT" style="margin-top:8px">${s.t}</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+ <div class="dlg-b"><p style="margin:0;font-size:17px">${s.d}</p><p class="note" style="margin:0"><b>${TL[tk(s)][0]}.</b> ${TL[tk(s)][2]}</p>
+ <div class="cols3" style="margin:0"><div><h4>Reported fact</h4>${s.fact}</div><div><h4>Company or official claim</h4>${s.claim}</div><div><h4>Our analysis</h4>${s.view}</div></div>
+ <div><h4 style="margin-bottom:8px">Project stage</h4><div class="stages">${stL.map((l,i)=>`<span class="${i<s.stage?'d':i===s.stage?'c':''}"></span>`).join('')}</div><div class="stlab">${stL.map(l=>`<span>${l}</span>`).join('')}</div></div>
+ <div class="row2" style="gap:20px"><div><h4 style="margin-bottom:6px">Sources</h4><ul class="lk">${srcN.slice(0,s.src).map((n,i)=>`<li><button type="button" data-ext="src">${n}</button><span>Source ${i+1}</span></li>`).join('')}</ul></div>
+ ${s.ex?`<div><h4 style="margin-bottom:6px">Explore further</h4><ul class="lk ex">${s.ex.map(x=>`<li><button type="button" data-ext="ex">${x[0]}</button><span>${x[1]}</span></li>`).join('')}</ul><p class="note" style="margin:6px 0 0">Added by the editor for context. Not sources for this brief.</p></div>`:''}</div>
+ <div class="meta">${trust(s)}<span>${s.src} sources linked</span><span>AI-assisted draft, disclosed</span></div>
+ <div class="actions"><button class="btn s" type="button" data-follow="${s.id}">${state.watch.includes(s.id)?"Following":"Follow this project"}</button><button class="btn g" type="button" data-report="${s.id}">Report this item</button>${co?`<button class="btn g" type="button" data-co="${co.id}">View ${co.n}</button>`:''}<button class="btn g" type="button" data-share="${s.id}">Copy share link</button></div></div>`;
+ dlg.showModal()};
+const openCo=id=>{const c=cos.find(x=>x.id===id);if(!c)return;const rel=stories.filter(s=>s.co===id);const url='https://eaiag.com/c/'+id;
+ $('dlgC').innerHTML=`<div class="dlg-h" style="background:${col(c.sec)}"><div><div class="meta" style="color:#fff">${S[c.sec][0]} · ${c.c}${c.sp?' · Enhanced profile':''}</div><h2 id="dlgT" style="margin-top:8px">${c.n}</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+ <div class="dlg-b"><div class="cogrid"><div><p style="margin:0 0 10px;font-size:17px">${c.d}</p><p style="margin:0"><b>Looking for:</b> ${c.seek}</p>
+ ${rel.length?`<h4 style="margin:16px 0 6px">In the news</h4>${rel.map(s=>`<p style="margin:4px 0"><button class="btn g" type="button" data-story="${s.id}" style="text-align:left">${s.t}</button></p>`).join('')}`:''}</div>
+ <div style="text-align:center"><div class="qrbox" id="coQr"></div><p class="note" style="margin:6px 0 0">Scan to open this profile</p><code class="link" style="margin-top:6px">${url}</code></div></div>
+ <form class="f" id="introForm"><h3>Request an introduction</h3><div class="row2"><label>Your name<input class="field" id="inName" required></label><label>Your company<input class="field" id="inCo" required></label></div>
+ <label>What would you like to discuss?<textarea class="field" id="inMsg" rows="3" required></textarea></label>
+ <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="inOk" required style="width:22px;height:22px"> I agree EAIAG may share my details with ${c.n} if they accept</label>
+ <div><button class="btn o" type="submit">Send request</button></div></form></div>`;
+ dlg.showModal();qr($('coQr'),url)};
+
+/* editions */
+const renderEd=()=>{$('edTabs').innerHTML=Object.entries(eds).map(([k,e])=>`<button class="chip" type="button" data-ed="${k}" aria-pressed="${state.ed===k}">${e.n.split(' ').slice(0,3).join(' ')}</button>`).join('')+`<button class="chip" type="button" data-ed="next" aria-pressed="${state.ed==='next'}">Next: Tuesday 22 Dec (draft)</button>`;
+ if(state.ed==='next'){const a=queue.filter(x=>x.st==='approved');$('edBody').innerHTML=`<header><h2>Tuesday 22 December 2026</h2><p>Draft in the newsroom · ${a.length} approved of 5–8 briefs needed</p></header>${a.map((x,i)=>`<div class="it"><span class="n">${i+1}</span><div><span class="pill sec" style="background:${col(x.sec)}">${S[x.sec][0]}</span><h3 style="margin-top:6px">${x.t}</h3><p>${x.fact}</p></div></div>`).join('')}<div class="it"><span></span><div><button class="btn o" type="button" data-go="newsroom">Review more in the newsroom</button></div></div>`;return}
+ const e=eds[state.ed],list=stories.filter(s=>s.ed===state.ed);
+ $('edBody').innerHTML=`<header><h2>${e.n}</h2><p>${e.f} · ${list.length} briefs · 7:00 EAT</p></header>`+list.map((s,i)=>(i===2?`<div class="it ad"><div><span class="pill spons">Sponsored</span><h3 style="margin-top:8px">Cold storage installed in 90 days, anywhere in East Africa</h3><p>Kivu Cold Chain Ltd · scan or tap to learn more</p></div><div class="qrbox" id="edQr"></div></div>`:'')+`<div class="it"><span class="n">${i+1}</span><div><span class="pill sec" style="background:${col(s.sec)}">${S[s.sec][0]}</span> <span class="note">${s.c}</span><h3 style="margin-top:6px"><button class="lnk" type="button" data-story="${s.id}">${s.t}</button></h3><p>${s.d}</p></div></div>`).join('');
+ const q=$('edQr');if(q)qr(q,'https://eaiag.com/r/kivu-ed')};
+
+/* opportunities */
+const renderOpp=()=>{const l=opps.filter(o=>state.stage===''||o.stage==+state.stage);
+ $('oppGrid').innerHTML=l.map(o=>`<article class="card opp"><div class="top" style="background:${col(o.sec)}"></div><div class="in"><div class="meta"><span class="pill sec" style="background:${col(o.sec)}">${S[o.sec][0]}</span><span class="pill gold">Opportunity</span><span>${o.org}</span></div><h3>${o.t}</h3>
+ <div style="display:flex;justify-content:space-between;gap:10px;align-items:end"><div><span class="note">Value</span><div style="font-weight:600">${o.val}</div></div><div style="text-align:right">${o.days!=null?`<div class="dl ${o.days<21?'hot':''}">${o.days} days</div><span class="note">to deadline</span>`:`<span class="note">${o.stage===3?'Closed':'No deadline yet'}</span>`}</div></div>
+ <div><div class="stages">${[0,1,2,3].map(i=>`<span class="${i<o.stage?'d':i===o.stage?'c':''}"></span>`).join('')}</div><div class="stlab"><span>${stL[o.stage]}</span></div></div>
+ <div class="foot"><button class="btn g" type="button" data-story="${o.s}">Read the brief</button><button class="btn s" type="button" data-follow="${o.s}">${state.watch.includes(o.s)?"Following":"Follow"}</button></div></div></article>`).join('')||'<p class="note">No opportunities at this stage.</p>'};
+
+/* companies */
+const renderCo=()=>{const q=state.coq.toLowerCase();$('coGrid').innerHTML=cos.filter(c=>!q||(c.n+c.d+S[c.sec][0]+c.c).toLowerCase().includes(q)).map(c=>`<article class="card co"><div class="in"><div class="cohead"><span class="logo2" style="background:${col(c.sec)}">${c.n.split(' ').slice(0,2).map(w=>w[0]).join('')}</span><div><h3>${c.n}</h3><div class="meta">${c.c}</div></div></div>
+ <div class="meta"><span class="pill sec" style="background:${col(c.sec)}">${S[c.sec][0]}</span>${c.sp?'<span class="pill spons">Enhanced profile</span>':''}</div><p>${c.d}</p><p><b style="color:var(--ink)">Looking for:</b> ${c.seek}</p>
+ <div class="foot"><button class="btn" type="button" data-co="${c.id}">Profile, QR and connect</button></div></div></article>`).join('')};
+
+/* advertise */
+$('adSec').innerHTML=Object.entries(S).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const renderPk=()=>{$('pkGrid').innerHTML=pks.map(p=>`<button type="button" class="pkc" data-pk="${p.id}" aria-pressed="${state.pk===p.id}"><b>${p.p}</b><h3>${p.n}</h3><span>${p.d}</span></button>`).join('')};
+const genAd=()=>{const co=$('adCo').value.trim()||'Your company';const slug=co.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'campaign';const link=`https://eaiag.com/r/${slug}-${state.pk}?utm_source=eaiag&utm_medium=${$('adSec').value}`;
+ $('adPrevHead').textContent=$('adHead').value;$('adLink').textContent=link;qr($('adQr'),link)};
+const bar=(rows,cls)=>{const m=Math.max(...rows.map(r=>r[1]));return rows.map(r=>`<div class="${r[2]||''}"><span>${r[0]}</span><i style="width:${r[1]/m*100}%"></i><b>${r[1].toLocaleString()}</b></div>`).join('')};
+$('adBars').innerHTML=bar([['Impressions',18400],['Link clicks',920],['QR scans',310,'o'],['Profile visits',540],['Enquiries',23,'o']]);
+$('adGeo').innerHTML=bar([['Kenya',112],['Uganda',74],['Rwanda',51],['Nigeria',33],['UK',22],['UAE',18]]);
+
+/* newsroom */
+const stLab={pending:'Awaiting editor',approved:'Approved',changes:'Changes requested',rejected:'Rejected',flag:'Specialist review'};
+const renderPipe=()=>{const n=pipeN();const P=[['Collected',n.c],['Unique',n.s],['Shortlisted',n.sh],['Drafted by AI',n.dr],['Source-checked',n.v],['Approved',n.a,1],['Scheduled',n.a]];
+ $('pipe').innerHTML=P.map(p=>`<div class="${p[2]?'hl':''}"><b>${p[1]}</b><span>${p[0]}</span></div>`).join('')};
+const renderQ=()=>{$('qFilter').innerHTML=[['all','All'],['pending','Awaiting'],['flag','Specialist'],['approved','Approved']].map(f=>`<button class="chip" type="button" data-qf="${f[0]}" aria-pressed="${state.qf===f[0]}">${f[1]}</button>`).join('');
+ const l=queue.filter(x=>state.qf==='all'||x.st===state.qf);
+ $('qList').innerHTML=l.map(x=>`<button type="button" class="qi" data-q="${x.id}" aria-current="${state.sel===x.id}"><span class="meta"><span class="pill sec" style="background:${col(x.sec)}">${S[x.sec][0]}</span><span class="st ${x.st}">${stLab[x.st]}</span></span><b>${x.t}</b><span class="note">${x.ai} · ${x.src} sources</span></button>`).join('')||'<p class="note">Nothing here.</p>';
+ const x=queue.find(y=>y.id===state.sel)||queue[0];
+ $('qDetail').innerHTML=`<div class="meta"><span class="pill sec" style="background:${col(x.sec)}">${S[x.sec][0]}</span><span class="st ${x.st}">${stLab[x.st]}</span><span>${x.ai} · AI draft v2</span>${trust(x)}</div>
+ <h2 style="margin:10px 0 4px;font-size:26px">${x.t}</h2>${x.flag?`<p style="margin:6px 0;color:#7048e8;font-weight:600">${x.flag}</p>`:''}
+ <div class="cols3"><div><h4>Reported fact</h4>${x.fact}</div><div><h4>Claim</h4>${x.claim}</div><div><h4>Interpretation</h4>${x.view}</div></div>
+ <h4>Automated checks</h4><ul class="checks">${x.checks.map(c=>`<li><span class="${c[0]}">${c[0]==='y'?'✓':c[0]==='w'?'!':'×'}</span><span>${c[1]}</span></li>`).join('')}</ul>
+ <label>Editor note<textarea class="field" id="edNote" rows="2" placeholder="Optional note for the record"></textarea></label>
+ <div class="actions"><button class="btn o" type="button" data-act="approved" ${x.st==='flag'?'disabled title="Needs specialist sign-off first"':''}>Approve for next edition</button>${x.st==='flag'?'<button class="btn" type="button" data-act="pending">Specialist signed off</button>':''}<button class="btn g" type="button" data-act="changes">Request changes</button><button class="btn r" type="button" data-act="rejected">Reject</button></div>`;
+ renderPipe();const p=Math.min(100,state.ai/10*100);$('aiM').style.width=p+'%';$('aiM').style.background=p>=75?'var(--org)':'var(--sky)';$('aiT').textContent=`US$${state.ai.toFixed(2)} of US$10.00 used (${Math.round(p)}%)`;
+ $('log').innerHTML=state.log.slice().reverse().map(l=>`<span>${esc(l)}</span>`).join('')};
+const now=()=>new Date().toTimeString().slice(0,5);
+
+
+/* engine */
+const srcs=[['420','News and business media','Pan-African, regional and international business press, wire services and trade publications.'],['260','Government and regulators','Ministries, central banks, investment promotion agencies, gazettes and statistics offices.'],['230','Tenders and procurement','National procurement portals and development bank notices, with deadlines and eligibility.'],['150','International events and declarations','Summits and forums such as the World Economic Forum, African Union, UN climate conferences and development bank annual meetings.'],['140','University and think-tank research','Working papers, market studies and policy research from universities and research institutes worldwide.'],['120','Open data and statistics','Trade, commodity, climate and development datasets, used under each publisher\'s terms.'],['90','Company announcements','Press releases, investor updates and stock exchange filings from listed and private firms.'],['60','Workshops and conferences','Programmes, outcomes and presentations from industry workshops and trade fairs.'],['40','Carbon and land registries','Carbon credit registries and land and property records where publicly available.']];
+$('srcGrid').innerHTML=srcs.map(x=>`<div class="src"><b>${x[0]}</b><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join('');
+const fl=[['Gather','Scrapers, feeds and APIs collect from registered sources around the clock.'],['Clean','Duplicates removed, languages detected and translated, documents parsed.'],['Organise','Tagged by sector, country, type and linked to projects and companies.'],['Rank','Scored for relevance, urgency and evidence before AI credits are spent.'],['Draft','AI writes briefs separating facts, claims and analysis, with citations.'],['Check, label and approve','Summary checked against the published source, links and deadlines checked, item labelled by origin; an editor approves.',1],['Publish on schedule','Platform, newsletter and channels update at the set time.',1]];
+$('flow').innerHTML=fl.map(f=>`<div class="${f[2]?'h':''}"><h4>${f[0]}</h4>${f[1]}</div>`).join('');
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const calR=[['Gather and organise',days.map(()=>['on1','24 hours'])],['AI drafting',days.map(()=>['on1','01:00–05:00'])],['Editor review',days.map(d=>d==='Mon'||d==='Thu'?['on2','09:00–18:00']:['',''])],['Publish',days.map(d=>d==='Tue'?['pub','07:00 Business and markets']:d==='Fri'?['pub','07:00 Investments and deadlines']:['',''])]];
+$('cal').innerHTML='<span class="hd">EAT</span>'+days.map(d=>`<span class="hd">${d}</span>`).join('')+calR.map(r=>`<span class="rl">${r[0]}</span>`+r[1].map(c=>`<span class="${c[0]}">${c[1]}</span>`).join('')).join('');
+const zones=[['Nairobi','Africa/Nairobi',1],['Lagos','Africa/Lagos'],['Johannesburg','Africa/Johannesburg'],['Cairo','Africa/Cairo'],['London','Europe/London'],['Dubai','Asia/Dubai'],['New York','America/New_York'],['Beijing','Asia/Shanghai']];
+const renderTz=()=>{const n=nextEdition();if(!n)return;const dt=new Date(n.t);$('tzWhen').textContent='07:00 East Africa Time on '+dt.toLocaleDateString('en-GB',{timeZone:'Africa/Nairobi',weekday:'long',day:'numeric',month:'long'})+' is:';
+ $('tz').innerHTML=zones.map(z=>{let t='–',d='';try{t=dt.toLocaleTimeString('en-GB',{timeZone:z[1],hour:'2-digit',minute:'2-digit'});d=dt.toLocaleDateString('en-GB',{timeZone:z[1],weekday:'short'})}catch(e){}return`<div class="${z[2]?'h':''}"><b>${t}</b><span>${z[0]} · ${d}</span></div>`}).join('')};
+renderTz();
+const inc=[['19:02','University research','Study on cold chain losses in East African horticulture','farming','Kenya, Uganda'],['18:55','International event','Forum session outcome on African trade and digital payments','tech','Worldwide to Africa'],['18:47','Tender notice','Road maintenance framework from a national roads agency','transport','Zambia'],['18:40','Media','Port throughput figures reported by regional business press','transport','Tanzania'],['18:31','Carbon registry','New agroforestry project listed on a carbon registry','carbon','Uganda'],['18:22','Government','Investment agency publishes special economic zone incentives','invest','Ethiopia'],['18:10','Company','Developer announces affordable housing phase two','realestate','Ghana']];
+$('inc').innerHTML=inc.map(x=>`<div><span class="note">${x[0]}</span><span><b>${x[2]}</b><em>${x[1]} · ${x[4]}</em></span><span class="pill sec" style="background:${col(x[3])}">${S[x[3]][0].split(' ')[0]}</span></div>`).join('');
+
+
+/* languages */
+const L10={en:['Northern Corridor cold chain hub moves to financing, opening supplier demand across three countries','A planned refrigerated logistics hub outside Nairobi has confirmed debt financing. Equipment, construction and transport suppliers in Kenya, Uganda and Rwanda should watch for a tender in the first quarter.','Latest from Africa and the world'],
+fr:['Le pôle de chaîne du froid du Corridor Nord obtient son financement et ouvre des marchés aux fournisseurs de trois pays','Un pôle logistique frigorifique prévu près de Nairobi a confirmé son financement par emprunt. Les fournisseurs d\'équipements, de construction et de transport au Kenya, en Ouganda et au Rwanda devraient surveiller un appel d\'offres au premier trimestre.','Les dernières nouvelles d\'Afrique et du monde'],
+pt:['Polo de cadeia de frio do Corredor Norte avança para o financiamento e abre procura de fornecedores em três países','Um polo logístico refrigerado previsto perto de Nairobi confirmou o financiamento por dívida. Fornecedores de equipamentos, construção e transporte no Quénia, Uganda e Ruanda devem acompanhar um concurso no primeiro trimestre.','As últimas de África e do mundo'],
+sw:['Kituo cha mnyororo baridi cha Ukanda wa Kaskazini chapata ufadhili, na kufungua fursa kwa wasambazaji katika nchi tatu','Kituo kilichopangwa cha usafirishaji wa bidhaa baridi nje ya Nairobi kimethibitisha ufadhili wa mkopo. Wasambazaji wa vifaa, ujenzi na usafiri nchini Kenya, Uganda na Rwanda wafuatilie zabuni katika robo ya kwanza ya mwaka.','Habari za karibuni kutoka Afrika na dunia'],
+ar:['مركز سلسلة التبريد في الممر الشمالي ينتقل إلى مرحلة التمويل ويفتح الطلب على الموردين في ثلاث دول','أكد مركز لوجستي مبرد مخطط له قرب نيروبي حصوله على تمويل بالدين. على موردي المعدات والبناء والنقل في كينيا وأوغندا ورواندا متابعة مناقصة متوقعة في الربع الأول.','آخر الأخبار من أفريقيا والعالم']};
+const setLang=(l,quiet)=>{const t=L10[l]||L10.en;$('heroT').textContent=t[0];$('heroL').textContent=t[1];$('latestT').textContent=t[2];
+ const rtl=l==='ar';['heroT','heroL','latestT'].forEach(i=>{$(i).dir=rtl?'rtl':'ltr';$(i).lang=l});state.lang=l;$('lang').value=l;
+ if(!quiet&&l!=='en')toast('Headlines and summaries shown in '+$('lang').selectedOptions[0].text+'. The live platform translates every brief.')};
+$('lang').addEventListener('change',e=>{setLang(e.target.value);snap()});
+
+/* watchlist */
+const topics=[...new Set(stories.flatMap(s=>s.c.split(', ')))].sort().concat(Object.values(S).map(v=>v[0]));
+$('topSel').innerHTML=topics.map(t=>`<option>${esc(t)}</option>`).join('');
+const renderMine=()=>{const w=state.watch.map(id=>stories.find(s=>s.id===id)).filter(Boolean);
+ $('wl').innerHTML=w.map(s=>`<div><span><b>${s.t}</b><span class="note" style="display:block">${stL[s.stage]} · ${s.c}</span></span><span style="display:flex;gap:6px"><button class="btn g" type="button" data-story="${s.id}">Open</button><button class="btn g" type="button" data-unw="${s.id}" aria-label="Stop following">×</button></span></div>`).join('')||'<p class="note">Nothing followed yet. Use Follow on any story or opportunity.</p>';
+ $('wtop').innerHTML=state.wtopics.map((t,i)=>`<button class="chip" type="button" data-wt="${i}" aria-pressed="true">${esc(t)} ×</button>`).join('')||'<span class="note">No topics yet.</span>';
+ const al=[['07:02','Stage change','Cold chain hub, Kenya: financing confirmed'],['Yesterday','Deadline in 34 days','Dar es Salaam civil works prequalification'],['Mon','New in Kenya','Dutch horticulture buyers open 2027 supplier calls'],['Sun','New in Energy and power','Mini-grid programme opens new round']];
+ $('alerts').innerHTML=al.map(a=>`<div><span class="note">${a[0]}</span><span><b>${a[2]}</b><em>${a[1]}</em></span><span></span></div>`).join('')};
+$('topForm').addEventListener('submit',e=>{e.preventDefault();const v=$('topSel').value;if(!state.wtopics.includes(v))state.wtopics.push(v);renderMine();snap();toast('Following '+v)});
+$('wtop').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(!b)return;state.wtopics.splice(+b.dataset.wt,1);renderMine();snap()});
+
+/* countries */
+const ctData={'Kenya':['KES','EAT, UTC+3','East Africa'],'Uganda':['UGX','EAT, UTC+3','East Africa'],'Rwanda':['RWF','CAT, UTC+2','East Africa'],'Tanzania':['TZS','EAT, UTC+3','East Africa'],'Ethiopia':['ETB','EAT, UTC+3','East Africa'],'Nigeria':['NGN','WAT, UTC+1','West Africa'],'Ghana':['GHS','GMT, UTC+0','West Africa'],'Senegal':['XOF','GMT, UTC+0','West Africa'],'South Africa':['ZAR','SAST, UTC+2','Southern Africa'],'Zambia':['ZMW','CAT, UTC+2','Southern Africa'],'Mozambique':['MZN','CAT, UTC+2','Southern Africa'],'Egypt':['EGP','EET, UTC+2','North Africa'],'Morocco':['MAD','UTC+1','North Africa'],'DR Congo':['CDF','UTC+1 to +2','Central Africa']};
+$('ctSel').innerHTML=Object.keys(ctData).map(c=>`<option>${c}</option>`).join('');
+const renderCt=()=>{const c=state.country,d=ctData[c];$('ctSel').value=c;$('ctT').textContent=c;const st=stories.filter(s=>s.c.split(', ').includes(c));const op=opps.filter(o=>{const s=stories.find(x=>x.id===o.s);return s&&s.c.split(', ').includes(c)&&o.stage<3});
+ $('ctKf').innerHTML=[[st.length,'Briefs in the last two editions'],[op.length,'Open opportunities'],[cos.filter(x=>x.c.includes(c)).length,'Listed companies'],[d[0],'Currency'],[d[1],'Time zone']].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('ctGrid').innerHTML=st.map(storyCard).join('')||'<p class="note">No briefs for this country in the sample yet.</p>';
+ $('ctOpp').innerHTML=op.map(o=>`<div><span class="note">${o.days!=null?o.days+' days':'Open'}</span><span><b>${o.t}</b><em>${o.org}</em></span><button class="btn g" type="button" data-story="${o.s}">Brief</button></div>`).join('')||'<p class="note">None open right now.</p>';
+ $('ctFollow').textContent=state.wtopics.includes(c)?'Following':'Follow country'};
+$('ctSel').addEventListener('change',e=>{state.country=e.target.value;renderCt();snap()});
+$('ctFollow').addEventListener('click',()=>{const c=state.country;if(!state.wtopics.includes(c))state.wtopics.push(c);renderCt();renderMine();snap();toast('Following '+c)});
+
+/* events */
+const evs=[['2027-01-13','East Africa agribusiness investment forum','Kampala','Forum','farming'],['2027-01-21','Webinar: selling to European buyers under new deforestation rules','Online','Webinar','farming'],['2027-02-03','Pan-African mining and minerals week','Cape Town','Trade fair','minerals'],['2027-02-17','Renewable energy project finance roundtable','Lagos','Roundtable','energy'],['2027-03-09','Virtual tourism and creative economy showcase','Online','Showcase','tourism'],['2026-12-08','Regional infrastructure financing summit','Nairobi','Summit','transport','Delegates discussed corridor projects in transport and energy, with several financing announcements. EAIAG briefs link to each official statement.'],['2026-11-25','Africa carbon markets workshop','Kigali','Workshop','carbon','Sessions covered registry transparency and buyer due diligence. No new rules were adopted.']];
+state.evt=state.evt||'up';
+const renderEv=()=>{$('evTabs').innerHTML=[['up','Upcoming'],['past','Past, with outcomes']].map(t=>`<button class="chip" type="button" data-evt="${t[0]}" aria-pressed="${state.evt===t[0]}">${t[1]}</button>`).join('');
+ const l=evs.filter(e=>state.evt==='up'?!e[5]:!!e[5]);
+ $('evList').innerHTML=l.map(e=>{const dt=new Date(e[0]+'T12:00:00');return`<div class="ev ${e[5]?'past':''}"><div class="dt"><b>${dt.getDate()}</b>${dt.toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</div><div><div class="meta"><span class="pill sec" style="background:${col(e[4])}">${S[e[4]][0]}</span><span>${e[3]} · ${e[2]}</span></div><h3 style="margin-top:6px">${e[1]}</h3>${e[5]?`<p><b>Outcome:</b> ${e[5]}</p>`:''}</div>${e[5]?'':`<button class="btn g" type="button" data-ev="1">Remind me</button>`}</div>`}).join('')};
+$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-evt]');if(!b)return;state.evt=b.dataset.evt;renderEv()});
+$('evForm').addEventListener('submit',e=>{e.preventDefault();e.target.reset();toast('Event submitted. An editor reviews it before listing.')});
+
+/* deal room */
+const deals=[['Kivu Cold Chain Ltd','Investor','Seeking US$3m growth equity to add two cold stores in Uganda and Rwanda.','transport','Kenya, Uganda'],['Savanna Harvest Co-op','Buyer','Looking for long-term buyers of traceable cashew, 2,000 tonnes a year.','farming','Ghana'],['Lumen Grid Systems','Partner','EPC partner wanted for a 5 MW solar and battery project for a data centre.','energy','Uganda'],['Atlas Trade Bridge GmbH','Distributor','German food equipment maker seeks distributors in Morocco and Senegal.','manufacturing','Morocco, Senegal'],['Baobab Urban Developments','Supplier','Prefabricated façade and window suppliers for a 14-storey building.','realestate','Tanzania'],['Mara Carbon Partners','Buyer','Offering cookstove carbon credits, 2025 vintage, to corporate buyers.','carbon','Rwanda']];
+const dealCard=d=>`<article class="card"><div class="top" style="background:${col(d[3])}"></div><div class="in"><div class="meta"><span class="need">${esc(d[1])} wanted</span><span>${esc(d[4])}</span></div><h3>${esc(d[0])}</h3><p>${esc(d[2])}</p><div class="foot"><span class="ok">Verified company</span><button class="btn o" type="button" data-deal="1">I'm interested</button></div></div></article>`;
+const renderDeals=()=>{const f=$('dlF').value;$('dlGrid').innerHTML=deals.filter(d=>!f||d[1]===f).map(dealCard).join('')||'<p class="note">No posts of this type yet.</p>'};
+$('dlF').addEventListener('change',renderDeals);
+$('dlForm').addEventListener('submit',e=>{e.preventDefault();deals.unshift([$('dlCo').value||'Your company',$('dlT').value,$('dlTx').value,'business','Your markets']);$('dlTx').value='';renderDeals();toast('Posted. Interested companies will appear in your inbox.')});
+
+/* diaspora */
+const guides=[['Investing from abroad: where to start','Choose between land, property, shares, bonds and businesses, and what each needs you to do in person.'],['Buying land safely','Title searches, surveys, family and community claims, and why the seller\'s documents are not enough.'],['Government and infrastructure bonds','How retail bond offers work, minimum amounts, and how to buy from abroad through licensed brokers.'],['Co-operatives and savings groups','Joining a SACCO or investment group from the diaspora, and the questions to ask first.'],['Moving money home','Comparing transfer costs and keeping records for tax in both countries.'],['Starting a business with family','Ownership, bank signatories and reporting so that trust survives distance.']];
+$('dgGrid').innerHTML=guides.map(g=>`<article class="card"><div class="top" style="background:var(--red)"></div><div class="in"><h3>${g[0]}</h3><p>${g[1]}</p><div class="foot"><button class="btn g" type="button" data-ext="ex">Read the guide</button></div></div></article>`).join('');
+const smalls=['s16','s17','s18','s21'].map(id=>stories.find(s=>s.id===id)).filter(Boolean);
+$('doGrid').innerHTML=[['Retail infrastructure bond window','Minimum ticket from about US$100 through licensed brokers. Sample.','invest'],['Farm co-operative member shares','Join a horticulture co-operative supplying export buyers. Sample.','farming'],['Affordable housing off-plan units','Developer payment plans for diaspora buyers; check title and escrow first. Sample.','realestate']].map(x=>`<article class="card"><div class="top" style="background:${col(x[2])}"></div><div class="in"><span class="pill sec" style="background:${col(x[2])};width:max-content">${S[x[2]][0]}</span><h3>${x[0]}</h3><p>${x[1]}</p><div class="foot"><span class="cs">Company or sponsored</span><button class="btn s" type="button" data-deal="1">Ask for details</button></div></div></article>`).join('');
+
+/* ask */
+const sugs=['Energy tenders in Nigeria','Opportunities in Uganda','Carbon credits','Mining partners','Virtual tourism'];
+$('askSug').innerHTML=sugs.map(q=>`<button class="chip" type="button" data-ask="${q}">${q}</button>`).join('');
+const stop=new Set('a an the in of for and to on with about what which are is any there me show find'.split(' '));
+const runAsk=()=>{const q=$('askQ').value.trim();if(!q)return;const w=q.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(x=>x.length>2&&!stop.has(x)).map(x=>x.replace(/s$/,''));
+ const sc=stories.map(s=>{const h=(s.t+' '+s.d+' '+s.c+' '+S[s.sec][0]+' '+s.fact).toLowerCase();return[s,w.filter(x=>h.includes(x)).length]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $('askA').innerHTML=sc.length?`<div class="ans"><p>I found ${sc.length} published brief${sc.length>1?'s':''} that answer "${esc(q)}". The most relevant is <b>${sc[0][0].t}</b>: ${sc[0][0].fact}</p>${sc.map(x=>`<p style="font-size:15px;margin:6px 0"><button class="btn g" type="button" data-story="${x[0].id}" style="text-align:left">${x[0].t}</button> ${trust(x[0])}</p>`).join('')}</div>`:`<div class="ans"><p>No published brief covers "${esc(q)}" yet. Follow the topic to get an alert when one does.</p></div>`};
+$('askForm').addEventListener('submit',e=>{e.preventDefault();runAsk()});
+
+/* trust */
+$('tl1').textContent=TL.rep[2];$('tl2').textContent=TL.rc[2];$('tl3').textContent=TL.co[2];
+$('scams').innerHTML=[['Fake tender fees','No genuine public tender asks for a payment to "secure" or "fast-track" a bid. Check the notice on the official procurement portal.'],['Impersonated company profiles','Scammers copy real company names. Use the EAIAG profile link or QR code, and look for the Registered contributor label.'],['Land sold twice','Ask for an official title search and walk the land with a surveyor and neighbours before paying.'],['Guaranteed returns','Offers promising fixed high returns on carbon credits, minerals or crypto are a warning sign. Check the regulator\'s list of licensed firms.']].map(x=>`<div class="warn"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
+$('corr').innerHTML=[['17 Dec','Corrected the closing time of the Dar es Salaam prequalification from 16:00 to 17:00 EAT.'],['11 Dec','Changed a cookstove programme figure from 45,000 to 40,000 households to match the developer\'s report.'],['4 Dec','Removed an opportunity after the issuer withdrew the notice.']].map(c=>`<div><span class="note">${c[0]}</span><span>${c[1]}</span><span></span></div>`).join('');
+const openReport=id=>{const s=stories.find(x=>x.id===id);if(dlg.open)dlg.close();
+ $('dlgC').innerHTML=`<div class="dlg-h" style="background:var(--deep)"><h2 id="dlgT">Report an item</h2><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="dlg-b"><form class="f" id="repForm">${s?`<p style="margin:0"><b>${s.t}</b></p>`:'<label>Item link or headline<input class="field" id="repItem" required></label>'}<label>What is wrong?<select class="field" id="repWhy" style="width:100%"><option>Factual error</option><option>Broken or wrong link</option><option>Possible scam or fraud</option><option>Copyright concern</option><option>Missing label or undisclosed sponsor</option></select></label><label>Details<textarea class="field" id="repTx" rows="3"></textarea></label><div><button class="btn o" type="submit">Send report</button></div><p class="note">Editors review every report. Corrections are logged publicly.</p></form></div>`;dlg.showModal()};
+document.addEventListener('submit',e=>{if(e.target.id==='repForm'){e.preventDefault();dlg.close();toast('Thank you. An editor will review your report.')}});
+
+/* routing */
+const views=['feed','edition','opportunities','countries','events','dealroom','companies','diaspora','ask','mine','trust','advertise','engine','newsroom'];
+const route=()=>{let h=location.hash.slice(1);if(!views.includes(h))h='feed';views.forEach(v=>$('v-'+v).classList.toggle('on',v===h)); document.querySelectorAll('nav.main a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(h==='edition')renderEd();if(h==='countries')renderCt();if(h==='mine')renderMine();if(h==='events')renderEv();if(h==='dealroom')renderDeals();if(h==='advertise')genAd()};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* events */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+ if('close' in d){dlg.close();return}
+ if(d.story){if(dlg.open)dlg.close();openStory(d.story);return}
+ if(d.co){if(dlg.open)dlg.close();openCo(d.co);return}
+ if(d.go){location.hash=d.go;return}
+ if(d.ext){toast(d.ext==='src'?'In the live platform this opens the original source.':'In the live platform this opens the further reading page.');return}
+ if(d.follow){const i=state.watch.indexOf(d.follow);if(i<0){state.watch.push(d.follow);toast('Added to your watchlist. You get an alert when it changes.')}else{state.watch.splice(i,1);toast('Removed from your watchlist')}t.textContent=i<0?'Following':'Follow';renderOpp();renderMine();snap();return}
+ if('report' in d){openReport(d.report);return}
+ if(d.ask!==undefined){$('askQ').value=d.ask;runAsk();return}
+ if(d.deal){toast('Interest sent. Introduction made only if the company accepts.');return}
+ if(d.unw){state.watch=state.watch.filter(x=>x!==d.unw);renderMine();renderOpp();snap();return}
+ if(d.ev){toast('Added to your calendar reminders');return}
+ if(d.share){navigator.clipboard?.writeText('https://eaiag.com/s/'+d.share).then(()=>toast('Share link copied'),()=>toast('eaiag.com/s/'+d.share));return}
+ if(d.sec!==undefined&&t.closest('#sectorBar')){state.sec=d.sec;renderFeed();snap();return}
+ if(d.ed){state.ed=d.ed;renderEd();snap();return}
+ if(d.pk){state.pk=d.pk;renderPk();genAd();snap();return}
+ if(d.q){state.sel=d.q;renderQ();snap();return}
+ if(d.qf){state.qf=d.qf;renderQ();snap();return}
+ if(d.act){const x=queue.find(y=>y.id===state.sel);const prev=x.st;x.st=d.act;const note=$('edNote').value.trim();state.log.push(`${now()} ${stLab[d.act]}: ${x.t}${note?' ('+note+')':''}`);renderQ();snap();
+  toast(`${stLab[d.act]}: ${x.t.slice(0,48)}…`);return}
+});
+$('q').addEventListener('input',e=>{state.q=e.target.value;renderFeed()});
+$('region').addEventListener('change',e=>{state.reg=e.target.value;renderFeed();snap()});
+$('stageSel').addEventListener('change',e=>{state.stage=e.target.value;renderOpp();snap()});
+$('coq').addEventListener('input',e=>{state.coq=e.target.value;renderCo()});
+$('adForm').addEventListener('submit',e=>{e.preventDefault();genAd();toast('Tracked link and QR generated')});
+$('copyLink').addEventListener('click',()=>{const l=$('adLink').textContent;navigator.clipboard?.writeText(l).then(()=>toast('Link copied'),()=>toast('Select the link to copy it'))});
+$('runCollect').addEventListener('click',()=>{state.ai=Math.min(10,state.ai+0.35);state.log.push(`${now()} Collection run: 47 new items, 3 shortlisted (US$0.35 AI)`);renderQ();snap();toast('Collection run finished. 3 new items shortlisted.')});
+$('schedule').addEventListener('click',()=>{const a=queue.filter(x=>x.st==='approved').length;if(a<5){toast(`Only ${a} approved. An edition needs at least 5 briefs.`);return}state.log.push(`${now()} Edition scheduled for Tuesday 7:00 EAT with ${a} briefs`);renderQ();snap();toast('Scheduled for Tuesday 7:00 EAT')});
+$('subBtn').addEventListener('click',()=>{$('dlgC').innerHTML=`<div class="dlg-h" style="background:var(--deep)"><h2 id="dlgT">Get EAIAG free, twice a week</h2><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="dlg-b"><form class="f" id="subForm"><label>Email<input class="field" id="subEmail" type="email" required placeholder="you@company.com"></label><label>Sectors you care about<select class="field" id="subSec" style="width:100%">${Object.entries(S).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label><label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="subOk" required style="width:22px;height:22px"> I agree to receive the newsletter and accept the privacy notice</label><div><button class="btn o" type="submit">Subscribe</button></div><p class="note">Prototype: nothing is sent.</p></form></div>`;dlg.showModal()});
+document.addEventListener('submit',e=>{if(e.target.id==='introForm'){e.preventDefault();dlg.close();toast('Request recorded. The company is asked to accept before details are shared.')}if(e.target.id==='subForm'){e.preventDefault();dlg.close();toast('Thanks. In the live platform you would get a confirmation email.')}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* state keep */
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({watch:state.watch,wtopics:state.wtopics,lang:state.lang,country:state.country,sec:state.sec,reg:state.reg,ed:state.ed,stage:state.stage,pk:state.pk,sel:state.sel,qf:state.qf,ai:state.ai,log:state.log,qs:queue.map(x=>x.st)}));
+const start=d=>{d=d||{};['watch','wtopics','lang','country','sec','reg','ed','stage','pk','sel','qf','ai','log'].forEach(k=>{if(d[k]!==undefined)state[k]=d[k]});if(Array.isArray(d.qs))d.qs.forEach((s,i)=>{if(queue[i])queue[i].st=s});
+ $('region').value=state.reg;$('stageSel').value=state.stage;renderFeed();renderOpp();renderCo();renderPk();renderQ();renderMine();renderCt();renderEv();renderDeals();if(state.lang!=='en')setLang(state.lang,1);route()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+addEventListener('claude:export',e=>e.detail.setRows('#feedGrid',stories.map(s=>({Sector:S[s.sec][0],Region:s.reg,Countries:s.c,Headline:s.t,Summary:s.d,Edition:s.time}))));
+window.EAIAG_DATA={S,stories,opps};
+}
+</script>
+<script>
+/* Prototype: headline tape, sector board and reel links, built from the sample data above. */
+(function(){
+ const {S,stories,opps}=window.EAIAG_DATA;
+ const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const items=stories.slice(0,12).map(x=>`<a href="#feed" data-story="${e(x.id)}"><b>${e(S[x.sec][0])}</b>${e(x.t)}</a>`).join('');
+ document.getElementById('tapeTrack').innerHTML=`<span class="tape-set">${items}</span><span class="tape-set" aria-hidden="true">${items.replace(/<a /g,'<a tabindex="-1" ')}</span>`;
+ const rows=Object.keys(S).map(k=>{const st=stories.filter(x=>x.sec===k),op=opps.filter(o=>o.sec===k&&o.days>0);
+  return {k,label:S[k][0],n:st.length,open:op.length,next:op.length?Math.min(...op.map(o=>o.days)):null,c:new Set(st.flatMap(x=>String(x.c).split(/,\s*/))).size}})
+  .filter(r=>r.n).sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label)).slice(0,10);
+ const top=rows.length?rows[0].n:1;
+ document.getElementById('boardRows').innerHTML=`<div class="board-row board-head" role="row"><span role="columnheader">Sector</span><span role="columnheader">Briefs</span><span role="columnheader" class="bar-col">Share</span><span role="columnheader">Open opportunities</span><span role="columnheader">Closes in</span><span role="columnheader">Countries</span></div>`+
+  rows.map(r=>`<a class="board-row" role="row" href="#feed" data-sec-go="${r.k}" data-reveal><span role="cell" class="b-sector">${e(r.label)}</span><span role="cell" class="num" data-count="${r.n}">${r.n}</span><span role="cell" class="bar-col"><i style="--w:${Math.round(100*r.n/top)}%"></i></span><span role="cell" class="num">${r.open?`<span class="pill gold">${r.open} open</span>`:'0'}</span><span role="cell" class="num">${r.next?`<b class="closes">${r.next} days</b>`:'&mdash;'}</span><span role="cell" class="num">${r.c}</span></a>`).join('');
+ document.addEventListener('click',ev=>{const a=ev.target.closest('[data-sec-go]');if(!a)return;ev.preventDefault();
+  const b=document.querySelector(`#sectorBar .chip[data-sec="${a.dataset.secGo}"]`);if(b)b.click();
+  const g=document.getElementById('sectorBar');if(g)g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
+})();
+</script>
+<script>
+/* EAIAG motion layer: a live market-network hero, scroll reveals and counters.
+   No external libraries, about 6 KB. Everything still works and reads well
+   without JavaScript, and motion stops for readers who ask for reduced motion. */
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Hero network: African and world business hubs, linked by flowing signals ---------- */
+  // [name, longitude, latitude, isAfrica]
+  var HUBS = [
+    ["Kampala", 32.58, 0.35, 1], ["Nairobi", 36.82, -1.29, 1], ["Kigali", 30.06, -1.95, 1],
+    ["Dar es Salaam", 39.28, -6.79, 1], ["Addis Ababa", 38.75, 9.03, 1], ["Lagos", 3.38, 6.52, 1],
+    ["Accra", -0.19, 5.6, 1], ["Dakar", -17.45, 14.69, 1], ["Abidjan", -4.01, 5.35, 1],
+    ["Johannesburg", 28.05, -26.2, 1], ["Cape Town", 18.42, -33.92, 1], ["Lusaka", 28.32, -15.39, 1],
+    ["Cairo", 31.24, 30.04, 1], ["Casablanca", -7.59, 33.57, 1], ["Kinshasa", 15.27, -4.44, 1],
+    ["Luanda", 13.23, -8.84, 1], ["Maputo", 32.57, -25.97, 1],
+    ["London", -0.13, 51.5, 0], ["Paris", 2.35, 48.86, 0], ["Frankfurt", 8.68, 50.11, 0],
+    ["Dubai", 55.27, 25.2, 0], ["Mumbai", 72.88, 19.08, 0], ["Singapore", 103.82, 1.35, 0],
+    ["Beijing", 116.4, 39.9, 0], ["Tokyo", 139.69, 35.69, 0], ["New York", -74.0, 40.71, 0],
+    ["Washington", -77.04, 38.9, 0], ["São Paulo", -46.63, -23.55, 0], ["Toronto", -79.38, 43.65, 0],
+    ["Riyadh", 46.68, 24.71, 0], ["Istanbul", 28.98, 41.01, 0], ["Sydney", 151.21, -33.87, 0]
+  ];
+  // A coarse outline of the African continent [longitude, latitude], filled with dots.
+  var AFRICA = [[-17.1,21],[-13,27.5],[-9.8,30],[-6,35.8],[10,37.2],[11.5,33],[20,32],[25,31.6],[32.3,31.3],
+    [34.5,28],[37.5,22],[39,16],[43.3,12.5],[51.2,11.8],[51,10.5],[44,1],[40.5,-2.5],[39.3,-7.5],[40.5,-11],
+    [40.8,-15],[35.3,-22],[32.9,-26],[30,-31],[25.5,-34],[20,-34.8],[18.3,-31.8],[15,-27],[11.8,-17.5],
+    [13.5,-11],[12,-5],[9.5,-1],[9.5,3.5],[8,4.5],[4.5,6.3],[-2,4.7],[-7.5,4.4],[-12.5,7.5],[-15,10.9],
+    [-17.1,14.7],[-16.5,19.5]];
+  var MADAGASCAR = [[49.3,-12],[50.5,-15.5],[47.2,-25],[44,-24.5],[43.3,-21.5],[44.4,-16.2]];
+
+  function inside(poly, lon, lat) {
+    var c = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var a = poly[i], b = poly[j];
+      if ((a[1] > lat) !== (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  function initHero(canvas) {
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var W = 0, H = 0, dpr = 1, pts = [], links = [], pulses = [], grid = null, t0 = 0, running = true, raf = 0;
+
+    function project(lon, lat) {
+      // Equirectangular view with equal scale on both axes, centred on Africa. Hubs further away
+      // fall off the edges, so their links read as lines running out to the wider world.
+      var v = view();
+      return [v.cx + (lon - 20) * v.k, v.cy + (1 - lat) * v.k];
+    }
+
+    var mapView = null;
+    function measureView() {
+      // Keep the map clear of the headline and intro text: place it in the space to the right
+      // of the text column. If that space is too narrow (phones, small laptops), the map
+      // becomes a faint full-width background behind a white veil instead.
+      var host = canvas.parentNode, cr = canvas.getBoundingClientRect(), right = 0;
+      host.querySelectorAll("h1, .hero-sub, .ihero-sub, .ticker, .stats, .istats").forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) right = Math.max(right, r.right - cr.left);
+      });
+      var free = W - right - 32, kH = H * 0.82 / 74, side = free >= 300;
+      host.classList.toggle("map-side", side);
+      if (side) {
+        var k = Math.min(kH, free / 72);
+        mapView = { k: k, cx: right + 32 + (20 + 18) * k, cy: H * 0.5 };
+      } else {
+        mapView = { k: Math.min(kH, W * 1.05 / 74), cx: W * 0.62, cy: H * 0.5 };
+      }
+    }
+    function view() { return mapView || { k: 1, cx: 0, cy: 0 }; }
+
+    function unproject(x, y) {
+      var v = view();
+      return [20 + (x - v.cx) / v.k, 1 - (y - v.cy) / v.k];
+    }
+
+    function build() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureView();
+      pts = HUBS.map(function (h) { var p = project(h[1], h[2]); return { x: p[0], y: p[1], af: !!h[3], name: h[0], ph: Math.random() * 6.28 }; });
+      links = [];
+      var af = [], world = [];
+      pts.forEach(function (p, i) { (p.af ? af : world).push(i); });
+      // Every African hub links to two neighbours in Africa and one hub elsewhere.
+      af.forEach(function (i, k) {
+        links.push([i, af[(k + 1) % af.length]]);
+        links.push([i, af[(k + 5) % af.length]]);
+        links.push([i, world[(k * 3) % world.length]]);
+      });
+      // Static layer: a faint dotted grid, drawn once.
+      grid = document.createElement("canvas");
+      grid.width = canvas.width; grid.height = canvas.height;
+      var g = grid.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var step = W < 640 ? 9 : 10;
+      for (var x = step / 2; x < W; x += step) for (var y = step / 2; y < H; y += step) {
+        var lon = unproject(x, y);
+        var land = inside(AFRICA, lon[0], lon[1]) || inside(MADAGASCAR, lon[0], lon[1]);
+        if (land) { g.fillStyle = "rgba(219,0,17,.30)"; g.fillRect(x - 1, y - 1, 2.4, 2.4); }
+        else if ((x / step | 0) % 2 === 0 && (y / step | 0) % 2 === 0) { g.fillStyle = "rgba(29,29,27,.09)"; g.fillRect(x, y, 1.2, 1.2); }
+      }
+      pulses = [];
+      for (var n = 0; n < Math.min(40, links.length); n++) pulses.push(newPulse(Math.random()));
+    }
+
+    function newPulse(start) {
+      var l = links[(Math.random() * links.length) | 0];
+      return { l: l, t: start || 0, v: 0.0025 + Math.random() * 0.004, rev: Math.random() < 0.5 };
+    }
+
+    function curve(a, b) {
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y;
+      var lift = Math.min(90, Math.sqrt(dx * dx + dy * dy) * 0.22);
+      return [mx - dy / Math.max(1, Math.hypot(dx, dy)) * lift, my + dx / Math.max(1, Math.hypot(dx, dy)) * lift];
+    }
+
+    function at(a, c, b, t) {
+      var u = 1 - t;
+      return [u * u * a.x + 2 * u * t * c[0] + t * t * b.x, u * u * a.y + 2 * u * t * c[1] + t * t * b.y];
+    }
+
+    function frame(now) {
+      if (!t0) t0 = now;
+      var time = (now - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(grid, 0, 0, W, H);
+      // Links
+      ctx.lineWidth = 1;
+      links.forEach(function (l) {
+        var a = pts[l[0]], b = pts[l[1]], c = curve(a, b);
+        ctx.strokeStyle = a.af && b.af ? "rgba(219,0,17,.28)" : "rgba(29,29,27,.18)";
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(c[0], c[1], b.x, b.y); ctx.stroke();
+      });
+      // Signals travelling along links
+      pulses.forEach(function (p, i) {
+        if (running) p.t += p.v;
+        if (p.t >= 1) { pulses[i] = newPulse(0); return; }
+        var a = pts[p.l[p.rev ? 1 : 0]], b = pts[p.l[p.rev ? 0 : 1]], c = curve(pts[p.l[0]], pts[p.l[1]]);
+        var tt = p.rev ? 1 - p.t : p.t, q = at(pts[p.l[0]], c, pts[p.l[1]], tt);
+        for (var k = 1; k <= 6; k++) {
+          var tk = p.rev ? Math.min(1, tt + k * 0.012) : Math.max(0, tt - k * 0.012), qk = at(pts[p.l[0]], c, pts[p.l[1]], tk);
+          ctx.fillStyle = "rgba(219,0,17," + (0.35 - k * 0.05) + ")";
+          ctx.fillRect(qk[0] - 1, qk[1] - 1, 2, 2);
+        }
+        ctx.fillStyle = "#db0011";
+        ctx.beginPath(); ctx.arc(q[0], q[1], 2.4, 0, 6.283); ctx.fill();
+        void a; void b;
+      });
+      // Hubs
+      pts.forEach(function (p) {
+        var pulse = (Math.sin(time * 1.6 + p.ph) + 1) / 2;
+        if (p.af) {
+          ctx.strokeStyle = "rgba(219,0,17," + (0.45 - pulse * 0.4) + ")";
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4 + pulse * 9, 0, 6.283); ctx.stroke();
+        }
+        ctx.fillStyle = p.af ? "#db0011" : "#1d1d1b";
+        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+      });
+      if (running && !reduce) raf = requestAnimationFrame(frame);
+    }
+
+    build();
+    if (reduce) { running = false; frame(performance.now()); }
+    else raf = requestAnimationFrame(frame);
+    // Web fonts change the width of the text column, so measure again once they have loaded.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); if (reduce) frame(performance.now()); });
+
+    var resizeTimer, lastW = W, lastH = H;
+    function rebuild() {
+      var r = canvas.getBoundingClientRect();
+      if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - lastH) < 2) return;
+      lastW = r.width; lastH = r.height;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { build(); if (reduce) frame(performance.now()); }, 120);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(rebuild).observe(canvas);
+    else window.addEventListener("resize", rebuild);
+    // Pause when the hero is off screen or the tab is hidden, to save battery and data.
+    function setRunning(on) {
+      if (reduce) return;
+      if (on && !running) { running = true; raf = requestAnimationFrame(frame); }
+      if (!on && running) { running = false; cancelAnimationFrame(raf); }
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (e) { setRunning(e[0].isIntersecting && !document.hidden); }).observe(canvas);
+    }
+    document.addEventListener("visibilitychange", function () { setRunning(!document.hidden); });
+  }
+
+  /* ---------- AI pipeline ticker: shows the real cycle, step by step ---------- */
+  function initTicker(el) {
+    var steps = (el.getAttribute("data-steps") || "").split("|").filter(Boolean);
+    if (!steps.length) return;
+    var i = 0, out = el.querySelector("[data-ticker-text]");
+    if (!out) return;
+    if (reduce) { out.textContent = steps.join("  ·  "); return; }
+    function type(text, n) {
+      out.textContent = text.slice(0, n);
+      if (n < text.length) setTimeout(function () { type(text, n + 1); }, 24);
+      else setTimeout(function () { i = (i + 1) % steps.length; type(steps[i], 0); }, 1800);
+    }
+    type(steps[0], 0);
+  }
+
+  /* ---------- Count-up figures ---------- */
+  function countUp(el) {
+    var end = parseFloat(el.getAttribute("data-count")) || 0;
+    if (reduce || end === 0) { el.textContent = end.toLocaleString(); return; }
+    var start = performance.now(), dur = 1100;
+    (function tick(now) {
+      var k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * e).toLocaleString();
+      if (k < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+
+  /* ---------- Scroll reveals ---------- */
+  function initReveals() {
+    var els = document.querySelectorAll("[data-reveal], [data-count]");
+    if (!("IntersectionObserver" in window) || reduce) {
+      els.forEach(function (el) { el.classList.add("in"); if (el.hasAttribute("data-count")) countUp(el); });
+      return;
+    }
+    document.documentElement.classList.add("motion");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        if (e.target.hasAttribute("data-count")) countUp(e.target);
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (el, n) { el.style.setProperty("--d", (n % 6) * 60 + "ms"); io.observe(el); });
+  }
+
+  /* ---------- Sector reels: play only while visible, never under reduced motion ---------- */
+  function initReels() {
+    var vids = document.querySelectorAll("video[data-reel]");
+    if (!vids.length || reduce || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.35 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+
+  function start() {
+    var c = document.getElementById("hero-net");
+    if (c) initHero(c);
+    document.querySelectorAll("[data-ticker]").forEach(initTicker);
+    initReveals();
+    initReels();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
+document.getElementById("ihero-cta").addEventListener("click",function(e){e.preventDefault();document.querySelector("#v-feed .hero").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+</script>
+</body>
+</html>
