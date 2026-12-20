@@ -74,10 +74,10 @@ def test_site_publishes_only_approved_translations_with_rtl(db_url, tmp_path):
         build_site(s, settings.site_dir, settings.site_url, public_url=settings.public_url)
         bid = b.id
     site = settings.site_dir
-    ar = (site / "ar" / "brief" / f"{bid}.html").read_text()
+    ar = (site / "ar" / "brief" / f"{bid}.html").read_text(encoding="utf-8")
     assert 'dir="rtl"' in ar and 'lang="ar"' in ar and "&lt;b&gt;" in ar and f'href="/brief/{bid}.html"' in ar
     assert not (site / "fr" / "brief" / f"{bid}.html").exists() and (site / "fr" / "index.html").exists()
-    en = (site / "brief" / f"{bid}.html").read_text()
+    en = (site / "brief" / f"{bid}.html").read_text(encoding="utf-8")
     assert f"/ar/brief/{bid}.html" in en and f"/fr/brief/{bid}.html" not in en
 
 

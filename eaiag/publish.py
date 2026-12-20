@@ -152,7 +152,8 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     def write(rel: str, template: str, **context) -> None:
         path = site_dir / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8")
+        # newline="" writes line endings exactly as rendered on every system (the .ics feed needs CRLF).
+        path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8", newline="")
 
     today = now.astimezone(EAT).date()
     write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],

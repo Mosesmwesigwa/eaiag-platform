@@ -159,6 +159,6 @@ def test_sponsor_is_labelled_and_short_links_exist(session, db_url, tmp_path):
     html = newsletter.edition_mail(settings, ed, session.query(Brief).all(), sub).html
     assert "Sponsored." in html and "Sponsors do not choose or edit" in html and "https://bank.example.org" in html
     build_site(session, tmp_path / "site", "https://eaiag.example.org", NOW, public_url="https://join.example.org")
-    redirects = (tmp_path / "site" / "_redirects").read_text()
+    redirects = (tmp_path / "site" / "_redirects").read_text(encoding="utf-8")
     assert "/newsletter  https://join.example.org/subscribe  302" in redirects and "/deals" in redirects
-    assert 'action="https://join.example.org/subscribe"' in (tmp_path / "site" / "index.html").read_text()
+    assert 'action="https://join.example.org/subscribe"' in (tmp_path / "site" / "index.html").read_text(encoding="utf-8")

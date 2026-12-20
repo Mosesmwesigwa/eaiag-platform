@@ -11,8 +11,17 @@ from .db import init_db, session_scope
 
 
 def cmd_init(args, settings) -> int:
-    init_db(settings.database_url)
+    added = init_db(settings.database_url)
     print(f"Database ready at {settings.database_url}")
+    if added:
+        print("Upgraded: added " + ", ".join(added))
+    return 0
+
+
+def cmd_upgrade(args, settings) -> int:
+    """Bring an existing database up to date with the current code. Safe to run more than once."""
+    added = init_db(settings.database_url)
+    print("Upgraded: added " + ", ".join(added) if added else "Database already up to date")
     return 0
 
 
@@ -211,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init", help="create the database tables")
+    sub.add_parser("upgrade", help="add new tables and columns to an existing database (back it up first)")
     sub.add_parser("sources", help="load sources.yaml into the database")
     sub.add_parser("health", help="inspect source collection status without fetching feeds")
     sub.add_parser("collect", help="collect new items from active sources")
@@ -242,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     settings = get_settings()
-    if args.command != "init":
+    if args.command not in ("init", "upgrade"):
         init_db(settings.database_url)
     return globals()[f"cmd_{args.command}"](args, settings)
 

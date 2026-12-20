@@ -68,7 +68,7 @@ def test_shorts_page_review_and_file_guard(app_client, db_url, tmp_path):
     client, _ = app_client
     folder = tmp_path / "2026-12-20-0730"
     folder.mkdir()
-    (folder / "post-linkedin.txt").write_text("caption")
+    (folder / "post-linkedin.txt").write_text("caption", encoding="utf-8")
     with session_scope(db_url) as s:
         s.add(Short(key="2026-12-20-0730", segment="EAIAG in 60", fmt="market", brief_ids=[1], folder=str(folder)))
     page = client.get("/shorts", headers=auth())

@@ -66,9 +66,9 @@ def test_site_shows_labelled_slot_and_editor_page(db_url, tmp_path):
         ads.set_status(s, a, "Amina", "live")
         build_site(s, settings.site_dir, settings.site_url, public_url=settings.public_url)
         code = a.code
-    page = (settings.site_dir / "sector" / "farming.html").read_text()
+    page = (settings.site_dir / "sector" / "farming.html").read_text(encoding="utf-8")
     assert "Sponsored · &lt;Sample Agro&gt;" in page and f"https://join.example.org/go/{code}" in page
-    assert "Sponsored" not in (settings.site_dir / "sector" / "health.html").read_text()
+    assert "Sponsored" not in (settings.site_dir / "sector" / "health.html").read_text(encoding="utf-8")
 
     client = TestClient(create_app(settings))
     hdr = {"Authorization": "Basic " + base64.b64encode(b"Amina:secret").decode()}
