@@ -98,7 +98,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/workflow.py` | Approve, request changes, reject, specialist sign-off, corrections. Failed checks block approval |
 | `eaiag/editor/` | Newsroom app with HTTP Basic auth (editor name plus `EAIAG_EDITOR_TOKEN`), HMAC CSRF tokens on every form, and Jinja autoescape |
 | `eaiag/publish.py` | Tuesday and Friday editions, deadline re-check, no duplicate editions, static site, RSS feed and email HTML |
-| `tests/` | 21 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
+| `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.
 
