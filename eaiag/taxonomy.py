@@ -99,7 +99,7 @@ for country, names in {
     ALIASES.update(dict.fromkeys(names.split("|"), country))
 
 for sector, terms in {
-    "transport": "transport|logistique|transporte|reli|warehousing|logística",
+    "transport": "transport|transportation|logistique|transporte|reli|warehousing|logística|trade corridor|container|containers|aviation|maritime|bus rapid transit|SGR",
     "invest": "investissement|investissements|investimento|uwekezaji|financing",
     "business": "trade|commerce|biashara|comércio",
     "minerals": "mines|mineração|madini", "oil": "pétrole|petróleo|offshore gas",
@@ -160,32 +160,78 @@ _AREAS = {
     "Southern Africa": ["SADC", "Southern Africa"],
     "Central Africa": ["ECCAS", "CEEAC", "Central Africa"],
     "North Africa": ["North Africa", "North African", "Maghreb"],
-    "Africa": ["Africa", "African", "Afrique", "África", "Afrika", "COMESA", "AfCFTA",
-               "ZLECAf", "Afreximbank", "AfDB", "Pan-African", "Africa-wide"],
+    "Africa": ["COMESA", "AfCFTA", "ZLECAf", "Afreximbank", "AfDB", "African Union", "Union africaine",
+               "African Development Bank", "Pan-African", "Africa-wide", "Africa50", "Afrexim",
+               "Smart Africa", "Africa Finance Corporation", "Africa CDC"],
 }
 _AREA_PATTERNS = {area: _pattern(names) for area, names in _AREAS.items()}
 REGIONS.append("Africa")
+GLOBAL = "Global Markets"
+REGIONS.append(GLOBAL)
+
+# "Africa" or "African" on its own is weak: it counts only as the subject of a business story
+# ("in Africa", "Africa's", "African banks"), never in names such as African swine fever.
+_NOT_PLACES = re.compile(
+    r"African (?:swine fever|horse sickness|American|Americans|violet|violets|grey parrot|"
+    r"clawed frog|elephant|lion|wild dog|penguin|catfish|mahogany|daisy|tulip)s?|Afro-?American",
+    re.IGNORECASE)
+_AFRICA_SUBJECT = re.compile(
+    r"(?<![\w-])(?:(?:in|across|into|for|to|from|throughout|within|on)\s+Africa|Africa['’]s|Afrique|África|Afrika"
+    r"|Africa\s+(?:summit|forum|fund|week|trade|investment|market|markets|growth|strategy|deal|deals|expansion)"
+    r"|(?:Pan-|Sub-Saharan\s+)Africa"
+    r"|Africans?\s+(?:bank|banks|banking|market|markets|economy|economies|countries|nations|firms|companies|startups?"
+    r"|investors?|governments?|leaders|ministers|businesses|exporters|importers|manufacturers|farmers|airlines?"
+    r"|ports?|trade|stock|stocks|bonds?|currencies|currency|fintechs?|lenders?|insurers?|miners?|producers?"
+    r"|central banks?|sovereign|debt|cities|consumers|entrepreneurs|creatives|tourism|football|clubs?|leagues?|continent))"
+    r"(?![\w-])", re.IGNORECASE)
+
+# World stories with no Africa link go to Global Markets only when they move markets
+# that African businesses trade in. Anything else is skipped.
+GLOBAL_SIGNALS = [
+    "central bank", "interest rate", "interest rates", "rate cut", "rate hike", "inflation", "Federal Reserve", "Fed",
+    "ECB", "Bank of England", "People's Bank of China", "IMF", "World Bank", "WTO", "G20", "G7", "BRICS", "OPEC",
+    "oil price", "oil prices", "Brent", "crude", "gold price", "copper", "cobalt", "lithium", "cocoa", "coffee prices",
+    "commodity", "commodities", "tariff", "tariffs", "trade war", "sanctions", "shipping rates", "freight rates",
+    "Suez", "Red Sea", "supply chain", "emerging markets", "frontier markets", "sovereign debt", "bond yields",
+    "eurobond", "dollar", "currency", "exchange rate", "recession", "GDP", "stock market", "stock markets",
+    "carbon price", "carbon market", "carbon markets", "COP", "climate finance", "remittances", "foreign direct investment",
+    "FDI", "venture capital", "private equity", "sovereign wealth fund", "development finance", "critical minerals",
+    "semiconductor", "AI chips", "data centre", "data center",
+]
 
 
 def africa_region(text: str) -> str | None:
+    """The African region a story is about, or None. Bare "Africa" counts only as a business subject."""
     countries = find_countries(text)
     if countries:
         return COUNTRIES[countries[0]]
     for area, pattern in _AREA_PATTERNS.items():
         if pattern.search(text):
             return area
+    if _AFRICA_SUBJECT.search(_NOT_PLACES.sub("", text)):
+        return "Africa"
     if re.search(r"\bCAF\b", text) and re.search(r"football|champions league|AFCON", text, re.I):
         return "Africa"
     return None
 
 
+def is_global_market(text: str) -> bool:
+    """True when a story with no Africa link still moves markets African businesses trade in."""
+    return bool(_GLOBAL_PATTERN.search(text) or _GLOBAL_ACRONYMS.search(text))
+
+
 def region_for(countries: list[str], text: str = "") -> str:
     regions = [COUNTRIES[c] for c in countries if c in COUNTRIES]
-    return regions[0] if regions else (africa_region(text) or "Worldwide to Africa")
+    return regions[0] if regions else (africa_region(text) or GLOBAL)
 
 
 def needs_specialist(sectors: list[str], text: str) -> bool:
     return bool(SPECIALIST_SECTORS.intersection(sectors)) or bool(_SPECIALIST_PATTERN.search(text))
+
+
+_CASE_SENSITIVE = {"Fed", "COP", "GDP", "FDI", "IMF", "ECB", "WTO", "OPEC", "BRICS", "Brent"}
+_GLOBAL_PATTERN = _pattern([w for w in GLOBAL_SIGNALS if w not in _CASE_SENSITIVE])
+_GLOBAL_ACRONYMS = re.compile(r"(?<![\w-])(" + "|".join(sorted(_CASE_SENSITIVE, key=len, reverse=True)) + r")(?:\d+)?(?![\w-])")
 
 
 def is_opportunity(text: str) -> bool:

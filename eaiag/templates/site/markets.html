@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}Global markets | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Global markets</p><h1>The world markets African business trades in</h1></div></div>
+<p class="lede">Rates, commodities, trade rules and capital flows from outside Africa that move prices, costs and deals on the continent.</p>
+<div class="grid">{% for b in briefs %}{{ card(b) }}{% else %}<p>No published global markets briefs yet.</p>{% endfor %}</div>
+</div></section>
+{% endblock %}

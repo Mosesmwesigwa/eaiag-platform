@@ -11,9 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_registry_loads_and_pilot_is_collectable():
     entries = read_registry(ROOT / "sources.yaml")
     active = [e for e in entries if e.get("active")]
-    assert 25 <= len(active) <= 40
+    assert len(active) >= 60          # owner, Dec 2026: go wide on free, permitted sources
+    from eaiag.apis import READERS
     for entry in active:
-        assert entry["kind"] == "rss"
+        assert entry["kind"] in {"rss", *READERS}
         assert entry["tier"] == "pilot"
         assert entry["status"] in {"approved", "summary_only"}
         assert entry["url"].startswith("https://")
