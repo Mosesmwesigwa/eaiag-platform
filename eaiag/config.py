@@ -36,6 +36,9 @@ class Settings:
     shorts_dir: Path = field(default_factory=lambda: Path(os.environ.get("EAIAG_SHORTS_DIR", "shorts")))
     shorts_posting: bool = field(default_factory=lambda: os.environ.get("EAIAG_SHORTS_POSTING", "off").lower() == "on")
     # Newsletter. Sending is off until the owner sets EAIAG_NEWSLETTER_SENDING=on; until then emails go to a local outbox.
+    # Ask EAIAG: free search by default. "on" adds short AI answers inside the AI budget.
+    ask_ai: bool = field(default_factory=lambda: os.environ.get("EAIAG_ASK_AI", "off").lower() == "on")
+    ask_daily_limit: int = field(default_factory=lambda: _int("EAIAG_ASK_DAILY_LIMIT", 40))
     newsletter_sending: bool = field(default_factory=lambda: os.environ.get("EAIAG_NEWSLETTER_SENDING", "off").lower() == "on")
     brevo_api_key: str = field(default_factory=lambda: os.environ.get("EAIAG_BREVO_API_KEY", ""))
     sender_email: str = field(default_factory=lambda: os.environ.get("EAIAG_SENDER_EMAIL", "news@eaiag.com"))

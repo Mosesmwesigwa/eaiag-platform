@@ -7,4 +7,5 @@
 /grants      /opportunities.html  302
 /markets     /markets.html  302
 /today       /  302
+/ask         {{ public_url }}/ask  302
 /editions    /editions.html  302
