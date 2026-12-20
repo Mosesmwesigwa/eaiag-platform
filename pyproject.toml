@@ -23,7 +23,8 @@ dependencies = [
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.1"]
-dev = ["pytest>=8"]
+shorts = ["pillow>=10", "segno>=1.6"]  # plus the free ffmpeg program
+dev = ["pytest>=8", "pillow>=10", "segno>=1.6"]
 
 [project.scripts]
 eaiag = "eaiag.cli:main"
@@ -32,7 +33,7 @@ eaiag = "eaiag.cli:main"
 include = ["eaiag*"]
 
 [tool.setuptools.package-data]
-eaiag = ["templates/**/*", "static/*", "static/media/*"]
+eaiag = ["templates/**/*", "static/*", "static/media/*", "shorts/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -8,3 +8,4 @@ venv/
 /site/
 logs/
 .pytest_cache/
+shorts/

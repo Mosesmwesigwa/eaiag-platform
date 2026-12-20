@@ -7,3 +7,7 @@
 0 22 * * *    /srv/eaiag/run.sh draft
 # Publish editions on Tuesday and Friday at 07:00 EAT (04:00 UTC). Editors approve the day before.
 0 4 * * 2,5   /srv/eaiag/run.sh publish && /srv/eaiag/deploy-site.sh
+# EAIAG Shorts: render the day's seven shorts at 05:00 EAT (02:00 UTC), free, no AI. Editors approve them
+# in the newsroom (/shorts). With EAIAG_SHORTS_POSTING=on, approved shorts are copied to the outbox hourly.
+0 2 * * *     /srv/eaiag/run.sh shorts render
+15 * * * *    /srv/eaiag/run.sh shorts outbox
