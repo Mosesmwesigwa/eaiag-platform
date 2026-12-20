@@ -1,0 +1,84 @@
+# EAIAG without a server: GitHub Actions does the work, Cloudflare Pages serves the result.
+# Times are UTC; East Africa Time is UTC+3.
+name: pipeline
+on:
+  schedule:
+    - cron: "0 */3 * * *"   # collect every 3 hours and refresh the review preview
+    - cron: "0 19 * * *"    # 22:00 EAT: draft overnight with Claude (inside the US$10 monthly cap)
+    - cron: "0 4 * * 2,5"   # 07:00 EAT Tuesday and Friday: publish the edition from owner-approved drafts
+    - cron: "30 4 * * *"    # 07:30 EAT: render the day's Shorts from published stories
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "What to run"
+        type: choice
+        options: [collect, draft, publish, shorts]
+        default: collect
+permissions:
+  contents: write
+concurrency:
+  group: eaiag-data          # one job at a time touches the database
+  cancel-in-progress: false
+env:
+  EAIAG_DATABASE_URL: sqlite:///data/eaiag.db
+  EAIAG_SITE_DIR: site
+  EAIAG_SHORTS_DIR: shorts
+  EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
+  EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
+  EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  PYTHONUTF8: "1"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e .
+      - name: Choose the step
+        id: step
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 19 * * *")  s=draft ;;
+            "0 4 * * 2,5") s=publish ;;
+            "30 4 * * *")  s=shorts ;;
+            "")            s="${{ inputs.step }}" ;;
+            *)             s=collect ;;
+          esac
+          echo "name=$s" >> "$GITHUB_OUTPUT"
+      - run: deploy/github/sync.sh pull-data
+      - run: eaiag upgrade && eaiag sources
+      - name: Collect
+        if: steps.step.outputs.name == 'collect' || steps.step.outputs.name == 'draft'
+        run: eaiag collect
+      - name: Draft with Claude
+        if: steps.step.outputs.name == 'draft'
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret yet: skipping drafting"; else eaiag draft; fi
+      - name: Publish the edition (owner-approved drafts only, and only once the owner turns publishing on)
+        if: steps.step.outputs.name == 'publish' && vars.EAIAG_PUBLISHING == 'on'
+        run: eaiag publish || echo "No edition published"
+      - name: Render Shorts
+        if: steps.step.outputs.name == 'shorts'
+        run: sudo apt-get install -y -q ffmpeg && eaiag shorts render
+      - uses: actions/upload-artifact@v4
+        if: steps.step.outputs.name == 'shorts'
+        with:
+          name: shorts-${{ github.run_id }}
+          path: shorts/
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Build the public site and the review preview
+        run: |
+          eaiag build
+          eaiag review preview --out review
+      - run: deploy/github/sync.sh push-data "${{ steps.step.outputs.name }} ${{ github.run_id }}"
+      - name: Update the public site (off until the owner sets EAIAG_PUBLISHING to on)
+        if: vars.EAIAG_PUBLISHING == 'on'
+        run: deploy/github/sync.sh push-dir site site
+      - run: deploy/github/sync.sh push-dir review review

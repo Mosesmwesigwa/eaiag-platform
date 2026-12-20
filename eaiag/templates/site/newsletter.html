@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Free newsletter | EAIAG{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap article"><p class="kicker">Newsletter</p><h1>The free EAIAG newsletter</h1>
+<p class="lede">Business, markets and opportunities from Africa and the world, every Tuesday and Friday at 07:00 East Africa Time.</p>
+{% if signup_url %}
+<form class="signup" method="post" action="{{ signup_url }}">
+ <label>Email<input type="email" name="EMAIL" required maxlength="254" placeholder="you@company.com" autocomplete="email"></label>
+ <label>Country (optional)<select name="COUNTRY"><option value="">Any</option>{% for c in countries %}<option>{{ c }}</option>{% endfor %}</select></label>
+ <label>Sector (optional)<select name="SECTOR"><option value="">Any</option>{% for key in sectors %}<option value="{{ key }}">{{ sector_label(key) }}</option>{% endfor %}</select></label>
+ <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off"></div>
+ <input type="hidden" name="locale" value="en">
+ <button class="btn" type="submit">Subscribe</button>
+</form>
+<p class="note">Unsubscribe any time with one click. <a href="/privacy.html">Privacy</a></p>
+{% else %}
+<p>Sign-up opens soon.</p>
+{% endif %}
+</div></section>
+{% endblock %}

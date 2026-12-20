@@ -10,3 +10,5 @@ logs/
 .pytest_cache/
 shorts/
 email-outbox/
+data/
+review/

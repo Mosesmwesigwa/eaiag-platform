@@ -50,6 +50,9 @@ class Settings:
     email_outbox: Path = field(default_factory=lambda: Path(os.environ.get("EAIAG_EMAIL_OUTBOX", "email-outbox")))
     # Public sign-up service (separate from the newsroom), and the secret that signs its links.
     public_url: str = field(default_factory=lambda: os.environ.get("EAIAG_PUBLIC_URL", "http://127.0.0.1:8081"))
+    # Static-only hosting (GitHub Actions + Cloudflare Pages): set EAIAG_PUBLIC_URL to empty. Forms that need the
+    # public service are then left off the site, and the newsletter sign-up posts to Brevo's free embedded form.
+    signup_url: str = field(default_factory=lambda: os.environ.get("EAIAG_SIGNUP_URL", ""))
     public_secret: str = field(default_factory=lambda: os.environ.get("EAIAG_PUBLIC_SECRET", ""))
     timezone: ZoneInfo = field(default_factory=lambda: ZoneInfo("Africa/Nairobi"))
 

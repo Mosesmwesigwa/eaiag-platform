@@ -82,7 +82,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - Collection with feedparser and httpx.
 - Claude API for drafting, with `claude-opus-5-5` by default. One brief costs about US$0.02 to US$0.03: roughly 2,000 input tokens plus 500 to 1,000 output and thinking tokens, at US$4 and US$20 per million. Two editions of 8 briefs a week costs about US$2 a month. Even the full nightly run of 8 drafts (about 240 a month) costs about US$6 to US$7, inside the US$10 cap. Each call reserves its worst case of about US$0.09 only until the real cost is recorded. If spend gets tight, set `EAIAG_MODEL=claude-sonnet-5-5` (half the price) or lower `EAIAG_DRAFTS_PER_RUN`. Changing the model is the owner's decision.
 - FastAPI editor app.
-- Jinja static site on Cloudflare Pages, with cron scheduling.
+- Jinja static site on Cloudflare Pages. No server: GitHub Actions runs collect, draft, publish and Shorts on a schedule, keeps the database on the `data` branch and pushes the site to the `site` branch (owner, Dec 2026, see `docs/serverless.md`). The owner reviews a preview on the `review` branch and approves with the "approve drafts" workflow. No auto-publishing and no new labels without the owner asking.
 - Email through Brevo. Its free tier sends 300 a day, so plan a paid tier before the list passes 300.
 
 ## Repository state

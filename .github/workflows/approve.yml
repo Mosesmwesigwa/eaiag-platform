@@ -1,0 +1,48 @@
+# The owner's approval button. Look at the review preview first, then run this workflow
+# from the Actions tab. Approved drafts go out in the next Tuesday or Friday edition.
+name: approve drafts
+on:
+  workflow_dispatch:
+    inputs:
+      hold:
+        description: "Draft numbers NOT to approve, e.g. 4, 9 (leave empty to approve all ready drafts)"
+        required: false
+        default: ""
+      signed_off:
+        description: "Draft numbers needing specialist sign-off that you sign off (land, carbon, allegations, investment promotions)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: eaiag-data
+  cancel-in-progress: false
+env:
+  EAIAG_DATABASE_URL: sqlite:///data/eaiag.db
+  EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
+  EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
+  EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  PYTHONUTF8: "1"
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e .
+      - run: deploy/github/sync.sh pull-data
+      - run: eaiag upgrade
+      - name: Approve
+        env:
+          HOLD: ${{ inputs.hold }}
+          SIGNED: ${{ inputs.signed_off }}
+          BY: ${{ github.actor }}
+        run: eaiag review approve --hold "$HOLD" --signed-off "$SIGNED" --by "$BY"
+      - run: eaiag review preview --out review
+      - run: deploy/github/sync.sh push-data "approved by ${{ github.actor }} (${{ github.run_id }})"
+      - run: deploy/github/sync.sh push-dir review review

@@ -135,13 +135,16 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     """Render every published page. Safe to run again at any time (for example after a correction)."""
     now = now or datetime.now(timezone.utc)
     env = _environment()
+    from .config import get_settings
     if public_url is None:
-        from .config import get_settings
         public_url = get_settings().public_url
     env.globals["public_url"] = public_url.rstrip("/")
+    signup_url = get_settings().signup_url
+    env.globals["signup_url"] = signup_url if signup_url.startswith("https://") else ""
     from . import ads as ads_module
     env.globals["ads"] = ads_module.placements(ads_module.running(session, now.astimezone(EAT).date()))
-    env.globals["ad_link"] = lambda ad, via="web": ads_module.go_url(public_url, ad, via)
+    # Without the public service there is no click counter, so sponsor links go straight to the advertiser.
+    env.globals["ad_link"] = lambda ad, via="web": ads_module.go_url(public_url, ad, via) if public_url else ad.url
     site_dir.mkdir(parents=True, exist_ok=True)
     briefs = session.scalars(select(Brief).where(Brief.status == "published").order_by(Brief.approved_at.desc())).all()
     editions = session.scalars(select(Edition).order_by(Edition.published_at.desc())).all()
@@ -201,6 +204,8 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     write("diaspora.html", "diaspora.html", briefs=[b for b in briefs if dealroom.is_diaspora(b)][:40],
           listings=[x for x in listings if x.diaspora], events=[e for e in events if e.diaspora])
     write("privacy.html", "privacy.html")
+    if not public_url:
+        write("newsletter.html", "newsletter.html", countries=sorted(taxonomy.COUNTRIES))
     write("_redirects", "_redirects")  # Cloudflare Pages short links
     rss_items = [(b, format_datetime(_aware(b.approved_at) or now)) for b in briefs[:30]]
     write("feed.xml", "feed.xml", items=rss_items, now_rfc=format_datetime(now))
