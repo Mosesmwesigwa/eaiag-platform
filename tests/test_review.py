@@ -65,3 +65,24 @@ def test_static_site_without_public_service(db_url, tmp_path, monkeypatch):
     with session_scope(db_url) as s:
         build_site(s, tmp_path, "https://eaiag.example", public_url="")
     assert "Sign-up opens soon." in (tmp_path / "index.html").read_text(encoding="utf-8")
+
+
+def test_unsafe_source_links_are_never_rendered(db_url, tmp_path):
+    from eaiag.publish import build_site
+
+    with session_scope(db_url) as s:
+        b = Brief(headline="SAMPLE: link", summary="SAMPLE.", sectors=["farming"], status="published", label="reported",
+                  checks=[], sources=[{"title": "bad", "url": "javascript:alert(1)"}],
+                  explore_links=[{"title": "bad", "url": "data:text/html,x"}])
+        s.add(b)
+        s.flush()
+        build_site(s, tmp_path, "https://eaiag.example", public_url="")
+        page = (tmp_path / "brief" / f"{b.id}.html").read_text(encoding="utf-8")
+    assert "javascript:" not in page and "data:text" not in page
+
+
+def test_worker_blocks_code_branches():
+    from pathlib import Path
+
+    worker = (Path(__file__).parents[1] / "_worker.js").read_text(encoding="utf-8")
+    assert "status: 404" in worker

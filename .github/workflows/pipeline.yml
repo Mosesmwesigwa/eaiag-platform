@@ -26,8 +26,6 @@ env:
   EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
   EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
   EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
-  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   PYTHONUTF8: "1"
 jobs:
   run:
@@ -35,6 +33,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # no GitHub token left on disk for later steps
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -42,22 +42,29 @@ jobs:
       - run: pip install -e .
       - name: Choose the step
         id: step
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          CHOSEN: ${{ inputs.step }}
         run: |
-          case "${{ github.event.schedule }}" in
+          case "$SCHEDULE" in
             "0 19 * * *")  s=draft ;;
             "0 4 * * 2,5") s=publish ;;
             "30 4 * * *")  s=shorts ;;
-            "")            s="${{ inputs.step }}" ;;
+            "")            case "$CHOSEN" in collect|draft|publish|shorts) s="$CHOSEN" ;; *) s=collect ;; esac ;;
             *)             s=collect ;;
           esac
           echo "name=$s" >> "$GITHUB_OUTPUT"
       - run: deploy/github/sync.sh pull-data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
       - run: eaiag upgrade && eaiag sources
       - name: Collect
         if: steps.step.outputs.name == 'collect' || steps.step.outputs.name == 'draft'
         run: eaiag collect
       - name: Draft with Claude
         if: steps.step.outputs.name == 'draft'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # only this step sees the Claude key
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret yet: skipping drafting"; else eaiag draft; fi
       - name: Publish the edition (owner-approved drafts only, and only once the owner turns publishing on)
@@ -78,7 +85,13 @@ jobs:
           eaiag build
           eaiag review preview --out review
       - run: deploy/github/sync.sh push-data "${{ steps.step.outputs.name }} ${{ github.run_id }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
       - name: Update the public site (off until the owner sets EAIAG_PUBLISHING to on)
         if: vars.EAIAG_PUBLISHING == 'on'
         run: deploy/github/sync.sh push-dir site site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
       - run: deploy/github/sync.sh push-dir review review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches

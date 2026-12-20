@@ -30,7 +30,9 @@ case "$1" in
       git init -q "$tmp" && git -C "$tmp" checkout -q -b data
     fi
     cp "$DB" "$tmp/eaiag.db"
-    git -C "$tmp" add eaiag.db
+    # If Cloudflare Pages ever builds this branch, serve nothing: never the database.
+    cp "$(dirname "$0")/../../_worker.js" "$tmp/_worker.js"
+    git -C "$tmp" add eaiag.db _worker.js
     git -C "$tmp" diff --cached --quiet || git -C "$tmp" commit -qm "${2:-Update data}"
     git -C "$tmp" push -q "$REMOTE" HEAD:data
     ;;
