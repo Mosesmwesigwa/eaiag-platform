@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}EAIAG: business news and opportunities for Africa and the world{% endblock %}
+{% block main %}
+{% set country_count = briefs|map(attribute='countries')|sum(start=[])|unique|list|length %}
+<section class="hero" aria-labelledby="hero-title">
+ <canvas id="hero-net" aria-hidden="true"></canvas>
+ <div class="wrap hero-in">
+  <p class="kicker" data-reveal>AI-assisted · editor-reviewed · free</p>
+  <h1 id="hero-title" data-reveal>Africa&rsquo;s markets, <span class="swoosh">connected<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C 70 4, 150 2, 296 12"/></svg></span> to each other and to the world.</h1>
+  <p class="hero-sub" data-reveal>AI gathers business news, research and opportunities around the clock and drafts short briefs. An editor reviews every item before it appears. New editions every Tuesday and Friday at 07:00 East Africa Time.</p>
+  <div class="ticker" data-ticker data-reveal role="status" aria-live="off" data-steps="Collecting from approved sources|Removing duplicates and tagging sectors and countries|Ranking what matters for African business|Drafting short briefs with AI, from the source text only|Waiting for an editor to review and approve|Publishing Tuesday and Friday at 07:00 EAT"><span class="dot" aria-hidden="true"></span><span data-ticker-text>Collecting from approved sources</span></div>
+  <div class="stats">
+   <div data-reveal><b data-count="{{ briefs|length }}">{{ briefs|length }}</b><span>briefs on this page</span></div>
+   <div data-reveal><b data-count="{{ sectors|length }}">{{ sectors|length }}</b><span>sectors covered</span></div>
+   <div data-reveal><b data-count="{{ country_count }}">{{ country_count }}</b><span>countries in these briefs</span></div>
+   <div data-reveal><b>100%</b><span>reviewed by an editor</span></div>
+  </div>
+  <a class="cta" href="#latest" data-reveal>Read the latest briefs</a>
+ </div>
+</section>
+{% if briefs %}
+<div class="tape" aria-label="Latest headlines"><div class="tape-track">
+ {% for round in [0, 1] %}<span class="tape-set"{% if round %} aria-hidden="true"{% endif %}>{% for b in briefs[:12] %}<a href="/brief/{{ b.id }}.html"{% if round %} tabindex="-1"{% endif %}><b>{{ sector_label(b.sectors[0]) if b.sectors else 'News' }}</b>{{ b.headline }}</a>{% endfor %}</span>{% endfor %}
+</div></div>
+{% endif %}
+{% if board %}
+<section class="band board-band" aria-labelledby="board-title"><div class="wrap">
+ <div class="section-head" data-reveal><div><p class="kicker">The board</p><h2 id="board-title">Sector coverage at a glance</h2></div><p class="note">Counted from published briefs on this site. Open opportunities are those with a deadline still ahead.</p></div>
+ {% set top = board[0].briefs %}
+ <div class="board" role="table" aria-label="Coverage by sector">
+  <div class="board-row board-head" role="row"><span role="columnheader">Sector</span><span role="columnheader">Briefs</span><span role="columnheader" class="bar-col">Share</span><span role="columnheader">Open opportunities</span><span role="columnheader">Next deadline</span><span role="columnheader">Countries</span></div>
+  {% for r in board %}<a class="board-row" role="row" href="/sector/{{ r.key }}.html" data-reveal>
+   <span role="cell" class="b-sector">{{ r.label }}</span>
+   <span role="cell" class="num" data-count="{{ r.briefs }}">{{ r.briefs }}</span>
+   <span role="cell" class="bar-col"><i style="--w:{{ (100 * r.briefs / top)|round|int }}%"></i></span>
+   <span role="cell" class="num">{% if r.open %}<span class="opp-tag">{{ r.open }} open</span>{% else %}0{% endif %}</span>
+   <span role="cell" class="num">{% if r.next %}<b class="closes">{{ r.next|day }}</b>{% else %}&mdash;{% endif %}</span>
+   <span role="cell" class="num">{{ r.countries }}</span>
+  </a>{% endfor %}
+ </div>
+</div></section>
+{% endif %}
+<section class="band motion-band" aria-labelledby="motion-title"><div class="wrap">
+ <div class="section-head" data-reveal><div><p class="kicker">Sectors in motion</p><h2 id="motion-title">Where the momentum is</h2></div><p class="note">Short original loops. They play only while on screen, and stay still if your device asks for reduced motion.</p></div>
+ <div class="reels">
+  {% for key, file, line in [("transport", "logistics", "Ports, corridors, cold chains and freight."), ("tech", "ai-tech", "AI, data centres, fintech and connectivity."), ("culture", "culture", "Festivals, heritage, crafts and creative trade.")] %}
+  <a class="reel" href="/sector/{{ key }}.html" data-reveal>
+   <video muted loop playsinline preload="none" poster="/static/media/{{ file }}.jpg" data-reel aria-hidden="true"><source src="/static/media/{{ file }}.mp4" type="video/mp4"></video>
+   <span class="reel-cap"><b>{{ sector_label(key) }}</b><span>{{ line }}</span></span>
+  </a>{% endfor %}
+ </div>
+</div></section>
+<section class="band" id="latest"><div class="wrap">
+ <div class="section-head" data-reveal><div><p class="kicker">The newsfeed</p><h2>Latest from Africa and the world</h2></div><p class="note">Every item is labelled by origin: Reported, Registered contributor, or Company or sponsored.</p></div>
+ <div class="chips" role="group" aria-label="Filter by sector" id="chips">
+  <button class="chip" type="button" data-sector="" aria-pressed="true">All sectors</button>
+  {% for key, value in sectors.items() %}<button class="chip" type="button" data-sector="{{ key }}" aria-pressed="false">{{ value[0] }}</button>{% endfor %}
+ </div>
+ {% if briefs %}<div class="grid" id="feed">{% for b in briefs %}{{ card(b, lead=loop.first) }}{% endfor %}</div>
+ {% else %}<p>The first edition has not been published yet.</p>{% endif %}
+</div></section>
+<script>
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#chips .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  const s = b.dataset.sector;
+  document.querySelectorAll('#feed .card').forEach(c => c.classList.toggle('hidden', !!s && !c.dataset.sectors.split(' ').includes(s)));
+});
+</script>
+{% endblock %}

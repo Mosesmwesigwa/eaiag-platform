@@ -1,0 +1,124 @@
+"""Database tables."""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Source(Base):
+    """A registered source. Only sources whose terms permit monitoring are added."""
+
+    __tablename__ = "sources"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(80), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(String(500))
+    kind: Mapped[str] = mapped_column(String(20), default="rss")
+    family: Mapped[str] = mapped_column(String(60), default="media")
+    publisher: Mapped[str] = mapped_column(String(200), default="")
+    permitted_use: Mapped[str] = mapped_column(Text, default="")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    last_collected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error: Mapped[str] = mapped_column(Text, default="")
+
+
+class Item(Base):
+    """One collected entry from a source, before drafting."""
+
+    __tablename__ = "items"
+    __table_args__ = (UniqueConstraint("url"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("sources.id"))
+    url: Mapped[str] = mapped_column(String(1000))
+    title: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text, default="")
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    sectors: Mapped[list] = mapped_column(JSON, default=list)
+    countries: Mapped[list] = mapped_column(JSON, default=list)
+    region: Mapped[str] = mapped_column(String(40), default="")
+    score: Mapped[float] = mapped_column(Float, default=0.0)
+    # new -> shortlisted -> drafted | skipped | duplicate
+    status: Mapped[str] = mapped_column(String(20), default="new")
+    source: Mapped[Source] = relationship()
+
+
+class Brief(Base):
+    """An AI-drafted brief that an editor must approve before publication."""
+
+    __tablename__ = "briefs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int | None] = mapped_column(ForeignKey("items.id"), nullable=True)
+    headline: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text)
+    reported_fact: Mapped[str] = mapped_column(Text, default="")
+    claim: Mapped[str] = mapped_column(Text, default="")
+    analysis: Mapped[str] = mapped_column(Text, default="")
+    sectors: Mapped[list] = mapped_column(JSON, default=list)
+    countries: Mapped[list] = mapped_column(JSON, default=list)
+    region: Mapped[str] = mapped_column(String(40), default="")
+    stage: Mapped[str] = mapped_column(String(20), default="")
+    deadline: Mapped[date | None] = mapped_column(Date, nullable=True)
+    deadline_note: Mapped[str] = mapped_column(String(200), default="")
+    sources: Mapped[list] = mapped_column(JSON, default=list)  # [{"title", "url", "publisher"}]
+    explore_links: Mapped[list] = mapped_column(JSON, default=list)  # optional further reading added by editors
+    label: Mapped[str] = mapped_column(String(20), default="reported")  # reported | contributor | company
+    checks: Mapped[list] = mapped_column(JSON, default=list)  # [{"result": "pass|warn|fail", "text": ...}]
+    needs_specialist: Mapped[bool] = mapped_column(Boolean, default=False)
+    specialist_signed_by: Mapped[str] = mapped_column(String(100), default="")
+    # pending -> approved | changes | rejected ; approved -> published
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    editor_note: Mapped[str] = mapped_column(Text, default="")
+    approved_by: Mapped[str] = mapped_column(String(100), default="")
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    edition_id: Mapped[int | None] = mapped_column(ForeignKey("editions.id"), nullable=True)
+    ai_model: Mapped[str] = mapped_column(String(60), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    corrections: Mapped[list] = mapped_column(JSON, default=list)  # [{"date", "text"}]
+    item: Mapped[Item | None] = relationship()
+
+
+class Edition(Base):
+    __tablename__ = "editions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slug: Mapped[str] = mapped_column(String(40), unique=True)  # e.g. 2026-12-22-tue
+    kind: Mapped[str] = mapped_column(String(10))  # tue | fri
+    focus: Mapped[str] = mapped_column(String(100))
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AiSpend(Base):
+    """Budget ledger. A row is reserved before each paid call and settled after it."""
+
+    __tablename__ = "ai_spend"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    month: Mapped[str] = mapped_column(String(7), index=True)  # YYYY-MM
+    purpose: Mapped[str] = mapped_column(String(60))
+    model: Mapped[str] = mapped_column(String(60))
+    reserved_usd: Mapped[float] = mapped_column(Float)
+    actual_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    actor: Mapped[str] = mapped_column(String(100))
+    action: Mapped[str] = mapped_column(String(60))
+    detail: Mapped[str] = mapped_column(Text, default="")

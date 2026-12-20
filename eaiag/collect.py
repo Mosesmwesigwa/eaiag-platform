@@ -1,0 +1,174 @@
+"""Collect items from registered feeds, remove duplicates, tag and rank them.
+
+Everything here runs locally without paid AI calls.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import logging
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.robotparser import RobotFileParser
+
+import feedparser
+import httpx
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import taxonomy
+from .models import Item, Source
+
+log = logging.getLogger(__name__)
+
+TRACKING_PARAMS = re.compile(r"^(utm_|fbclid|gclid|mc_)", re.IGNORECASE)
+TAGS = re.compile(r"<[^>]+>")
+SPACES = re.compile(r"\s+")
+
+
+def normalise_url(url: str) -> str:
+    parts = urlsplit(url.strip())
+    query = urlencode([(k, v) for k, v in parse_qsl(parts.query) if not TRACKING_PARAMS.match(k)])
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/") or "/", query, ""))
+
+
+def clean_text(value: str) -> str:
+    return SPACES.sub(" ", html.unescape(TAGS.sub(" ", value or ""))).strip()
+
+
+def content_hash(title: str, summary: str) -> str:
+    basis = re.sub(r"[^a-z0-9 ]", "", f"{title} {summary[:300]}".lower())
+    return hashlib.sha256(SPACES.sub(" ", basis).encode()).hexdigest()
+
+
+def score_item(title: str, summary: str, sectors: list[str], countries: list[str], published: datetime | None, now: datetime) -> float:
+    """Rank by commercial relevance, urgency and evidence before any AI credits are spent."""
+    text = f"{title} {summary}"
+    score = 0.0
+    score += 2.0 * min(len(sectors), 2)
+    score += 1.5 if countries else 0.0
+    score += 3.0 if taxonomy.is_opportunity(text) else 0.0
+    score += 1.0 if re.search(r"(US\$|USD|\$|€|£|KES|UGX|NGN|ZAR)\s?\d", text) else 0.0
+    if published:
+        age_days = max((now - published).total_seconds() / 86400, 0)
+        score += max(0.0, 2.0 - age_days / 2)  # fresher is better, fades over four days
+    return round(score, 2)
+
+
+@dataclass
+class CollectResult:
+    source: str
+    new: int = 0
+    duplicates: int = 0
+    error: str = ""
+
+
+class Collector:
+    def __init__(self, session: Session, user_agent: str, client: httpx.Client | None = None, respect_robots: bool = True):
+        self.session = session
+        self.user_agent = user_agent
+        self.client = client or httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": user_agent})
+        self.respect_robots = respect_robots
+        self._robots: dict[str, RobotFileParser] = {}
+
+    def allowed(self, url: str) -> bool:
+        if not self.respect_robots:
+            return True
+        parts = urlsplit(url)
+        base = f"{parts.scheme}://{parts.netloc}"
+        parser = self._robots.get(base)
+        if parser is None:
+            parser = RobotFileParser()
+            try:
+                response = self.client.get(f"{base}/robots.txt")
+                parser.parse(response.text.splitlines() if response.status_code == 200 else [])
+            except httpx.HTTPError:
+                parser.parse([])
+            self._robots[base] = parser
+        return parser.can_fetch(self.user_agent, url)
+
+    def fetch(self, url: str) -> bytes:
+        response = self.client.get(url)
+        response.raise_for_status()
+        return response.content
+
+    def collect_source(self, source: Source, now: datetime | None = None) -> CollectResult:
+        now = now or datetime.now(timezone.utc)
+        result = CollectResult(source.key)
+        if source.kind != "rss":
+            result.error = f"kind {source.kind} is not supported yet"
+            return result
+        if not self.allowed(source.url):
+            result.error = "robots.txt does not allow collection"
+            source.last_error = result.error
+            return result
+        try:
+            feed = feedparser.parse(self.fetch(source.url))
+        except httpx.HTTPError as exc:
+            result.error = str(exc)
+            source.last_error = result.error
+            return result
+
+        known_urls = set(self.session.scalars(select(Item.url)))
+        recent_hashes = set(self.session.scalars(select(Item.content_hash).where(Item.collected_at >= now - timedelta(days=14))))
+        for entry in feed.entries:
+            link = entry.get("link")
+            title = clean_text(entry.get("title", ""))
+            if not link or not title or not link.startswith(("http://", "https://")):
+                continue
+            url = normalise_url(link)
+            summary = clean_text(entry.get("summary", ""))
+            digest = content_hash(title, summary)
+            if url in known_urls:
+                continue
+            published = None
+            if entry.get("published_parsed") or entry.get("updated_parsed"):
+                parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+                published = datetime(*parsed[:6], tzinfo=timezone.utc)
+            text = f"{title} {summary}"
+            sectors = taxonomy.classify_sectors(text)
+            countries = taxonomy.find_countries(text)
+            item = Item(
+                source_id=source.id, url=url, title=title, summary=summary, published_at=published,
+                collected_at=now, content_hash=digest, sectors=sectors, countries=countries,
+                region=taxonomy.region_for(countries),
+                score=score_item(title, summary, sectors, countries, published, now),
+                status="duplicate" if digest in recent_hashes else "new",
+            )
+            self.session.add(item)
+            known_urls.add(url)
+            if item.status == "duplicate":
+                result.duplicates += 1
+            else:
+                recent_hashes.add(digest)
+                result.new += 1
+        source.last_collected_at = now
+        source.last_error = ""
+        return result
+
+    def collect_all(self) -> list[CollectResult]:
+        results = []
+        for source in self.session.scalars(select(Source).where(Source.active.is_(True))):
+            res = self.collect_source(source)
+            log.info("%s: %d new, %d duplicates %s", res.source, res.new, res.duplicates, res.error)
+            results.append(res)
+        return results
+
+
+def shortlist(session: Session, limit: int, min_score: float = 3.0) -> list[Item]:
+    """Mark the best new items for drafting. Items with no sector are skipped."""
+    candidates = session.scalars(
+        select(Item).where(Item.status == "new").order_by(Item.score.desc(), Item.collected_at.desc())
+    ).all()
+    chosen = []
+    for item in candidates:
+        if not item.sectors or item.score < min_score:
+            item.status = "skipped"
+            continue
+        if len(chosen) < limit:
+            item.status = "shortlisted"
+            chosen.append(item)
+    return chosen

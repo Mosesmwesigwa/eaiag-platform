@@ -1,0 +1,6 @@
+#!/bin/sh
+# Copy to /srv/eaiag/run.sh and make it executable.
+set -eu
+cd /srv/eaiag
+set -a; . ./.env; set +a
+exec .venv/bin/eaiag "$@" >> logs/eaiag.log 2>&1
