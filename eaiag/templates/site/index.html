@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "_card.html" import card %}
 {% block title %}EAIAG: business news and opportunities for Africa and the world{% endblock %}
-{% block main %}
+{% from "_ad.html" import slot %}{% block main %}
 {% set country_count = briefs|map(attribute='countries')|sum(start=[])|unique|list|length %}
 <section class="hero" aria-labelledby="hero-title">
  <canvas id="hero-net" aria-hidden="true"></canvas>
@@ -56,6 +56,7 @@
   <button class="chip" type="button" data-sector="" aria-pressed="true">All sectors</button>
   {% for key, value in sectors.items() %}<button class="chip" type="button" data-sector="{{ key }}" aria-pressed="false">{{ value[0] }}</button>{% endfor %}
  </div>
+ {{ slot(ads.get('home')) }}
  {% if briefs %}<div class="grid" id="feed">{% for b in briefs %}{{ card(b, lead=loop.first) }}{% endfor %}</div>
  {% else %}<p>The first edition has not been published yet.</p>{% endif %}
 </div></section>

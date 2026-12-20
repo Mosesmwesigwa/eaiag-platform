@@ -11,10 +11,10 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import contributors, newsletter, taxonomy
+from .. import ads, contributors, newsletter, taxonomy
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
 
@@ -123,6 +123,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     site_url=settings.site_url, person=person, c=c, t=t, sectors=taxonomy.SECTORS,
                     countries=countries, error=str(exc), v=v), status_code=400)
         return page("Submission received", "submitted")
+
+    @app.get("/go/{code}")
+    def go(code: str, v: str = "web"):
+        """Tracked link and dynamic QR code target: count the click, then send the reader on."""
+        with session_scope(settings.database_url) as s:
+            ad = ads.record_click(s, code[:16], v)
+            target = ad.url if ad is not None and ad.status != "ended" else settings.site_url
+        return RedirectResponse(target, status_code=302)
 
     @app.get("/unsubscribe", response_class=HTMLResponse)
     def unsubscribe_form(s: int = 0, t: str = ""):

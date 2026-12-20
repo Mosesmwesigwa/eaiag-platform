@@ -1,0 +1,6 @@
+{% macro slot(ad) %}{% if ad %}<aside class="ad" aria-label="Sponsored">
+ <p class="ad-label">Sponsored · {{ ad.advertiser }}</p>
+ <a class="ad-title" href="{{ ad_link(ad) }}" rel="sponsored noopener">{{ ad.title }}</a>
+ {% if ad.text %}<p>{{ ad.text }}</p>{% endif %}
+ <p class="note">Sponsors do not choose, edit or rank EAIAG's stories.</p>
+</aside>{% endif %}{% endmacro %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Ads{% endblock %}
+{% block main %}
+<h1>Ads and sponsors</h1>
+{% if msg %}<p class="note" role="status">{{ msg }}</p>{% endif %}
+<p class="note">Every ad shows as "Sponsored" with the advertiser's name, in its own slot. Ads never change which stories are chosen or how they rank. Links and QR codes go through EAIAG's /go/ address, so you can change where they lead without reprinting a QR code. Reports count clicks and scans only; nothing about readers is stored.</p>
+<div class="panel"><h3>New ad</h3>
+<form method="post" action="/ads/new" class="grid">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <label>Advertiser<input name="advertiser" required maxlength="120"></label>
+ <label>Title<input name="title" required maxlength="120"></label>
+ <label>Link<input type="url" name="url" required maxlength="500" placeholder="https://"></label>
+ <label>Text (optional)<input name="text" maxlength="300"></label>
+ <label>Slot<select name="slot">{% for k, v in slots.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+ <label>Sector (sector page only)<select name="sector"><option value="">None</option>{% for k, v in sectors.items() %}<option value="{{ k }}">{{ v[0] }}</option>{% endfor %}</select></label>
+ <label>Package<select name="package">{% for k, (name, price) in packages.items() %}<option value="{{ k }}">{{ name }} (from US${{ price }})</option>{% endfor %}</select></label>
+ <label>Starts<input type="date" name="starts"></label><label>Ends<input type="date" name="ends"></label>
+ <button type="submit">Save as draft</button>
+</form></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Ad</th><th>Slot</th><th>Status</th><th>Clicks and scans</th><th>Links</th><th>Action</th></tr></thead><tbody>
+{% for a in rows %}{% set r = reports[a.id] %}<tr>
+<td><strong>{{ a.title }}</strong><br>{{ a.advertiser }} · {{ a.package }} (US${{ a.price_usd }})<br><span class="note">{{ a.starts or 'now' }} to {{ a.ends or 'open' }}</span></td>
+<td>{{ slots[a.slot] }}{% if a.sector %}: {{ sector_label(a.sector) }}{% endif %}</td>
+<td>{{ a.status|capitalize }}</td>
+<td><strong>{{ r.total }}</strong> total, {{ r.recent }} in 30 days<br><span class="note">{% for ch, n in r.by_channel.items() %}{{ ch }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}</span></td>
+<td class="note">Web: <code>{{ links[a.id]['web'] }}</code><br>Email: <code>{{ links[a.id]['email'] }}</code><br>Social: <code>{{ links[a.id]['social'] }}</code><br><a href="/ads/{{ a.id }}/qr.svg">Download QR code</a></td>
+<td>{% for st in ['live', 'paused', 'ended'] if st != a.status %}<form method="post" action="/ads/{{ a.id }}/{{ st }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ {'live': 'Switch on', 'paused': 'Pause', 'ended': 'End'}[st] }}</button></form>{% endfor %}
+<form method="post" action="/ads/{{ a.id }}/url"><input type="hidden" name="csrf" value="{{ csrf }}"><label>New link<input type="url" name="url" required maxlength="500" value="{{ a.url }}"></label><button type="submit">Change link</button></form></td>
+</tr>{% else %}<tr><td colspan="6">No ads yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

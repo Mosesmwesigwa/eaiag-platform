@@ -4,6 +4,8 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">
 <tr><td style="background:#1d1d1b;color:#ffffff;padding:24px;border-top:6px solid #db0011"><div style="font-size:24px;font-weight:bold">EAIAG</div><div style="color:#c8c8c8">{{ edition.focus }} · {{ edition.published_at|eat }}</div></td></tr>
+{% if nl_ad is not defined %}{% set nl_ad = ads.get('newsletter') if ads is defined else None %}{% endif %}
+{% if nl_ad and not edition.sponsor_name %}<tr><td style="padding:14px 28px;background:#f3f3f3;font-size:13px;color:#575757"><strong style="color:#1d1d1b">Sponsored · {{ nl_ad.advertiser }}.</strong> <a href="{{ ad_link(nl_ad, 'email') }}" style="color:#db0011">{{ nl_ad.title }}</a>{% if nl_ad.text %} {{ nl_ad.text }}{% endif %} Sponsors do not choose or edit EAIAG's stories.</td></tr>{% endif %}
 {% if edition.sponsor_name %}<tr><td style="padding:14px 28px;background:#f3f3f3;font-size:13px;color:#575757"><strong style="color:#1d1d1b">Sponsored.</strong> This edition is supported by {% if edition.sponsor_url %}<a href="{{ edition.sponsor_url }}" style="color:#1d1d1b">{{ edition.sponsor_name }}</a>{% else %}{{ edition.sponsor_name }}{% endif %}. Sponsors do not choose or edit EAIAG's stories.</td></tr>{% endif %}
 {% if reader and picks %}<tr><td style="padding:16px 28px 0;font-size:13px;color:#575757">Stories that match your interests come first.</td></tr>{% endif %}
 {% for b in briefs %}<tr><td style="padding:24px 28px;border-bottom:1px solid #e2e2e2">

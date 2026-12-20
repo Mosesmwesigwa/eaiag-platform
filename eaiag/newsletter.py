@@ -17,7 +17,7 @@ from datetime import datetime, time, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import taxonomy
+from . import ads, taxonomy
 from .db import audit
 from .mailer import Mail, MailError
 from .models import AlertSend, Brief, Edition, EmailSend, Subscriber
@@ -100,12 +100,13 @@ def _for_reader(briefs: list[Brief], sub: Subscriber) -> list[Brief]:
     return sorted(briefs, key=lambda b: -match(b))  # stable: edition order within each group
 
 
-def edition_mail(settings, edition: Edition, briefs: list[Brief], sub: Subscriber) -> Mail:
+def edition_mail(settings, edition: Edition, briefs: list[Brief], sub: Subscriber, ad=None) -> Mail:
     ordered = _for_reader(briefs, sub)
     unsub = unsubscribe_url(settings, sub)
     picks = {b.id for b in ordered if set(b.sectors) & set(sub.sectors) or set(b.countries) & set(sub.countries)}
     html = _environment().get_template("email.html").render(
-        edition=edition, briefs=ordered, site_url=settings.site_url, unsubscribe_url=unsub, picks=picks, reader=sub)
+        edition=edition, briefs=ordered, site_url=settings.site_url, unsubscribe_url=unsub, picks=picks, reader=sub,
+        nl_ad=ad, ad_link=lambda a, via="web": ads.go_url(settings.public_url, a, via))
     day = "Tuesday" if edition.kind == "tue" else "Friday"
     lines = [f"EAIAG {day} edition: {edition.focus}", ""]
     for b in ordered:
@@ -146,12 +147,13 @@ def send_edition(session: Session, edition: Edition, mailer, settings, now: date
     readers = [s for s in session.scalars(select(Subscriber).where(Subscriber.status == "subscribed").order_by(Subscriber.id))
                if s.id not in done]
     allowance = max(0, settings.email_daily_limit - sent_today(session, now)) if live else len(readers)
+    ad = ads.placements(ads.running(session, now.astimezone(EAT).date())).get("newsletter")
     for sub in readers:
         if result.sent >= allowance:
             result.waiting += 1
             continue
         try:
-            message_id = mailer.send(edition_mail(settings, edition, briefs, sub))
+            message_id = mailer.send(edition_mail(settings, edition, briefs, sub, ad))
         except (MailError, OSError) as exc:
             result.failed.append(sub.email)
             if live:

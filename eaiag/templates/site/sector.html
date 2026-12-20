@@ -2,6 +2,7 @@
 {% block title %}{{ sector_label(key) }} | EAIAG{% endblock %}
 {% block main %}
 <section class="band"><div class="wrap"><div class="section-head"><div><p class="kicker">Sector</p><h1>{{ sector_label(key) }}</h1></div></div>
+{% from "_ad.html" import slot %}{{ slot(ads.get('sector:' ~ key)) }}
 <div class="grid">{% for b in briefs %}{{ card(b) }}{% else %}<p>No published briefs in this sector yet.</p>{% endfor %}</div>
 </div></section>
 {% endblock %}

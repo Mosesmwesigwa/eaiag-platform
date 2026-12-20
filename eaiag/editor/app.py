@@ -14,17 +14,17 @@ from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, PackageLoader, select_autoescape
 from sqlalchemy import func, select
 
-from .. import contributors, taxonomy, workflow
+from .. import ads, contributors, taxonomy, workflow
 from ..budget import Budget
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
-from ..models import AuditLog, Brief, Contributor, Item, Short, Source
+from ..models import Ad, AuditLog, Brief, Contributor, Item, Short, Source
 from ..publish import build_site
 
 STATUSES = ["pending", "changes", "approved", "published", "rejected"]
@@ -191,6 +191,51 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             except contributors.ContributorError as exc:
                 return RedirectResponse(f"/contributors?msg={quote(str(exc))}", status_code=303)
         return RedirectResponse("/contributors?msg=Saved", status_code=303)
+
+    @app.get("/ads", response_class=HTMLResponse)
+    def ads_page(request: Request, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            rows = s.scalars(select(Ad).order_by(Ad.created_at.desc()).limit(300)).all()
+            reports = {a.id: ads.report(s, a) for a in rows}
+            links = {a.id: {v: ads.go_url(settings.public_url, a, v) for v in ads.CHANNELS} for a in rows}
+            return render(request, "ads.html", who, rows=rows, reports=reports, links=links, slots=ads.SLOTS,
+                          packages=ads.PACKAGES, msg=msg)
+
+    @app.post("/ads/new")
+    def ads_new(csrf: str = Form(""), advertiser: str = Form(""), title: str = Form(""), url: str = Form(""),
+                text: str = Form(""), slot: str = Form("home"), sector: str = Form(""), package: str = Form("single"),
+                starts: str = Form(""), ends: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        try:
+            with session_scope(settings.database_url) as s:
+                ads.create(s, who, advertiser, title, url, text, slot, sector, package, starts, ends)
+        except (ads.AdError, ValueError) as exc:
+            return RedirectResponse(f"/ads?msg={quote(str(exc))}", status_code=303)
+        return RedirectResponse("/ads?msg=Ad saved as a draft. Switch it on when it is paid for.", status_code=303)
+
+    @app.post("/ads/{ad_id}/{action}")
+    def ads_action(ad_id: int, action: str, csrf: str = Form(""), url: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        with session_scope(settings.database_url) as s:
+            ad = s.get(Ad, ad_id) or _missing()
+            try:
+                if action == "url":
+                    ads.change_url(s, ad, who, url)
+                elif action in ("live", "paused", "ended"):
+                    ads.set_status(s, ad, who, action)
+                else:
+                    raise HTTPException(404)
+            except ads.AdError as exc:
+                return RedirectResponse(f"/ads?msg={quote(str(exc))}", status_code=303)
+        return RedirectResponse("/ads?msg=Saved. Rebuild the site to update the pages.", status_code=303)
+
+    @app.get("/ads/{ad_id}/qr.svg")
+    def ads_qr(ad_id: int, who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            ad = s.get(Ad, ad_id) or _missing()
+            svg = ads.qr_svg(settings.public_url, ad)
+        return Response(svg, media_type="image/svg+xml",
+                        headers={"Content-Disposition": f'attachment; filename="eaiag-qr-{ad.code}.svg"'})
 
     @app.get("/whatsapp", response_class=HTMLResponse)
     def whatsapp_page(request: Request, who: str = Depends(editor)):
