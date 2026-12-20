@@ -169,8 +169,11 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
                   ui=translate.UI[lang], others=translations[b.id])
         write(f"{lang}/index.html", "lang_index.html", items=done[:60], lang=lang, ui=translate.UI[lang])
     for edition in editions:
-        write(f"edition/{edition.slug}.html", "edition.html", edition=edition, briefs=by_edition.get(edition.id, []))
-        write(f"edition/{edition.slug}-email.html", "email.html", edition=edition, briefs=by_edition.get(edition.id, []))
+        in_edition = by_edition.get(edition.id, [])
+        if edition.kind == "fri":  # same order as when published: nearest deadline first, whatever the clock resolution
+            in_edition = sorted(in_edition, key=lambda b: (b.deadline is None, b.deadline or date.max))
+        write(f"edition/{edition.slug}.html", "edition.html", edition=edition, briefs=in_edition)
+        write(f"edition/{edition.slug}-email.html", "email.html", edition=edition, briefs=in_edition)
     write("editions.html", "editions.html", editions=editions)
     for key in taxonomy.SECTORS:
         write(f"sector/{key}.html", "sector.html", key=key, briefs=[b for b in briefs if key in b.sectors])

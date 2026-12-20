@@ -12,7 +12,7 @@ import hashlib
 import hmac
 import re
 from dataclasses import dataclass, field
-from datetime import datetime, time, timezone
+from datetime import date, datetime, time, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -139,6 +139,8 @@ def send_edition(session: Session, edition: Edition, mailer, settings, now: date
     result = SendResult(edition.slug)
     briefs = session.scalars(select(Brief).where(Brief.edition_id == edition.id, Brief.status == "published")
                              .order_by(Brief.approved_at)).all()
+    if edition.kind == "fri":  # nearest deadline first, as on the edition page
+        briefs = sorted(briefs, key=lambda b: (b.deadline is None, b.deadline or date.max))
     if not briefs:
         return result
     live = getattr(mailer, "live", True)
