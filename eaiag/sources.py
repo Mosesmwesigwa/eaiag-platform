@@ -8,12 +8,19 @@ import yaml
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import taxonomy
 from .models import Source
 
 REQUIRED = ("key", "name", "url", "permitted_use")
 FAMILIES = {
     "media", "government", "procurement", "events", "research", "open_data", "company", "workshops", "registry",
 }
+
+
+TIERS = {"pilot", "pilot_pending", "later", "excluded"}
+STATUSES = {"approved", "summary_only", "ask_permission", "check_terms", "excluded"}
+REGIONS = set(taxonomy.REGIONS) | {"Africa", "World"}
+COLLECTABLE = {"approved", "summary_only"}
 
 
 class SourceError(ValueError):
@@ -32,8 +39,29 @@ def read_registry(path: Path) -> list[dict]:
             raise SourceError(f"Duplicate source key {entry['key']}")
         if entry.get("family", "media") not in FAMILIES:
             raise SourceError(f"Source {entry['key']} has unknown family {entry.get('family')}")
+        _check_optional(entry)
         keys.add(entry["key"])
     return entries
+
+
+def _check_optional(entry: dict) -> None:
+    """Validate the fields that record the terms check, when present."""
+    key = entry["key"]
+    if "tier" in entry and entry["tier"] not in TIERS:
+        raise SourceError(f"Source {key} has unknown tier {entry['tier']}")
+    status = entry.get("status")
+    if status is not None and status not in STATUSES:
+        raise SourceError(f"Source {key} has unknown status {status}")
+    if entry.get("active", True) and status is not None and status not in COLLECTABLE:
+        raise SourceError(f"Source {key} is active but its status is {status}; only approved or summary_only sources may be collected")
+    unknown = [s for s in entry.get("sectors", []) if s not in taxonomy.SECTORS]
+    if unknown:
+        raise SourceError(f"Source {key} has unknown sectors {', '.join(unknown)}")
+    regions = [r for r in entry.get("regions", []) if r not in REGIONS]
+    if regions:
+        raise SourceError(f"Source {key} has unknown regions {', '.join(regions)}")
+    if not str(entry["url"]).startswith(("http://", "https://")):
+        raise SourceError(f"Source {key} url must be http(s)")
 
 
 def sync_sources(session: Session, path: Path) -> tuple[int, int]:

@@ -41,7 +41,7 @@ Requires Python 3.11 or later.
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"          # add ,postgres for PostgreSQL
 cp .env.example .env              # then fill in the values
-cp sources.example.yaml sources.yaml
+# sources.yaml holds the checked source list; see docs/sources.md
 set -a; . ./.env; set +a
 
 eaiag init
