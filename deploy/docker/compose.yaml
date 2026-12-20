@@ -1,0 +1,68 @@
+# EAIAG on one Linux server with Docker Compose (ARM64 or AMD64).
+# setup.sh copies this to /srv/eaiag with .env and Caddyfile. Everything here is free software.
+name: eaiag
+
+x-app: &app
+  image: eaiag-app:latest
+  build:
+    context: ./app
+    dockerfile: deploy/docker/Dockerfile
+  env_file: .env
+  environment:
+    EAIAG_DATABASE_URL: postgresql+psycopg://eaiag:${POSTGRES_PASSWORD}@db/eaiag
+  volumes:
+    - data:/data
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eaiag
+      POSTGRES_DB: eaiag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eaiag -d eaiag"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Newsroom (its own sign-in) and the join / Ask pages. Only Caddy can reach them.
+  editor:
+    <<: *app
+    command: ["eaiag", "editor", "--host", "0.0.0.0", "--port", "8000"]
+  public:
+    <<: *app
+    command: ["eaiag", "public", "--host", "0.0.0.0", "--port", "8081"]
+
+  # Free background work: prepare the database and site, then collect every 3 hours. No AI, no sending.
+  worker:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - eaiag init && eaiag sources && eaiag build; while true; do eaiag collect; sleep 10800; done
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - data:/srv/eaiag:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [editor, public]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  data:
+  caddy_data:
+  caddy_config:

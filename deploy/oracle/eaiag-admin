@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
-# Everyday commands for the EAIAG test server. Installed by deploy/oracle/setup.sh. Run with sudo.
+# Everyday commands for the EAIAG server. Installed by deploy/oracle/setup.sh. Run with sudo.
 set -euo pipefail
 BASE=/srv/eaiag
 ENVF="$BASE/.env"
+BK="$BASE/backups"
 [ "$(id -u)" -eq 0 ] || { echo "Please run with sudo: sudo eaiag-admin $*" >&2; exit 1; }
+cd "$BASE"
 getenv() { grep -m1 "^$1=" "$ENVF" | cut -d= -f2- || true; }
+dc() { docker compose "$@"; }
+setenv() {
+  python3 - "$ENVF" "$1" "$2" <<'PY'
+import sys, pathlib
+path, name, value = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+lines = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith(name + "=")]
+path.write_text("\n".join(lines + [f"{name}={value}"]) + "\n", encoding="utf-8")
+PY
+  chmod 600 "$ENVF"
+}
+latest() { ls -1t "$BK"/db-*.sql.gz 2>/dev/null | head -1; }
 
 # Keys the owner may set. Anything else is refused so a typo can't break the settings.
 ALLOWED="ANTHROPIC_API_KEY EAIAG_OPENALEX_KEY EAIAG_RELIEFWEB_APPNAME EAIAG_CONTACT_EMAIL EAIAG_BREVO_API_KEY"
@@ -23,39 +36,96 @@ case "${1:-help}" in
     case " $ALLOWED " in *" $name "*) ;; *) echo "Use one of: $ALLOWED" >&2; exit 1;; esac
     read -r -s -p "Paste the value for $name (it won't show), then press Enter: " value; echo
     [ -n "$value" ] || { echo "Nothing entered, no change." >&2; exit 1; }
-    python3 - "$ENVF" "$name" "$value" <<'PY'
-import sys, pathlib
-path, name, value = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-lines = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith(name + "=")]
-path.write_text("\n".join(lines + [f"{name}={value}"]) + "\n", encoding="utf-8")
-PY
-    chmod 600 "$ENVF"; chown eaiag:eaiag "$ENVF"
-    systemctl restart eaiag-editor eaiag-public
+    setenv "$name" "$value"
+    dc up -d --force-recreate editor public worker >/dev/null
     echo "Saved $name. Services restarted."
-    ;;
-  update)
-    src="$(cat "$BASE/source-checkout")"
-    owner="$(stat -c %U "$src")"
-    sudo -u "$owner" git -C "$src" pull --ff-only
-    bash "$src/deploy/oracle/setup.sh"
     ;;
   run)
     shift
-    cd "$BASE"
-    sudo -u eaiag bash -c 'set -a && . "$0" && set +a && exec "$1/venv/bin/eaiag" "${@:2}"' "$ENVF" "$BASE" "$@"
+    dc exec worker eaiag "$@"
     ;;
   status)
-    systemctl --no-pager --lines=0 status caddy eaiag-editor eaiag-public || true
-    tail -n 20 "$BASE/logs/eaiag.log" 2>/dev/null || echo "No collection log yet."
+    dc ps
+    dc logs --tail 20 worker
+    ;;
+  update)
+    src="$(cat "$BASE/source-checkout")"
+    sudo -u "$(stat -c %U "$src")" git -C "$src" pull --ff-only
+    bash "$src/deploy/oracle/setup.sh"
+    ;;
+  backup)
+    mkdir -p "$BK"
+    f="$BK/db-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+    dc exec -T db pg_dump -U eaiag --clean --if-exists eaiag | gzip > "$f.part" && mv "$f.part" "$f"
+    find "$BK" -name 'db-*.sql.gz' -mtime +7 -delete
+    echo "$(date -u +%FT%TZ) backup $f"
+    ;;
+  backup-key)
+    echo "Backup passphrase: $(getenv EAIAG_BACKUP_PASSPHRASE)"
+    echo "Save it in a password manager or on paper. Without it the off-server backups can't be opened."
+    ;;
+  backup-setup)
+    cat <<TXT
+Off-server backups go to any storage rclone supports. Free choices:
+  - Backblaze B2: 10 GB free, no card. Make a private bucket and an application key at backblaze.com.
+  - Google Drive: 15 GB free. Needs rclone on a computer with a browser once (rclone authorize "drive").
+rclone will now ask questions. Name the remote exactly:  eaiag-backup
+TXT
+    rclone config --config "$BASE/rclone.conf"
+    chmod 600 "$BASE/rclone.conf"
+    echo "Testing..." && "$0" backup-offsite
+    ;;
+  backup-offsite)
+    [ -f "$BASE/rclone.conf" ] || { echo "$(date -u +%FT%TZ) off-server backup skipped: run sudo eaiag-admin backup-setup"; exit 0; }
+    "$0" backup >/dev/null
+    day="$(date -u +%Y%m%d)"; tmp="$(mktemp -d)"
+    dc exec -T worker tar -C /data -czf - site > "$tmp/site.tar.gz"
+    tar -C "$tmp" -czf "$tmp/eaiag-$day.tar.gz" site.tar.gz -C "$BK" "$(basename "$(latest)")" -C "$BASE" .env Caddyfile
+    gpg --batch --yes --pinentry-mode loopback --passphrase "$(getenv EAIAG_BACKUP_PASSPHRASE)" \
+        --symmetric --cipher-algo AES256 -o "$tmp/eaiag-$day.tar.gz.gpg" "$tmp/eaiag-$day.tar.gz"
+    rclone --config "$BASE/rclone.conf" copy "$tmp/eaiag-$day.tar.gz.gpg" eaiag-backup:eaiag-backups/
+    rclone --config "$BASE/rclone.conf" delete --min-age 30d eaiag-backup:eaiag-backups/ || true
+    rm -rf "$tmp"
+    echo "$(date -u +%FT%TZ) off-server backup eaiag-$day.tar.gz.gpg sent"
+    ;;
+  restore)
+    f="${2:-$(latest)}"
+    [ -f "$f" ] || { echo "Give a backup file, e.g. $(latest)" >&2; exit 1; }
+    if [[ "$f" == *.gpg ]]; then  # off-server bundle: unpack the database dump from it
+      tmp="$(mktemp -d)"
+      gpg --batch --pinentry-mode loopback --passphrase "$(getenv EAIAG_BACKUP_PASSPHRASE)" -d "$f" | tar -C "$tmp" -xzf -
+      f="$(ls "$tmp"/db-*.sql.gz)"
+    fi
+    read -r -p "This replaces the live database with $(basename "$f"). Type YES to go on: " ok
+    [ "$ok" = YES ] || { echo "Stopped, nothing changed."; exit 1; }
+    "$0" backup
+    dc stop editor public worker
+    gunzip -c "$f" | dc exec -T db psql -q -U eaiag -d eaiag -v ON_ERROR_STOP=1 >/dev/null
+    dc start editor public worker
+    echo "Restored $(basename "$f")."
+    ;;
+  restore-test)
+    f="$(latest)"; [ -n "$f" ] || { echo "No backup yet."; exit 1; }
+    dc exec -T db psql -q -U eaiag -d postgres -c "DROP DATABASE IF EXISTS restore_test" -c "CREATE DATABASE restore_test" >/dev/null 2>&1
+    gunzip -c "$f" | dc exec -T db psql -q -U eaiag -d restore_test -v ON_ERROR_STOP=1 >/dev/null
+    n="$(dc exec -T db psql -tA -U eaiag -d restore_test -c "select count(*) from information_schema.tables where table_schema='public'")"
+    s="$(dc exec -T db psql -tA -U eaiag -d restore_test -c "select count(*) from sources")"
+    dc exec -T db psql -q -U eaiag -d postgres -c "DROP DATABASE restore_test" >/dev/null
+    echo "$(date -u +%FT%TZ) restore test OK: $(basename "$f") has $n tables and $s sources"
     ;;
   *)
     cat <<HELP
-EAIAG test server commands (run with sudo):
+EAIAG server commands (run with sudo):
   eaiag-admin login               show the addresses and the password
   eaiag-admin set-key NAME        save a key privately (e.g. ANTHROPIC_API_KEY)
-  eaiag-admin update              get the latest code and restart
   eaiag-admin run collect         run any eaiag command (collect, draft, build, budget ...)
   eaiag-admin status              check that everything is running
+  eaiag-admin update              get the latest code and restart (backs up first)
+  eaiag-admin backup              back up the database now (also runs every 6 hours)
+  eaiag-admin backup-setup        choose free storage for the daily encrypted off-server copy
+  eaiag-admin backup-key          show the passphrase that opens the off-server copies
+  eaiag-admin restore [FILE]      put a backup back (asks first)
+  eaiag-admin restore-test        check the latest backup loads (also runs monthly)
 HELP
     ;;
 esac
