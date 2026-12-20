@@ -154,6 +154,7 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     write("editions.html", "editions.html", editions=editions)
     for key in taxonomy.SECTORS:
         write(f"sector/{key}.html", "sector.html", key=key, briefs=[b for b in briefs if key in b.sectors])
+    write("markets.html", "markets.html", briefs=[b for b in briefs if b.region == taxonomy.GLOBAL])
     write("opportunities.html", "opportunities.html",
           briefs=sorted([b for b in briefs if b.stage in ("announced", "financing", "tender_open")],
                         key=lambda b: (b.deadline is None, b.deadline or date.max)), today=now.astimezone(EAT).date())

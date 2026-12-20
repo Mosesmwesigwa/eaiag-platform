@@ -11,7 +11,7 @@ def test_classify_sectors_and_countries():
 
 def test_aliases_and_worldwide():
     assert taxonomy.find_countries("Ivory Coast and the DRC") == ["Côte d'Ivoire", "DR Congo"]
-    assert taxonomy.region_for([]) == "Worldwide to Africa"
+    assert taxonomy.region_for([]) == "Global Markets"
 
 
 def test_specialist_rules():
