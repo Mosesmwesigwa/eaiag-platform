@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write for EAIAG | EAIAG</title>
+<link rel="stylesheet" href="{{ site_url }}/static/site.css"></head>
+<body><header class="top"><div class="wrap"><a class="logo" href="{{ site_url }}/"><span>EAIAG<small>Business intelligence network</small></span></a></div></header>
+<main><section class="band"><div class="wrap reading">
+<div class="section-head"><div><p class="kicker">Contributors</p><h1>Write for EAIAG</h1></div></div>
+<p class="lede">Experts, advisers and companies can publish under their own name. An editor checks who you are first, and reviews everything before it is published.</p>
+{% if error %}<p class="warn" role="alert">{{ error }}</p>{% endif %}
+<form class="signup" method="post" action="/contribute">
+ <fieldset><legend>I am applying as</legend>
+ {% for key, label in kinds.items() %}<label class="chk"><input type="radio" name="kind" value="{{ key }}" {% if (v.kind or 'contributor') == key %}checked{% endif %}> {{ label }}</label>{% endfor %}</fieldset>
+ <label>Full name<input name="name" required maxlength="120" value="{{ v.name }}" autocomplete="name"></label>
+ <label>Work email<input type="email" name="email" required maxlength="254" value="{{ v.email }}" autocomplete="email"></label>
+ <label>Organisation or company<input name="organisation" maxlength="160" value="{{ v.organisation }}" autocomplete="organization"></label>
+ <label>Website or profile (optional)<input type="url" name="website" maxlength="300" value="{{ v.website }}" placeholder="https://"></label>
+ <label>What will you write about?<textarea name="about" rows="4" maxlength="2000">{{ v.about }}</textarea></label>
+ <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website2" tabindex="-1" autocomplete="off"></div>
+ <label class="chk"><input type="checkbox" name="terms" value="yes" required> I accept the <a href="/contribute/terms">contributor terms</a>. I am responsible for the accuracy of what I submit.</label>
+ <button class="btn" type="submit">Apply</button>
+</form>
+</div></section></main></body></html>

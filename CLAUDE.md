@@ -100,6 +100,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/editor/` | Newsroom app with HTTP Basic auth (editor name plus `EAIAG_EDITOR_TOKEN`), HMAC CSRF tokens on every form, and Jinja autoescape |
 | `eaiag/publish.py` | Tuesday and Friday editions, deadline re-check, no duplicate editions, static site, RSS feed and email HTML |
 | `eaiag/newsletter.py`, `eaiag/public/` | Newsletter (PR 6): sign-up is just an email (owner: people subscribe of their own will, keep it simple), one-click unsubscribe, Brevo free tier with a 300-a-day carry-over, open and click stats. Sending off until `EAIAG_NEWSLETTER_SENDING=on` |
+| `eaiag/contributors.py` | Registered contributors and companies (PR 7): apply with terms at `/contribute`, editor identity check in the newsroom, private submission link, submissions enter the review queue with the label set automatically. See `docs/contributors.md` |
 | `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.

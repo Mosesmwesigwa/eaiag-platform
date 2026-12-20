@@ -14,7 +14,7 @@ from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .. import newsletter, taxonomy
+from .. import contributors, newsletter, taxonomy
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
 
@@ -60,6 +60,67 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with session_scope(settings.database_url) as s:
                 newsletter.subscribe(s, address, name, form_data.getlist("sectors"), form_data.getlist("countries"))
         return page("You're subscribed", "subscribed")
+
+    countries = sorted(c for c in taxonomy.COUNTRIES if c not in taxonomy.ALIASES)
+
+    def contribute_page(error: str = "", status: int = 200, **values) -> HTMLResponse:
+        return HTMLResponse(env.get_template("contribute.html").render(
+            site_url=settings.site_url, kinds=contributors.KINDS, terms_version=contributors.TERMS_VERSION,
+            error=error, v=values), status_code=status)
+
+    @app.get("/contribute", response_class=HTMLResponse)
+    def contribute_form():
+        return contribute_page()
+
+    @app.get("/contribute/terms", response_class=HTMLResponse)
+    def contribute_terms():
+        return HTMLResponse(env.get_template("contributor_terms.html").render(
+            site_url=settings.site_url, terms_version=contributors.TERMS_VERSION))
+
+    @app.post("/contribute", response_class=HTMLResponse)
+    def contribute(kind: str = Form("contributor"), name: str = Form(""), email: str = Form(""),
+                   organisation: str = Form(""), website: str = Form(""), about: str = Form(""),
+                   terms: str = Form(""), website2: str = Form("")):
+        if website2:  # hidden field that only bots fill in
+            return page("Thank you", "applied")
+        if limited(f"apply:{email.strip().lower()}"):
+            return page("Thank you", "applied")
+        try:
+            with session_scope(settings.database_url) as s:
+                contributors.apply(s, kind, name, email, organisation, website, about, terms == "yes")
+        except contributors.ContributorError as exc:
+            return contribute_page(str(exc), 400, kind=kind, name=name, email=email, organisation=organisation,
+                                   website=website, about=about)
+        return page("Thank you", "applied")
+
+    @app.get("/submit", response_class=HTMLResponse)
+    def submit_form(c: int = 0, t: str = ""):
+        with session_scope(settings.database_url) as s:
+            person = contributors.from_token(s, settings.public_secret, c, t)
+            if person is None:
+                return page("This link is not valid", "Use the submission link an EAIAG editor sent you.", 403)
+            return HTMLResponse(env.get_template("submit.html").render(
+                site_url=settings.site_url, person=person, c=c, t=t, sectors=taxonomy.SECTORS,
+                countries=countries, error="", v={}))
+
+    @app.post("/submit", response_class=HTMLResponse)
+    async def submit(request: Request, c: int = 0, t: str = ""):
+        form_data = await request.form()
+        if limited(f"submit:{c}"):
+            return page("Please wait", "You have sent several submissions this hour. Please try again later.", 429)
+        with session_scope(settings.database_url) as s:
+            person = contributors.from_token(s, settings.public_secret, c, t)
+            if person is None:
+                return page("This link is not valid", "Use the submission link an EAIAG editor sent you.", 403)
+            v = {k: str(form_data.get(k, "")) for k in ("headline", "text", "link", "deadline", "disclosure")}
+            try:
+                contributors.submit(s, person, v["headline"], v["text"], form_data.getlist("sectors"),
+                                    form_data.getlist("countries"), v["link"], v["deadline"], v["disclosure"])
+            except (contributors.ContributorError, ValueError) as exc:
+                return HTMLResponse(env.get_template("submit.html").render(
+                    site_url=settings.site_url, person=person, c=c, t=t, sectors=taxonomy.SECTORS,
+                    countries=countries, error=str(exc), v=v), status_code=400)
+        return page("Submission received", "submitted")
 
     @app.get("/unsubscribe", response_class=HTMLResponse)
     def unsubscribe_form(s: int = 0, t: str = ""):

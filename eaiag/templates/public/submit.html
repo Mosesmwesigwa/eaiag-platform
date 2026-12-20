@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a story | EAIAG</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ site_url }}/static/site.css"></head>
+<body><header class="top"><div class="wrap"><a class="logo" href="{{ site_url }}/"><span>EAIAG<small>Business intelligence network</small></span></a></div></header>
+<main><section class="band"><div class="wrap reading">
+<div class="section-head"><div><p class="kicker">{{ 'Company story' if person.kind == 'company' else 'Registered contributor' }}</p><h1>Send a story</h1></div></div>
+<p class="lede">Signed in as {{ person.name }}{% if person.organisation %}, {{ person.organisation }}{% endif %}. An editor reviews every submission before it is published.</p>
+{% if error %}<p class="warn" role="alert">{{ error }}</p>{% endif %}
+<form class="signup" method="post" action="/submit?c={{ c }}&amp;t={{ t|urlencode }}">
+ <label>Headline<input name="headline" required maxlength="200" value="{{ v.headline }}"></label>
+ <label>Your story<textarea name="text" rows="12" required maxlength="6000" placeholder="First paragraph: the main point. Then the details.">{{ v.text }}</textarea></label>
+ <label>Link to an official notice or your own page (optional)<input type="url" name="link" maxlength="300" value="{{ v.link }}" placeholder="https://"></label>
+ <label>Closing date, if this is an opportunity (optional)<input type="date" name="deadline" value="{{ v.deadline }}"></label>
+ <label>Disclosure: do you advise, work for or invest in a business named here? (optional)<input name="disclosure" maxlength="300" value="{{ v.disclosure }}" placeholder="For example: I advise Sample Ltd on its listing."></label>
+ <fieldset><legend>Sectors (optional)</legend>{% for key, (label, _) in sectors.items() %}<label class="chk"><input type="checkbox" name="sectors" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
+ <fieldset><legend>Countries (optional)</legend>{% for c in countries %}<label class="chk"><input type="checkbox" name="countries" value="{{ c }}"> {{ c }}</label>{% endfor %}</fieldset>
+ <button class="btn" type="submit">Send for review</button>
+</form>
+</div></section></main></body></html>

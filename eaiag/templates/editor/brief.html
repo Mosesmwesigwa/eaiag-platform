@@ -2,7 +2,7 @@
 {% block main %}
 <p><a href="/?status={{ brief.status }}">Back to queue</a></p>
 {% if msg %}<div class="msg" role="status">{{ msg }}</div>{% endif %}
-<p><span class="st">{{ brief.status|capitalize }}</span> <span class="note">Drafted by {{ brief.ai_model or 'an editor' }} · {{ brief.created_at.strftime('%d %b %Y %H:%M') }} UTC{% if brief.approved_by %} · approved by {{ brief.approved_by }}{% endif %}</span></p>
+<p><span class="st">{{ brief.status|capitalize }}</span> <span class="note">{% if brief.contributor_id %}Submitted by {{ brief.byline }} ({{ labels[brief.label][0] }}){% else %}Drafted by {{ brief.ai_model or 'an editor' }}{% endif %} · {{ brief.created_at.strftime('%d %b %Y %H:%M') }} UTC{% if brief.approved_by %} · approved by {{ brief.approved_by }}{% endif %}</span></p>
 <div class="two">
 <form class="grid" method="post" action="/brief/{{ brief.id }}/edit">
  <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -25,7 +25,8 @@
 </form>
 <div>
  <div class="panel"><h3>Source</h3>{% for s in brief.sources %}<p><a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.title }}</a><br><span class="note">{{ s.publisher }}</span></p>{% endfor %}
- {% if brief.item %}<p class="note" style="white-space:pre-wrap">{{ brief.item.summary }}</p>{% endif %}</div>
+ {% if brief.item %}<p class="note" style="white-space:pre-wrap">{{ brief.item.summary }}</p>{% endif %}
+ {% if brief.submitted_text %}<h3>As submitted</h3>{% if brief.disclosure %}<p class="note"><strong>Disclosure:</strong> {{ brief.disclosure }}</p>{% endif %}<p class="note" style="white-space:pre-wrap">{{ brief.submitted_text }}</p>{% endif %}</div>
  <div class="panel" style="margin-top:16px"><h3>Automated checks</h3>{% for c in brief.checks %}<p class="{{ c.result }}" style="margin:4px 0">{{ {'pass':'✓','warn':'!','fail':'×'}[c.result] }} {{ c.text }}</p>{% endfor %}
  <p class="note">Checks compare the brief with what the source published. They cannot confirm the facts themselves.</p></div>
  <div class="panel" style="margin-top:16px"><h3>Decision</h3>

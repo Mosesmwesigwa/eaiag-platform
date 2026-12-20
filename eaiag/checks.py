@@ -44,7 +44,11 @@ def run_checks(brief: Brief, source_text: str, today: date | None = None) -> lis
         if not re.search(r"\b(EAT|WAT|CAT|GMT|UTC|SAST|EET)\b", brief.deadline_note or ""):
             results.append({"result": "warn", "text": "Deadline has no time zone; add it from the official notice"})
 
-    if not brief.sources or not all(s.get("url") for s in brief.sources):
+    if brief.contributor_id:
+        results.append({"result": "pass", "text": f"Submitted by verified {'company' if brief.label == 'company' else 'contributor'}: {brief.byline}"})
+        if brief.label == "company" and not brief.disclosure:
+            results.append({"result": "warn", "text": "Company submission: check that the copy is about the company's own business"})
+    elif not brief.sources or not all(s.get("url") for s in brief.sources):
         results.append({"result": "fail", "text": "No source link"})
     else:
         results.append({"result": "pass", "text": "Source link recorded"})
