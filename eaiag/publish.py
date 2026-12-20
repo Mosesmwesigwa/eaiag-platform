@@ -74,6 +74,33 @@ class PublishResult:
     warning: str = ""
 
 
+def _hold_expired(brief: Brief, today: date, result: PublishResult) -> bool:
+    if brief.deadline and brief.deadline < today:
+        brief.status = "changes"
+        brief.editor_note = "Held at publication: the deadline has passed."
+        result.held.append((brief.id, "deadline passed"))
+        return True
+    return False
+
+
+def publish_approved(session: Session, site_dir: Path, site_url: str, now: datetime | None = None,
+                     actor: str = "scheduler") -> PublishResult:
+    """Every day: put each approved story on the website. The Tuesday and Friday editions
+    (the newsletter) then gather the stories published since the last edition."""
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(EAT).date()
+    result = PublishResult(f"{today.isoformat()}-daily")
+    for brief in session.scalars(select(Brief).where(Brief.status == "approved").order_by(Brief.approved_at)).all():
+        if not _hold_expired(brief, today, result):
+            brief.status = "published"
+            result.published.append(brief.id)
+    if not result.published:
+        raise PublishError("No approved stories are ready; the site was not changed")
+    audit(session, actor, "publish_daily", f"{result.edition}: briefs {result.published}")
+    build_site(session, site_dir, site_url, now)
+    return result
+
+
 def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str | None = None,
                     now: datetime | None = None, actor: str = "scheduler") -> PublishResult:
     now = now or datetime.now(timezone.utc)
@@ -85,14 +112,17 @@ def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str |
         raise PublishError(f"Edition {slug} was already published; nothing was sent twice")
 
     today = now.astimezone(EAT).date()
-    candidates = session.scalars(select(Brief).where(Brief.status == "approved").order_by(Brief.approved_at)).all()
+    # Approved stories, plus stories the daily runs put on the site since the last edition.
+    last = session.scalar(select(Edition).order_by(Edition.published_at.desc()))
+    since = (Brief.status == "published") & Brief.edition_id.is_(None)
+    if last:
+        since = since & (Brief.approved_at > last.published_at)
+    candidates = session.scalars(select(Brief).where((Brief.status == "approved") | since)
+                                 .order_by(Brief.approved_at)).all()
     result = PublishResult(slug)
     ready = []
     for brief in candidates:
-        if brief.deadline and brief.deadline < today:
-            brief.status = "changes"
-            brief.editor_note = "Held at publication: the deadline has passed."
-            result.held.append((brief.id, "deadline passed"))
+        if brief.status == "approved" and _hold_expired(brief, today, result):
             continue
         ready.append(brief)
     if not ready:

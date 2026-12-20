@@ -23,7 +23,7 @@ def test_preview_changes_nothing(db_url, tmp_path):
     ok = _add(db_url, headline="SAMPLE: ready")
     special = _add(db_url, headline="SAMPLE: land", needs_specialist=True)
     out = tmp_path / "review"
-    assert build_preview(db_url, out, "https://eaiag.example", kind="tue", now=TUESDAY) == 2
+    assert build_preview(db_url, out, "https://eaiag.example", now=TUESDAY) == 2
     assert "SAMPLE: ready" in (out / "index.html").read_text(encoding="utf-8")
     page = (out / "review.html").read_text(encoding="utf-8")
     assert "needs specialist sign-off" in page and "noindex" in page

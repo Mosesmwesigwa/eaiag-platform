@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "0 */3 * * *"   # collect every 3 hours and refresh the review preview
     - cron: "0 19 * * *"    # 22:00 EAT: draft overnight with Claude (inside the US$10 monthly cap)
-    - cron: "0 4 * * 2,5"   # 07:00 EAT Tuesday and Friday: publish the edition from owner-approved drafts
+    - cron: "0 4 * * *"     # 07:00 EAT every day: put owner-approved stories on the site; Tue and Fri also make the newsletter edition
     - cron: "30 4 * * *"    # 07:30 EAT: render the day's Shorts from published stories
   workflow_dispatch:
     inputs:
@@ -45,7 +45,7 @@ jobs:
         run: |
           case "${{ github.event.schedule }}" in
             "0 19 * * *")  s=draft ;;
-            "0 4 * * 2,5") s=publish ;;
+            "0 4 * * *")   s=publish ;;
             "30 4 * * *")  s=shorts ;;
             "")            s="${{ inputs.step }}" ;;
             *)             s=collect ;;
@@ -62,7 +62,11 @@ jobs:
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret yet: skipping drafting"; else eaiag draft; fi
       - name: Publish the edition (owner-approved drafts only, and only once the owner turns publishing on)
         if: steps.step.outputs.name == 'publish' && vars.EAIAG_PUBLISHING == 'on'
-        run: eaiag publish || echo "No edition published"
+        run: |
+          eaiag publish --daily || echo "Nothing new approved for the site today"
+          case "$(TZ=Africa/Nairobi date +%u)" in
+            2|5) eaiag publish || echo "No edition published" ;;
+          esac
       - name: Render Shorts
         if: steps.step.outputs.name == 'shorts'
         run: sudo apt-get install -y -q ffmpeg && eaiag shorts render
