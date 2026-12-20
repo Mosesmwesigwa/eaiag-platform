@@ -61,6 +61,8 @@ def _environment() -> Environment:
     env.filters["day"] = lambda d: d.strftime("%d %B %Y") if d else ""
     from .dealroom import slug as _country_slug
     env.filters["country_slug"] = _country_slug
+    from .translate import LANGS
+    env.globals["langs"] = LANGS
     return env
 
 
@@ -155,8 +157,16 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     today = now.astimezone(EAT).date()
     write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],
           board=_sector_board(briefs, today), today=today)
+    from . import translate
+    translations = translate.approved_for(session, [b.id for b in briefs])
     for brief in briefs:
-        write(f"brief/{brief.id}.html", "brief.html", brief=brief)
+        write(f"brief/{brief.id}.html", "brief.html", brief=brief, translations=translations.get(brief.id, {}))
+    for lang in translate.LANGS:
+        done = [(b, translations[b.id][lang]) for b in briefs if lang in translations.get(b.id, {})]
+        for b, t in done:
+            write(f"{lang}/brief/{b.id}.html", "brief_translated.html", brief=b, t=t, lang=lang,
+                  ui=translate.UI[lang], others=translations[b.id])
+        write(f"{lang}/index.html", "lang_index.html", items=done[:60], lang=lang, ui=translate.UI[lang])
     for edition in editions:
         write(f"edition/{edition.slug}.html", "edition.html", edition=edition, briefs=by_edition.get(edition.id, []))
         write(f"edition/{edition.slug}-email.html", "email.html", edition=edition, briefs=by_edition.get(edition.id, []))

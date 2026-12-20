@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ ui.home }}{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap reading"><div class="section-head"><div><p class="kicker">{{ langs[lang][0] }}</p><h1>{{ ui.home }}</h1></div></div>
+<h2>{{ ui.latest }}</h2>
+{% for b, t in items %}<article class="event"><h3><a href="/{{ lang }}/brief/{{ b.id }}.html">{{ t.headline }}</a></h3><p>{{ t.summary }}</p></article>
+{% else %}<p>{{ ui.empty }}</p>{% endfor %}
+</div></section>
+{% endblock %}

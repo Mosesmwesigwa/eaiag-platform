@@ -105,6 +105,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/ads.py` | Advertising (PR 9): labelled sponsor slots, tracked `/go/<code>` links, dynamic QR codes and click reports. See `docs/advertising.md` |
 | `eaiag/dealroom.py` | Country pages, events calendar with `.ics`, deal room with consent-only introductions, diaspora corner (PR 10). See `docs/dealroom.md` |
 | `eaiag/ask.py` | Ask EAIAG (PR 11): free search of published stories with links; optional cited AI answers behind `EAIAG_ASK_AI=on`, the budget gates and a daily limit. See `docs/ask.md` |
+| `eaiag/translate.py`, `eaiag/plans.py` | Editor-approved translations (fr, pt, sw, ar; optional AI drafts behind `EAIAG_TRANSLATE_AI=on`) and Team and Research plan requests, hidden until `EAIAG_PLANS_PUBLIC=on`, no online payment (PR 12). See `docs/translations-plans.md` |
 | `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.

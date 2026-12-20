@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Translations{% endblock %}
+{% block main %}
+<p><a href="/brief/{{ brief.id }}">Back to the brief</a></p>
+{% if msg %}<div class="msg" role="status">{{ msg }}</div>{% endif %}
+<h1>Translations</h1>
+<p class="note">The English brief is the original. Translate it faithfully, keep every name and figure as it is, and approve only after checking. Approved translations go live at the next site build. {% if not ai %}AI drafting is off (EAIAG_TRANSLATE_AI).{% endif %}</p>
+<div class="panel"><h3>{{ brief.headline }}</h3><p>{{ brief.summary }}</p></div>
+{% for lang, t in items.items() %}<section class="panel" lang="{{ lang }}" dir="{{ langs[lang][1] }}">
+<h2>{{ langs[lang][0] }} <span class="note">· {{ t.status|capitalize }}{% if t.made_by == 'ai' %} · AI draft{% endif %}{% if t.approved_by %} · approved by {{ t.approved_by }}{% endif %}</span></h2>
+<form method="post" action="/translations/{{ brief.id }}/{{ lang }}/save" class="grid">
+ <input type="hidden" name="csrf" value="{{ csrf }}">
+ <label>Headline<input name="headline" value="{{ t.headline }}"></label>
+ <label>Summary<textarea name="summary" rows="3">{{ t.summary }}</textarea></label>
+ <label>Reported fact<textarea name="reported_fact" rows="2">{{ t.reported_fact }}</textarea></label>
+ <label>Company or official claim<textarea name="claim" rows="2">{{ t.claim }}</textarea></label>
+ <label>Our analysis<textarea name="analysis" rows="2">{{ t.analysis }}</textarea></label>
+ <button type="submit">Save draft</button>
+</form>
+{% for i in issues[lang] %}<p class="warn">{{ i }}</p>{% endfor %}
+<form method="post" action="/translations/{{ brief.id }}/{{ lang }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Approve translation</button></form>
+{% if ai %}<form method="post" action="/translations/{{ brief.id }}/{{ lang }}/ai"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Draft with AI (uses the AI budget)</button></form>{% endif %}
+</section>{% endfor %}
+{% endblock %}

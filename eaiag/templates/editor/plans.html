@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Plans{% endblock %}
+{% block main %}
+<h1>Team and Research requests</h1>
+<p class="note">The plans page is <strong>{{ 'on' if public else 'off' }}</strong>{% if not public %}: readers can't see it until the owner sets EAIAG_PLANS_PUBLIC=on{% endif %}. There is no online payment: reply to each request and invoice by hand. News, listings and opportunities stay free.</p>
+<table><thead><tr><th>From</th><th>Plan</th><th>Seats</th><th>Message</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><strong>{{ r.name }}</strong><br>{{ r.organisation }}<br><span class="note">{{ r.email }}</span></td><td>{{ r.plan|capitalize }}</td><td>{{ r.seats }}</td><td class="note">{{ r.message }}</td>
+<td>{{ r.status|capitalize }}{% for st in ['contacted', 'closed'] if st != r.status %}<form method="post" action="/plans/{{ r.id }}/{{ st }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Mark {{ st }}</button></form>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="5">No requests yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

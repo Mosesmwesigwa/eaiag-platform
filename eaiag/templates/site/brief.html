@@ -6,6 +6,7 @@
  <div class="meta">{% for s in brief.sectors %}<a class="pill" href="/sector/{{ s }}.html">{{ sector_label(s) }}</a>{% endfor %}<span>{{ brief.countries|join(', ') or brief.region }}</span></div>
 <h1>{{ brief.headline }}</h1>
  <p class="lede">{{ brief.summary }}</p>
+ {% if translations %}<p class="note langs">Also in: {% for code, tr in translations.items() %}<a href="/{{ code }}/brief/{{ brief.id }}.html" hreflang="{{ code }}" lang="{{ code }}">{{ langs[code][0] }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
  {% if brief.byline %}<p class="byline">By {{ brief.byline }}</p>{% endif %}
  {% if brief.disclosure %}<p class="note"><strong>Disclosure:</strong> {{ brief.disclosure }}</p>{% endif %}
  <p class="note"><span class="label {{ brief.label }}">{{ labels[brief.label][0] }}.</span> {{ labels[brief.label][1] }}</p>

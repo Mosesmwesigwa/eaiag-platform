@@ -20,11 +20,11 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import Environment, PackageLoader, select_autoescape
 from sqlalchemy import func, select
 
-from .. import ads, contributors, dealroom, taxonomy, workflow
+from .. import ads, contributors, dealroom, taxonomy, translate, workflow
 from ..budget import Budget
 from ..config import Settings, get_settings
 from ..db import init_db, session_scope
-from ..models import Ad, AuditLog, Brief, Contributor, DealListing, Event, IntroRequest, Item, Short, Source
+from ..models import Ad, PlanRequest, AuditLog, Brief, Contributor, DealListing, Event, IntroRequest, Item, Short, Source
 from ..publish import build_site
 
 STATUSES = ["pending", "changes", "approved", "published", "rejected"]
@@ -315,6 +315,53 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return to("/deals", str(exc))
         where = "" if settings.newsletter_sending else " (sending is off: emails are in the outbox)"
         return to("/deals", ("Introduction emailed to both sides" if answer == "agreed" else "Requester told politely") + where)
+
+    @app.get("/translations/{brief_id}", response_class=HTMLResponse)
+    def translations_page(request: Request, brief_id: int, msg: str = "", who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            brief = s.get(Brief, brief_id) or _missing()
+            items = {lang: translate.get_or_new(s, brief, lang) for lang in translate.LANGS}
+            issues = {lang: translate.problems(brief, t) for lang, t in items.items()}
+            return render(request, "translations.html", who, brief=brief, items=items, issues=issues, langs=translate.LANGS,
+                          ai=settings.translate_ai, msg=msg)
+
+    @app.post("/translations/{brief_id}/{lang}/{action}")
+    async def translations_action(request: Request, brief_id: int, lang: str, action: str, who: str = Depends(editor)):
+        f = await request.form()
+        check_csrf(who, str(f.get("csrf", "")))
+        path = f"/translations/{brief_id}"
+        with session_scope(settings.database_url) as s:
+            brief = s.get(Brief, brief_id) or _missing()
+            try:
+                if action == "save":
+                    translate.save(s, brief, lang, {k: f.get(k, "") for k in translate.FIELDS}, who)
+                    msg = "Saved as a draft"
+                elif action == "approve":
+                    translate.approve(s, brief, lang, who)
+                    msg = "Approved. It is published at the next site build."
+                elif action == "ai":
+                    translate.ai_draft(s, brief, lang, settings)
+                    msg = "AI draft ready. Check it carefully before approving."
+                else:
+                    raise HTTPException(404)
+            except translate.TranslationError as exc:
+                msg = str(exc)
+        return to(path, msg)
+
+    @app.get("/plans", response_class=HTMLResponse)
+    def plans_page(request: Request, who: str = Depends(editor)):
+        with session_scope(settings.database_url) as s:
+            rows = s.scalars(select(PlanRequest).order_by(PlanRequest.created_at.desc()).limit(300)).all()
+            return render(request, "plans.html", who, rows=rows, public=settings.plans_public)
+
+    @app.post("/plans/{req_id}/{status}")
+    def plans_status(req_id: int, status: str, csrf: str = Form(""), who: str = Depends(editor)):
+        check_csrf(who, csrf)
+        if status not in ("contacted", "closed", "new"):
+            raise HTTPException(404)
+        with session_scope(settings.database_url) as s:
+            (s.get(PlanRequest, req_id) or _missing()).status = status
+        return RedirectResponse("/plans", status_code=303)
 
     @app.get("/whatsapp", response_class=HTMLResponse)
     def whatsapp_page(request: Request, who: str = Depends(editor)):
