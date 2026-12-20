@@ -58,7 +58,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return page("Please check your email address", str(exc), 400)
         if not limited(address):
             with session_scope(settings.database_url) as s:
-                newsletter.subscribe(s, address, name, form_data.getlist("sectors"), form_data.getlist("countries"))
+                newsletter.subscribe(s, address, name, form_data.getlist("sectors"), form_data.getlist("countries"),
+                                     watch=newsletter.parse_watch(str(form_data.get("watch", ""))),
+                                     alerts=True if form_data.get("alerts") == "daily" else None)
         return page("You're subscribed", "subscribed")
 
     countries = sorted(c for c in taxonomy.COUNTRIES if c not in taxonomy.ALIASES)

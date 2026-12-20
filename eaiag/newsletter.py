@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from . import taxonomy
 from .db import audit
 from .mailer import Mail, MailError
-from .models import Brief, Edition, EmailSend, Subscriber
+from .models import AlertSend, Brief, Edition, EmailSend, Subscriber
 from .publish import EAT, _environment
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9-]{1,63})+$")
@@ -52,8 +52,19 @@ def unsubscribe_url(settings, sub: Subscriber) -> str:
     return f"{settings.public_url.rstrip('/')}/unsubscribe?s={sub.id}&t={unsubscribe_token(settings.public_secret, sub)}"
 
 
+def parse_watch(text: str) -> list[str]:
+    """Up to 10 watch words or phrases, separated by commas or new lines."""
+    words: list[str] = []
+    for part in re.split(r"[,\n;]", text or ""):
+        w = " ".join(part.split())[:60]
+        if len(w) >= 2 and w.lower() not in (x.lower() for x in words):
+            words.append(w)
+    return words[:10]
+
+
 def subscribe(session: Session, email: str, name: str = "", sectors: list[str] | None = None,
-              countries: list[str] | None = None, now: datetime | None = None) -> Subscriber:
+              countries: list[str] | None = None, now: datetime | None = None,
+              watch: list[str] | None = None, alerts: bool | None = None) -> Subscriber:
     """Subscribe a reader, or update their interests. Signing up again after unsubscribing resubscribes."""
     now = now or datetime.now(timezone.utc)
     email = normalise_email(email)
@@ -66,6 +77,9 @@ def subscribe(session: Session, email: str, name: str = "", sectors: list[str] |
     sub.name = " ".join((name or "").split())[:100] or sub.name
     sub.sectors = [s for s in (sectors or []) if s in taxonomy.SECTORS] or sub.sectors or []
     sub.countries = [c for c in (countries or []) if c in taxonomy.COUNTRIES and c not in taxonomy.ALIASES] or sub.countries or []
+    sub.watch = (watch or [])[:10] or sub.watch or []
+    if alerts is not None:
+        sub.alerts = "daily" if alerts else "off"
     session.flush()
     return sub
 
@@ -113,7 +127,9 @@ class SendResult:
 
 def sent_today(session: Session, now: datetime) -> int:
     start = datetime.combine(now.astimezone(EAT).date(), time(0), EAT).astimezone(timezone.utc)
-    return session.scalar(select(func.count(EmailSend.id)).where(EmailSend.sent_at >= start)) or 0
+    editions = session.scalar(select(func.count(EmailSend.id)).where(EmailSend.sent_at >= start)) or 0
+    alerts = session.scalar(select(func.count(AlertSend.id)).where(AlertSend.sent_at >= start)) or 0
+    return editions + alerts
 
 
 def send_edition(session: Session, edition: Edition, mailer, settings, now: datetime | None = None) -> SendResult:

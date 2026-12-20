@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EAIAG alert</title></head>
+<body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1d1d1b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
+<tr><td style="background:#1d1d1b;border-bottom:4px solid #db0011;padding:18px 24px;color:#ffffff;font-size:20px;font-weight:bold">EAIAG <span style="font-weight:normal;font-size:14px;color:#d0d0d0">Your alert</span></td></tr>
+{% for b, why in matches %}<tr><td style="padding:20px 24px;border-bottom:1px solid #e4e4e1">
+ <div style="font-size:12px;color:#575757">Matches: <strong style="color:#db0011">{{ why|join(', ') }}</strong> · {{ labels[b.label][0] }}</div>
+ <div style="font-size:19px;line-height:1.3;font-weight:bold;margin:8px 0"><a href="{{ links[b.id] }}" style="color:#1d1d1b">{{ b.headline }}</a></div>
+ <div style="font-size:15px;line-height:1.6;color:#3d3d3b">{{ b.summary }}</div>
+</td></tr>{% endfor %}
+<tr><td style="padding:18px 24px;font-size:12px;color:#575757">You asked for daily alerts when you subscribed to EAIAG. Read each full story on eaiag.com. <a href="{{ unsubscribe_url }}" style="color:#575757">Unsubscribe with one click</a>.</td></tr>
+</table></td></tr></table></body></html>

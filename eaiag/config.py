@@ -41,6 +41,7 @@ class Settings:
     sender_email: str = field(default_factory=lambda: os.environ.get("EAIAG_SENDER_EMAIL", "news@eaiag.com"))
     sender_name: str = field(default_factory=lambda: os.environ.get("EAIAG_SENDER_NAME", "EAIAG"))
     email_daily_limit: int = field(default_factory=lambda: _int("EAIAG_EMAIL_DAILY_LIMIT", 300))  # Brevo free tier
+    whatsapp_dir: Path = field(default_factory=lambda: Path(os.environ.get("EAIAG_WHATSAPP_DIR", "whatsapp")))
     email_outbox: Path = field(default_factory=lambda: Path(os.environ.get("EAIAG_EMAIL_OUTBOX", "email-outbox")))
     # Public sign-up service (separate from the newsroom), and the secret that signs its links.
     public_url: str = field(default_factory=lambda: os.environ.get("EAIAG_PUBLIC_URL", "http://127.0.0.1:8081"))

@@ -15,3 +15,7 @@
 # bigger than the day's free allowance carries on. Until EAIAG_NEWSLETTER_SENDING=on it only writes previews.
 5 4 * * 2,5   /srv/eaiag/run.sh newsletter send
 35 * * * *    /srv/eaiag/run.sh newsletter send
+# Reader alerts: one email a day at 18:00 EAT (15:00 UTC) to readers who asked, for new matching stories.
+0 15 * * *    /srv/eaiag/run.sh alerts send
+# WhatsApp Channel digest text at 07:30 EAT (04:30 UTC). An editor posts it by hand (free).
+30 4 * * *    /srv/eaiag/run.sh alerts whatsapp

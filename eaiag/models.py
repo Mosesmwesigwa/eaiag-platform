@@ -159,6 +159,10 @@ class Subscriber(Base):
     sectors: Mapped[list] = mapped_column(JSON, default=list)
     countries: Mapped[list] = mapped_column(JSON, default=list)
     language: Mapped[str] = mapped_column(String(5), default="en")
+    # Watchlist: words such as company names or topics. Alerts: "off" or "daily".
+    watch: Mapped[list] = mapped_column(JSON, default=list)
+    alerts: Mapped[str] = mapped_column(String(10), default="off")
+    last_alert_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="subscribed", index=True)  # subscribed | unsubscribed
     subscribed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     unsubscribed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -206,3 +210,14 @@ class Contributor(Base):
     verified_how: Mapped[str] = mapped_column(String(300), default="")
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AlertSend(Base):
+    """One alert email: the stories that matched a reader's sectors, countries or watch words."""
+
+    __tablename__ = "alert_sends"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subscriber_id: Mapped[int] = mapped_column(ForeignKey("subscribers.id"), index=True)
+    brief_ids: Mapped[list] = mapped_column(JSON, default=list)
+    message_id: Mapped[str] = mapped_column(String(200), default="")
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

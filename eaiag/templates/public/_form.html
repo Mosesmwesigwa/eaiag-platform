@@ -4,6 +4,8 @@
  <label>Name (optional) <input type="text" name="name" maxlength="100" autocomplete="name"></label>
  <fieldset><legend>Sectors (optional)</legend>{% for key, (label, _) in sectors.items() %}<label class="chk"><input type="checkbox" name="sectors" value="{{ key }}"> {{ label }}</label>{% endfor %}</fieldset>
  <fieldset><legend>Countries (optional)</legend>{% for c in countries %}<label class="chk"><input type="checkbox" name="countries" value="{{ c }}"> {{ c }}</label>{% endfor %}</fieldset>
+ <label>Watch list (optional): companies, projects or topics, separated by commas <input type="text" name="watch" maxlength="600" placeholder="For example: SGR, mobile money, Lake Albert"></label>
+ <label class="chk"><input type="checkbox" name="alerts" value="daily"> Also email me a daily alert when a new story matches my sectors, countries or watch list</label>
  <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
  <button class="btn" type="submit">Subscribe</button>
  <p class="note">Unsubscribe any time with one click. <a href="{{ site_url }}/privacy.html">Privacy</a></p>

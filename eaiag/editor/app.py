@@ -192,6 +192,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return RedirectResponse(f"/contributors?msg={quote(str(exc))}", status_code=303)
         return RedirectResponse("/contributors?msg=Saved", status_code=303)
 
+    @app.get("/whatsapp", response_class=HTMLResponse)
+    def whatsapp_page(request: Request, who: str = Depends(editor)):
+        from .. import alerts
+        from ..models import Subscriber
+        with session_scope(settings.database_url) as s:
+            text = alerts.whatsapp_digest(s, settings)
+            watchers = s.scalar(select(func.count(Subscriber.id)).where(Subscriber.status == "subscribed", Subscriber.alerts == "daily")) or 0
+            return render(request, "whatsapp.html", who, text=text, watchers=watchers)
+
     @app.get("/newsletter", response_class=HTMLResponse)
     def newsletter_page(request: Request, who: str = Depends(editor)):
         from .. import newsletter
