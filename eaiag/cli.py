@@ -119,6 +119,15 @@ def cmd_review(args, settings) -> int:
     return 0
 
 
+def cmd_charts(args, settings) -> int:
+    from .charts import render_missing
+
+    with session_scope(settings.database_url) as s:
+        made = render_missing(s, settings.charts_dir)
+    print(f"Rendered {len(made)} story charts into {settings.charts_dir}")
+    return 0
+
+
 def cmd_budget(args, settings) -> int:
     from .budget import Budget
 
@@ -247,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--kind", choices=["tue", "fri"], help="override the edition day")
     sub.add_parser("build", help="rebuild the static site, for example after a correction")
     sub.add_parser("budget", help="show this month's AI spending")
+    sub.add_parser("charts", help="render chart animations for stories with figures (needs the charts extra)")
     p = sub.add_parser("review", help="owner review without a server: build a preview, or approve waiting drafts")
     p.add_argument("action", choices=["preview", "approve"])
     p.add_argument("--out", default="review", help="preview folder (preview action)")

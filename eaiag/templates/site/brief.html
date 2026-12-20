@@ -15,6 +15,10 @@
   <div><h3>Company or official claim</h3>{{ brief.claim or 'None stated.' }}</div>
   <div><h3>Our analysis</h3>{{ brief.analysis }}</div>
  </div>
+ {% if chart %}<figure class="chart" data-reveal>
+  <video muted loop playsinline preload="none" poster="/static/charts/{{ chart }}.jpg" data-reel><source src="/static/charts/{{ chart }}.mp4" type="video/mp4"><img src="/static/charts/{{ chart }}.jpg" alt=""></video>
+  <figcaption class="note">The figures in the reported fact above, drawn to scale.</figcaption>
+ </figure>{% endif %}
  {% if brief.stage or brief.deadline %}<p><span class="opp-tag">Opportunity{% if brief.stage and stage_labels.get(brief.stage) %} · {{ stage_labels[brief.stage] }}{% endif %}</span></p>{% endif %}
  {% if brief.deadline %}<p class="deadline">Closes {{ brief.deadline|day }}</p><p class="note">{{ brief.deadline_note }} Always confirm on the official notice before applying.</p>{% endif %}
  <h2>Sources</h2>

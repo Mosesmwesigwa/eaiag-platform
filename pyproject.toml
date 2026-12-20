@@ -25,6 +25,7 @@ dependencies = [
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.1"]
 shorts = ["pillow>=10"]  # plus the free ffmpeg program
+charts = ["manim>=0.18"]  # story chart animations; needs Cairo, Pango and ffmpeg
 dev = ["pytest>=8", "pillow>=10"]
 
 [project.scripts]

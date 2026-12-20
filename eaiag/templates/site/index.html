@@ -23,6 +23,17 @@
  {% for round in [0, 1] %}<span class="tape-set"{% if round %} aria-hidden="true"{% endif %}>{% for b in briefs[:12] %}<a href="/brief/{{ b.id }}.html"{% if round %} tabindex="-1"{% endif %}><b>{{ sector_label(b.sectors[0]) if b.sectors else 'News' }}</b>{{ b.headline }}</a>{% endfor %}</span>{% endfor %}
 </div></div>
 {% endif %}
+<section class="band world-band" aria-labelledby="world-title"><div class="wrap world">
+ <div class="globe" data-scroll aria-hidden="true">
+  <video muted loop playsinline preload="none" poster="/static/media/globe.jpg" data-reel><source src="/static/media/globe.mp4" type="video/mp4"></video>
+ </div>
+ <div class="world-text">
+  <div class="section-head" data-reveal><div><p class="kicker">Africa and the world</p><h2 id="world-title">Find stories by country</h2></div><p class="note">Each country page gathers its stories, events and open opportunities.</p></div>
+  <div class="tiles" data-tiles>
+   <ul class="tile-list">{% for name, slug, count in tiles %}<li><a href="/country/{{ slug }}.html" data-tile data-name="{{ name }}" data-count="{{ count ~ (' story' if count == 1 else ' stories') if count else '' }}">{{ name }}{% if count %} <span>{{ count }}</span>{% endif %}</a></li>{% endfor %}</ul>
+  </div>
+ </div>
+</div></section>
 {% if board %}
 <section class="band board-band" aria-labelledby="board-title"><div class="wrap">
  <div class="section-head" data-reveal><div><p class="kicker">The board</p><h2 id="board-title">Sector coverage at a glance</h2></div><p class="note">Counted from published briefs on this site. Open opportunities are those with a deadline still ahead.</p></div>

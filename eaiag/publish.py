@@ -131,6 +131,20 @@ def _sector_board(briefs: list[Brief], today: date) -> list[dict]:
     return sorted(rows, key=lambda r: (-r["briefs"], r["label"]))[:10]
 
 
+PILOT_COUNTRIES = ["Uganda", "Kenya", "Rwanda", "Tanzania", "Ethiopia", "Nigeria", "Ghana", "South Africa"]
+
+
+def _country_tiles(briefs: list[Brief], limit: int = 12) -> list[tuple[str, str, int]]:
+    """Home page country tiles: the African countries with the most published stories, then pilot countries."""
+    from collections import Counter
+
+    from .dealroom import slug
+    counts = Counter(c for b in briefs for c in b.countries if c in taxonomy.COUNTRIES)
+    names = [c for c, _ in counts.most_common(limit)]
+    names += [c for c in PILOT_COUNTRIES if c not in names][: max(0, 8 - len(names))]
+    return [(c, slug(c), counts.get(c, 0)) for c in names]
+
+
 def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | None = None, public_url: str | None = None) -> int:
     """Render every published page. Safe to run again at any time (for example after a correction)."""
     now = now or datetime.now(timezone.utc)
@@ -160,11 +174,18 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
 
     today = now.astimezone(EAT).date()
     write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],
-          board=_sector_board(briefs, today), today=today)
+          board=_sector_board(briefs, today), today=today, tiles=_country_tiles(briefs))
     from . import translate
     translations = translate.approved_for(session, [b.id for b in briefs])
+    from .charts import chart_for
+    charts_dir = get_settings().charts_dir
     for brief in briefs:
-        write(f"brief/{brief.id}.html", "brief.html", brief=brief, translations=translations.get(brief.id, {}))
+        chart = chart_for(brief, charts_dir)
+        if chart:
+            (site_dir / "static" / "charts").mkdir(parents=True, exist_ok=True)
+            for ext in ("mp4", "jpg"):
+                shutil.copyfile(charts_dir / f"{chart}.{ext}", site_dir / "static" / "charts" / f"{chart}.{ext}")
+        write(f"brief/{brief.id}.html", "brief.html", brief=brief, translations=translations.get(brief.id, {}), chart=chart)
     for lang in translate.LANGS:
         done = [(b, translations[b.id][lang]) for b in briefs if lang in translations.get(b.id, {})]
         for b, t in done:
