@@ -68,9 +68,11 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 
 **Look and feel**
 - Clean, rich and modern, inspired by HSBC's look but never using its name, logo or hexagon.
-- Colours: red `#db0011`, white, charcoal `#1d1d1b`, with bright per-sector accent colours.
+- Colours (palette F, Red and Gold, owner, Dec 2026): red `#db0011` stays the primary and action colour (buttons, CTAs, top bars, links), charcoal `#1d1d1b` for text, white page, bright per-sector accent colours. Gold `#f2a900` marks investment opportunities and deals only: Opportunity or Deal tags, the current pipeline stage, deal room badges, closing deadlines and key opportunity figures. Text on gold is always charcoal. Gold-coloured text on white uses `#8a5a00`, never `#f2a900`. Gold is never a button, CTA or page background; `#fdf3d9` may tint an opportunity panel. Trust labels and sector colours are unchanged.
 - Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
+- Human-made, editorial layout (owner, Dec 2026): one type scale in CSS variables (body 17px with 1.65 line height, lede 19 to 22px, headings 26 to 56px, hero up to 80px, tight heading letter-spacing), reading columns of about 68 characters, a 12-column grid with a large lead story, hairline rules instead of boxed cards, section heads with a charcoal rule and a small red kicker, and generous spacing on an 8px base. Keep new pages on these variables in `eaiag/static/site.css`.
+- Business-terminal density with energetic motion (owner, Dec 2026, inspired by data-heavy financial news and immersive agency sites, technique only, no names or marks): a scrolling headline tape, a sector data board counted only from published briefs, short original MP4 sector loops in `eaiag/static/media/` (logistics, AI and technology, culture; under 100 KB each, poster image, play only on screen, never under reduced motion), spring easing on reveals, a drawn red swoosh under the hero headline, and cross-page view transitions. Use only original or licensed media. New sector loops are welcome; keep them small.
 - Works well on phones and slow connections.
 - AI-first motion (owner, Dec 2026): the home page hero is a live network of African and world business hubs on a dotted map of Africa, with an AI pipeline ticker, count-up figures and scroll reveals (`eaiag/static/motion.js`, no external libraries). Inspired by immersive agency sites in technique only. Keep it light: it pauses off screen, and it turns off for readers who ask for reduced motion.
 
@@ -96,7 +98,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/workflow.py` | Approve, request changes, reject, specialist sign-off, corrections. Failed checks block approval |
 | `eaiag/editor/` | Newsroom app with HTTP Basic auth (editor name plus `EAIAG_EDITOR_TOKEN`), HMAC CSRF tokens on every form, and Jinja autoescape |
 | `eaiag/publish.py` | Tuesday and Friday editions, deadline re-check, no duplicate editions, static site, RSS feed and email HTML |
-| `tests/` | 21 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
+| `tests/` | 22 pytest tests, all passing. Drafting tests use a fake client, so no API calls |
 
 The pipeline has not yet run against the live Claude API or real feeds. It needs `ANTHROPIC_API_KEY` (or `ant auth login`) and real permitted sources.
 

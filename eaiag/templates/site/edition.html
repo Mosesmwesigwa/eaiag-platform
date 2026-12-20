@@ -2,11 +2,10 @@
 {% block title %}{{ edition.published_at|eat }} edition | EAIAG{% endblock %}
 {% block main %}
 <section class="band"><div class="wrap article">
- <h1>{{ 'Tuesday' if edition.kind == 'tue' else 'Friday' }} edition</h1>
- <p class="note" style="font-size:16px">{{ edition.focus }} · {{ edition.published_at|eat }} · {{ briefs|length }} briefs</p>
+<div class="section-head"><div><p class="kicker">Edition</p><h1>{{ 'Tuesday' if edition.kind == 'tue' else 'Friday' }} edition</h1></div><p class="note">{{ edition.focus }} · {{ edition.published_at|eat }} · {{ briefs|length }} briefs</p></div>
  {% for b in briefs %}<div class="ed-item"><span class="n">{{ loop.index }}</span><div>
   <div class="meta">{% if b.sectors %}<span class="pill">{{ sector_label(b.sectors[0]) }}</span>{% endif %}<span>{{ b.countries|join(', ') }}</span><span class="label {{ b.label }}">{{ labels[b.label][0] }}</span></div>
-  <h3 style="margin-top:6px"><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a></h3><p class="note">{{ b.summary }}</p>
+  <h3><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a></h3><p class="note">{{ b.summary }}</p>
   {% if b.deadline %}<p class="note"><strong>Closes {{ b.deadline|day }}</strong></p>{% endif %}
  </div></div>{% endfor %}
 </div></section>

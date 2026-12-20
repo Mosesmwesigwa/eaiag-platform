@@ -33,7 +33,26 @@ SECTORS: dict[str, tuple[str, list[str]]] = {
 
 # Sectors whose stories always need specialist sign-off before approval.
 SPECIALIST_SECTORS = {"land", "carbon"}
-SPECIALIST_KEYWORDS = ["allegation", "alleged", "fraud", "lawsuit", "dispute", "investment promotion", "guaranteed return", "evicted", "eviction"]
+# Words that put a brief in front of a specialist before approval. Matching is whole-word and
+# case-insensitive, so inflections are listed explicitly. Cast wide: a false alarm costs an
+# editor a minute, a missed allegation can cost a defamation claim.
+SPECIALIST_KEYWORDS = [
+    # Allegations, investigations and legal action
+    "allegation", "allegations", "alleged", "allegedly", "accused", "accuses", "accusation", "accusations",
+    "fraud", "fraudulent", "corruption", "corrupt", "bribe", "bribes", "bribery", "embezzlement", "embezzled",
+    "money laundering", "laundering", "kickback", "kickbacks", "misappropriation", "misappropriated",
+    "sanction", "sanctions", "sanctioned", "blacklisted", "asset freeze", "assets frozen",
+    "trafficking", "trafficked", "smuggling", "smuggled", "illicit", "illegal mining", "conflict minerals",
+    "probe", "probes", "probed", "investigation", "investigations", "under investigation", "raid", "raids", "raided",
+    "anti-corruption", "anti-fraud", "anti-money laundering",
+    "indicted", "indictment", "arrested", "arrest", "prosecuted", "prosecution", "convicted", "conviction",
+    "charged with", "lawsuit", "lawsuits", "sued", "suing", "litigation", "dispute", "disputes", "court case",
+    "scandal", "whistleblower", "whistle-blower",
+    # Investment promotions
+    "investment promotion", "guaranteed return", "guaranteed returns", "risk-free", "double your money",
+    # Land rights
+    "evicted", "eviction", "evictions", "land grab", "land grabbing", "displaced", "displacement",
+]
 
 REGIONS = ["East Africa", "West Africa", "Central Africa", "Southern Africa", "North Africa", "Worldwide to Africa"]
 

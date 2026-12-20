@@ -111,6 +111,22 @@ def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str |
     return result
 
 
+def _sector_board(briefs: list[Brief], today: date) -> list[dict]:
+    """Per-sector figures for the home page data board, counted from published briefs only."""
+    rows = []
+    for key, (label, _) in taxonomy.SECTORS.items():
+        items = [b for b in briefs if key in b.sectors]
+        if not items:
+            continue
+        open_opps = [b for b in items if b.deadline and b.deadline >= today]
+        rows.append({
+            "key": key, "label": label, "briefs": len(items), "open": len(open_opps),
+            "next": min((b.deadline for b in open_opps), default=None),
+            "countries": len({c for b in items for c in b.countries}),
+        })
+    return sorted(rows, key=lambda r: (-r["briefs"], r["label"]))[:10]
+
+
 def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | None = None) -> int:
     """Render every published page. Safe to run again at any time (for example after a correction)."""
     now = now or datetime.now(timezone.utc)
@@ -127,7 +143,9 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8")
 
-    write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6])
+    today = now.astimezone(EAT).date()
+    write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],
+          board=_sector_board(briefs, today), today=today)
     for brief in briefs:
         write(f"brief/{brief.id}.html", "brief.html", brief=brief)
     for edition in editions:

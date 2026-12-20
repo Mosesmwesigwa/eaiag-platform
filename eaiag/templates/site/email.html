@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>EAIAG {{ 'Tuesday' if edition.kind == 'tue' else 'Friday' }} edition</title></head>
-<body style="margin:0;background:#f3f3f3;font-family:Arial,Helvetica,sans-serif;color:#1d1d1b">
+<body style="margin:0;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1d1d1b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">
 <tr><td style="background:#1d1d1b;color:#ffffff;padding:24px;border-top:6px solid #db0011"><div style="font-size:24px;font-weight:bold">EAIAG</div><div style="color:#c8c8c8">{{ edition.focus }} · {{ edition.published_at|eat }}</div></td></tr>
-{% for b in briefs %}<tr><td style="padding:18px 24px;border-bottom:1px solid #e2e2e2">
+{% for b in briefs %}<tr><td style="padding:24px 28px;border-bottom:1px solid #e2e2e2">
  <div style="font-size:12px;color:#575757">{{ sector_label(b.sectors[0]) if b.sectors else '' }} · {{ b.countries|join(', ') }} · {{ labels[b.label][0] }}</div>
- <div style="font-size:18px;font-weight:bold;margin:6px 0"><a href="{{ site_url }}/brief/{{ b.id }}.html" style="color:#1d1d1b">{{ b.headline }}</a></div>
- <div style="font-size:15px;color:#333">{{ b.summary }}</div>
- {% if b.deadline %}<div style="font-size:14px;color:#db0011;margin-top:6px"><strong>Closes {{ b.deadline|day }}</strong></div>{% endif %}
+ <div style="font-size:20px;line-height:1.3;font-weight:bold;margin:8px 0"><a href="{{ site_url }}/brief/{{ b.id }}.html" style="color:#1d1d1b">{{ b.headline }}</a></div>
+ <div style="font-size:16px;line-height:1.6;color:#3d3d3b">{{ b.summary }}</div>
+ {% if b.deadline %}<div style="font-size:14px;color:#8a5a00;margin-top:6px"><strong>Closes {{ b.deadline|day }}</strong></div>{% endif %}
 </td></tr>{% endfor %}
 <tr><td style="padding:18px 24px;font-size:12px;color:#575757">AI-assisted and editor-reviewed. Reported items are summarised from published sources; EAIAG has not confirmed the facts with the authors. <a href="{{ site_url }}/standards.html">Our standards</a>.</td></tr>
 </table></td></tr></table></body></html>

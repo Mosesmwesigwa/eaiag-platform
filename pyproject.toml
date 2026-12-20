@@ -32,7 +32,7 @@ eaiag = "eaiag.cli:main"
 include = ["eaiag*"]
 
 [tool.setuptools.package-data]
-eaiag = ["templates/**/*", "static/*"]
+eaiag = ["templates/**/*", "static/*", "static/media/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

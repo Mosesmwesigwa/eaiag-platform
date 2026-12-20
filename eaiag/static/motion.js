@@ -49,10 +49,26 @@
       return [v.cx + (lon - 20) * v.k, v.cy + (1 - lat) * v.k];
     }
 
-    function view() {
-      var wide = W >= 900;
-      return { k: Math.min(H * 0.82 / 74, wide ? W * 0.5 / 74 : W * 1.05 / 74), cx: wide ? W * 0.72 : W * 0.62, cy: H * 0.5 };
+    var mapView = null;
+    function measureView() {
+      // Keep the map clear of the headline and intro text: place it in the space to the right
+      // of the text column. If that space is too narrow (phones, small laptops), the map
+      // becomes a faint full-width background behind a white veil instead.
+      var host = canvas.parentNode, cr = canvas.getBoundingClientRect(), right = 0;
+      host.querySelectorAll("h1, .hero-sub, .ihero-sub, .ticker, .stats, .istats").forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) right = Math.max(right, r.right - cr.left);
+      });
+      var free = W - right - 32, kH = H * 0.82 / 74, side = free >= 300;
+      host.classList.toggle("map-side", side);
+      if (side) {
+        var k = Math.min(kH, free / 72);
+        mapView = { k: k, cx: right + 32 + (20 + 18) * k, cy: H * 0.5 };
+      } else {
+        mapView = { k: Math.min(kH, W * 1.05 / 74), cx: W * 0.62, cy: H * 0.5 };
+      }
     }
+    function view() { return mapView || { k: 1, cx: 0, cy: 0 }; }
 
     function unproject(x, y) {
       var v = view();
@@ -65,6 +81,7 @@
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureView();
       pts = HUBS.map(function (h) { var p = project(h[1], h[2]); return { x: p[0], y: p[1], af: !!h[3], name: h[0], ph: Math.random() * 6.28 }; });
       links = [];
       var af = [], world = [];
@@ -150,6 +167,8 @@
     build();
     if (reduce) { running = false; frame(performance.now()); }
     else raf = requestAnimationFrame(frame);
+    // Web fonts change the width of the text column, so measure again once they have loaded.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { build(); if (reduce) frame(performance.now()); });
 
     var resizeTimer, lastW = W, lastH = H;
     function rebuild() {
@@ -219,11 +238,26 @@
     els.forEach(function (el, n) { el.style.setProperty("--d", (n % 6) * 60 + "ms"); io.observe(el); });
   }
 
+  /* ---------- Sector reels: play only while visible, never under reduced motion ---------- */
+  function initReels() {
+    var vids = document.querySelectorAll("video[data-reel]");
+    if (!vids.length || reduce || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.35 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+
   function start() {
     var c = document.getElementById("hero-net");
     if (c) initHero(c);
     document.querySelectorAll("[data-ticker]").forEach(initTicker);
     initReveals();
+    initReels();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
