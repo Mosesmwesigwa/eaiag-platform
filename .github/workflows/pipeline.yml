@@ -27,6 +27,9 @@ env:
   EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
   EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
   ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  EAIAG_RELIEFWEB_APPNAME: ${{ vars.EAIAG_RELIEFWEB_APPNAME }}   # approved ReliefWeb app name (not secret)
+  EAIAG_OPENALEX_KEY: ${{ secrets.EAIAG_OPENALEX_KEY }}         # free OpenAlex key
+  EAIAG_CONTACT_EMAIL: ${{ secrets.EAIAG_CONTACT_EMAIL }}       # Crossref contact; a secret so it is hidden in public run logs
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   PYTHONUTF8: "1"
 jobs:
