@@ -17,6 +17,7 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 **Schedule**
 - Tuesday edition at 07:00 EAT covers business and markets.
 - Friday edition at 07:00 EAT covers investments, procurement and deadlines.
+- The website is published every day at 07:00 EAT with the stories the owner approved; the newsletter stays twice a week (owner, Dec 2026).
 - Collection runs continuously. Drafting runs overnight. Editors review the day before.
 - Urgent corrections go out as soon as they are confirmed.
 

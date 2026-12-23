@@ -139,3 +139,25 @@ def test_publish_holds_expired_deadline(session, tmp_path):
 def test_wrong_day_needs_override(session, tmp_path):
     with pytest.raises(PublishError):
         publish_edition(session, tmp_path, "https://eaiag.example", now=NOW)  # Saturday
+
+
+def test_daily_publishing_then_edition_gathers(session, tmp_path):
+    from eaiag.publish import publish_approved
+
+    def approved(headline, day):
+        b = Brief(headline=headline, summary="SAMPLE.", status="approved", checks=[], label="reported",
+                  sources=[{"title": "x", "url": "https://x.example"}], approved_at=datetime(2026, 12, day, tzinfo=timezone.utc))
+        session.add(b)
+        session.flush()
+        return b
+
+    monday = approved("SAMPLE: Monday story", 21)
+    r1 = publish_approved(session, tmp_path, "https://eaiag.example", now=datetime(2026, 12, 21, 4, tzinfo=timezone.utc))
+    assert r1.published == [monday.id] and monday.status == "published" and monday.edition_id is None
+    assert "SAMPLE: Monday story" in (tmp_path / "index.html").read_text(encoding="utf-8")
+    with pytest.raises(PublishError):  # nothing new approved
+        publish_approved(session, tmp_path, "https://eaiag.example", now=datetime(2026, 12, 21, 5, tzinfo=timezone.utc))
+    tuesday = approved("SAMPLE: Tuesday story", 22)
+    edition = publish_edition(session, tmp_path, "https://eaiag.example", now=datetime(2026, 12, 22, 4, tzinfo=timezone.utc))
+    assert sorted(edition.published) == sorted([monday.id, tuesday.id])
+    assert monday.edition_id == tuesday.edition_id is not None

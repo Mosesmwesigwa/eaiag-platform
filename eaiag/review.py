@@ -3,8 +3,8 @@
 GitHub Actions builds a preview of the next edition from the drafts waiting for review, and
 Cloudflare Pages shows it on the `review` branch's preview address. The owner looks at it, then
 approves with the "Approve drafts" workflow (a button in GitHub), naming any drafts to hold back.
-Nothing reaches the public site until the owner has approved it and the Tuesday or Friday
-edition is published.
+Nothing reaches the public site until the owner has approved it. Approved stories go on the
+site at 07:00 EAT every day, and into the Tuesday or Friday newsletter edition.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from .checks import has_failures
 from .db import get_engine
 from .models import Brief
-from .publish import PublishError, edition_kind, publish_edition
+from .publish import PublishError, publish_approved
 from .workflow import WorkflowError, approve, sign_off_specialist
 
 WAITING = ("pending", "changes")
@@ -43,8 +43,7 @@ def blocker(brief: Brief) -> str:
     return ""
 
 
-def build_preview(url: str, out_dir: Path, site_url: str, kind: str | None = None,
-                  now: datetime | None = None) -> int:
+def build_preview(url: str, out_dir: Path, site_url: str, now: datetime | None = None) -> int:
     """Build the site as it would look if every waiting draft were approved. The database is not changed."""
     now = now or datetime.now(timezone.utc)
     session = sessionmaker(get_engine(url), expire_on_commit=False)()
@@ -59,7 +58,7 @@ def build_preview(url: str, out_dir: Path, site_url: str, kind: str | None = Non
         session.flush()
         out_dir.mkdir(parents=True, exist_ok=True)
         try:
-            publish_edition(session, out_dir, site_url, kind=kind or edition_kind(now), now=now, actor="preview")
+            publish_approved(session, out_dir, site_url, now=now, actor="preview")
         except PublishError:
             from .publish import build_site
             build_site(session, out_dir, site_url, now)

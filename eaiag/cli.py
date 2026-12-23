@@ -77,11 +77,14 @@ def cmd_draft(args, settings) -> int:
 
 
 def cmd_publish(args, settings) -> int:
-    from .publish import PublishError, publish_edition
+    from .publish import PublishError, publish_approved, publish_edition
 
     try:
         with session_scope(settings.database_url) as s:
-            result = publish_edition(s, settings.site_dir, settings.site_url, kind=args.kind)
+            if args.daily:
+                result = publish_approved(s, settings.site_dir, settings.site_url)
+            else:
+                result = publish_edition(s, settings.site_dir, settings.site_url, kind=args.kind)
     except PublishError as exc:
         print(f"Not published: {exc}", file=sys.stderr)
         return 1
@@ -108,7 +111,7 @@ def cmd_review(args, settings) -> int:
     from .review import approve_waiting, build_preview, parse_ids
 
     if args.action == "preview":
-        count = build_preview(settings.database_url, Path(args.out), settings.site_url, kind=args.kind)
+        count = build_preview(settings.database_url, Path(args.out), settings.site_url)
         print(f"Preview built in {args.out} with {count} drafts waiting (see review.html)")
         return 0
     with session_scope(settings.database_url) as s:
@@ -245,12 +248,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int, default=0)
     p = sub.add_parser("publish", help="publish the Tuesday or Friday edition from approved briefs")
     p.add_argument("--kind", choices=["tue", "fri"], help="override the edition day")
+    p.add_argument("--daily", action="store_true", help="put today's approved stories on the website (no edition, no newsletter)")
     sub.add_parser("build", help="rebuild the static site, for example after a correction")
     sub.add_parser("budget", help="show this month's AI spending")
     p = sub.add_parser("review", help="owner review without a server: build a preview, or approve waiting drafts")
     p.add_argument("action", choices=["preview", "approve"])
     p.add_argument("--out", default="review", help="preview folder (preview action)")
-    p.add_argument("--kind", choices=["tue", "fri"], help="edition day to preview")
     p.add_argument("--hold", default="", help="draft numbers not to approve, e.g. 4,9")
     p.add_argument("--signed-off", default="", help="draft numbers whose specialist sign-off the owner gives")
     p.add_argument("--by", default="owner", help="name recorded as the approver")
