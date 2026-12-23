@@ -59,6 +59,8 @@ def _environment() -> Environment:
                        sectors=taxonomy.SECTORS, stages=taxonomy.STAGES)
     env.filters["eat"] = lambda dt: _aware(dt).astimezone(EAT).strftime("%d %B %Y, %H:%M EAT") if dt else ""
     env.filters["day"] = lambda d: d.strftime("%d %B %Y") if d else ""
+    # Links to other sites: only http(s), whatever reached the database (defence in depth).
+    env.filters["safe_url"] = lambda u: u if isinstance(u, str) and u.strip().lower().startswith(("https://", "http://")) else "#"
     from .dealroom import slug as _country_slug
     env.filters["country_slug"] = _country_slug
     from .translate import LANGS

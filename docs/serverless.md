@@ -82,3 +82,13 @@ These need the public service, which has no server here, so they are left off th
 Ask EAIAG (no menu link), contributor applications ("Applications open soon."), deal room
 introductions ("Introductions are not available yet."), and the sponsor click counter (sponsor
 links go straight to the advertiser). Shorts are kept as downloads on each run, not copied to Google Drive.
+
+## Security settings (owner, in Cloudflare)
+
+- **Branch control:** Pages project → Settings → Builds → Branch control. Production branch: `site`.
+  Preview branches: **Custom**, include only `review`. Then delete any old deployments made from
+  other branches (Deployments → ⋯ → Delete). Code and data branches also carry `_worker.js`, which
+  answers "not found" for every address, so even if one is built nothing leaks.
+- **Cloudflare Access** on `eaiag.pages.dev` and `*.eaiag.pages.dev` (steps above), until launch.
+- In GitHub, only the steps that read or write the `data`, `site` and `review` branches get the
+  GitHub token, and only the drafting step gets the Claude key.

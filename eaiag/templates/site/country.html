@@ -6,7 +6,7 @@
 {% set open = briefs|selectattr('deadline')|selectattr('deadline', 'ge', today)|list %}
 {% if open %}<h2>Open opportunities</h2><div class="grid">{% for b in open %}{{ card(b) }}{% endfor %}</div>{% endif %}
 {% if listings %}<h2>In the deal room</h2><ul class="links">{% for x in listings %}<li><a href="/dealroom.html#deal-{{ x.id }}">{{ x.title }}</a><br><span class="note">{{ x.seeking }}</span></li>{% endfor %}</ul>{% endif %}
-{% if events %}<h2>Events</h2><ul class="links">{% for e in events %}<li><a href="{{ e.url }}" rel="noopener">{{ e.title }}</a><br><span class="note">{{ e.starts|day }}{% if e.city %} · {{ e.city }}{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+{% if events %}<h2>Events</h2><ul class="links">{% for e in events %}<li><a href="{{ e.url|safe_url }}" rel="noopener">{{ e.title }}</a><br><span class="note">{{ e.starts|day }}{% if e.city %} · {{ e.city }}{% endif %}</span></li>{% endfor %}</ul>{% endif %}
 <h2>Latest</h2>
 <div class="grid">{% for b in briefs[:30] %}{{ card(b) }}{% else %}<p>No published stories about {{ country }} yet.</p>{% endfor %}</div>
 </div></section>

@@ -16,7 +16,7 @@
  </div>
  {% if brief.deadline %}<p class="deadline">{{ ui.closes }} {{ brief.deadline.isoformat() }}</p>{% endif %}
  <h2>{{ ui.sources }}</h2>
- <ul class="links">{% for s in brief.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</li>{% endfor %}</ul>
+ <ul class="links">{% for s in brief.sources %}<li>{% if s.url %}<a href="{{ s.url|safe_url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</li>{% endfor %}</ul>
  <p class="note" style="margin-top:48px">{{ ui.note }} <a href="/brief/{{ brief.id }}.html" hreflang="en">{{ ui.original }}</a></p>
 </div></article>
 {% endblock %}

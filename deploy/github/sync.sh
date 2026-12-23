@@ -29,6 +29,9 @@ case "$1" in
     else
       git init -q "$tmp" && git -C "$tmp" checkout -q -b data
     fi
+    # If Cloudflare Pages ever builds this branch, serve nothing: never the database.
+    cp "$(dirname "$0")/../../_worker.js" "$tmp/_worker.js" && git -C "$tmp" add _worker.js
+
     cp "$DB" "$tmp/eaiag.db"
     git -C "$tmp" add eaiag.db
     git -C "$tmp" diff --cached --quiet || git -C "$tmp" commit -qm "${2:-Update data}"

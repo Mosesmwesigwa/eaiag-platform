@@ -18,9 +18,9 @@
  {% if brief.stage or brief.deadline %}<p><span class="opp-tag">Opportunity{% if brief.stage and stage_labels.get(brief.stage) %} · {{ stage_labels[brief.stage] }}{% endif %}</span></p>{% endif %}
  {% if brief.deadline %}<p class="deadline">Closes {{ brief.deadline|day }}</p><p class="note">{{ brief.deadline_note }} Always confirm on the official notice before applying.</p>{% endif %}
  <h2>Sources</h2>
- <ul class="links">{% for s in brief.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}<br><span class="note">{{ s.publisher }}</span></li>{% endfor %}</ul>
+ <ul class="links">{% for s in brief.sources %}<li>{% if s.url %}<a href="{{ s.url|safe_url }}" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}<br><span class="note">{{ s.publisher }}</span></li>{% endfor %}</ul>
  {% if brief.explore_links %}<h2>Explore further</h2>
- <ul class="links explore">{% for l in brief.explore_links %}<li><a href="{{ l.url }}" rel="noopener">{{ l.title }}</a>{% if l.kind %}<br><span class="note">{{ l.kind }}</span>{% endif %}</li>{% endfor %}</ul>
+ <ul class="links explore">{% for l in brief.explore_links %}<li><a href="{{ l.url|safe_url }}" rel="noopener">{{ l.title }}</a>{% if l.kind %}<br><span class="note">{{ l.kind }}</span>{% endif %}</li>{% endfor %}</ul>
  <p class="note">Added by the editor for context. Not sources for this brief.</p>{% endif %}
  {% if brief.corrections %}<h2>Corrections</h2><ul class="links">{% for c in brief.corrections %}<li>{{ c.date }}: {{ c.text }}</li>{% endfor %}</ul>{% endif %}
  <p class="note" style="margin-top:48px">Approved by an EAIAG editor on {{ brief.approved_at|eat }}. {{ 'Written by the contributor.' if brief.contributor_id else 'AI-assisted draft.' }}</p>

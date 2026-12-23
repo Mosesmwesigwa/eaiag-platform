@@ -22,7 +22,6 @@ env:
   EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
   EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
   EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   PYTHONUTF8: "1"
 jobs:
   approve:
@@ -30,12 +29,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # no GitHub token left on disk for later steps
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
       - run: pip install -e .
       - run: deploy/github/sync.sh pull-data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
       - run: eaiag upgrade
       - name: Approve
         env:
@@ -45,4 +48,8 @@ jobs:
         run: eaiag review approve --hold "$HOLD" --signed-off "$SIGNED" --by "$BY"
       - run: eaiag review preview --out review
       - run: deploy/github/sync.sh push-data "approved by ${{ github.actor }} (${{ github.run_id }})"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
       - run: deploy/github/sync.sh push-dir review review
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # only the steps that read or write the data and site branches
