@@ -60,6 +60,10 @@ jobs:
       - run: eaiag upgrade && eaiag sources
       - name: Collect
         if: steps.step.outputs.name == 'collect' || steps.step.outputs.name == 'draft'
+        env:   # only this step sees the source keys
+          EAIAG_RELIEFWEB_APPNAME: ${{ vars.EAIAG_RELIEFWEB_APPNAME }}   # approved ReliefWeb app name (not secret)
+          EAIAG_OPENALEX_KEY: ${{ secrets.EAIAG_OPENALEX_KEY }}         # free OpenAlex key
+          EAIAG_CONTACT_EMAIL: ${{ secrets.EAIAG_CONTACT_EMAIL }}       # Crossref contact; a secret so it is hidden in public run logs
         run: eaiag collect
       - name: Draft with Claude
         if: steps.step.outputs.name == 'draft'
