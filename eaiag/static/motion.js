@@ -252,12 +252,58 @@
     vids.forEach(function (v) { io.observe(v); });
   }
 
+  /* ---------- Scroll-linked motion: elements ease with the scroll position instead of popping in.
+     Each [data-scroll] element (and the hero text) gets --p from 0 to 1 as it crosses the screen. ---------- */
+  function initScroll() {
+    if (reduce) return;
+    var els = [].slice.call(document.querySelectorAll("[data-scroll], .hero-in"));
+    if (!els.length) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var vh = window.innerHeight || 1;
+      els.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) return;
+        var p = el.classList.contains("hero-in")
+          ? Math.min(1, Math.max(0, -r.top / Math.max(r.height, 1)))   // 0 at the top, 1 once scrolled past
+          : Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)));       // 0 entering, 1 well inside
+        el.style.setProperty("--p", p.toFixed(3));
+      });
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    document.documentElement.classList.add("scroll-motion");
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    update();
+  }
+
+  /* ---------- Country tiles: three.js, loaded only when near the screen and only where it is welcome ---------- */
+  function initTiles() {
+    var host = document.querySelector("[data-tiles]");
+    if (!host || reduce || !("IntersectionObserver" in window)) return;
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+    try {
+      var t = document.createElement("canvas");
+      if (!(t.getContext("webgl2") || t.getContext("webgl"))) return;
+    } catch (e) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      import("/static/tiles.js").then(function (m) { m.mount(host); }).catch(function () {});
+    }, { rootMargin: "300px 0px" });
+    io.observe(host);
+  }
+
   function start() {
     var c = document.getElementById("hero-net");
     if (c) initHero(c);
     document.querySelectorAll("[data-ticker]").forEach(initTicker);
     initReveals();
     initReels();
+    initScroll();
+    initTiles();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

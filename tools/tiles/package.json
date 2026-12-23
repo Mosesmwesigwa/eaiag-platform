@@ -1,0 +1,12 @@
+{
+  "name": "eaiag-tiles-build",
+  "private": true,
+  "description": "Builds eaiag/static/tiles.js from eaiag/static/src/tiles.js (see docs/motion.md)",
+  "scripts": {
+    "build": "esbuild ../../eaiag/static/src/tiles.js --bundle --format=esm --minify --legal-comments=inline --target=es2020 --outfile=../../eaiag/static/tiles.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

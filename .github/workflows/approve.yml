@@ -19,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 env:
   EAIAG_DATABASE_URL: sqlite:///data/eaiag.db
+  EAIAG_CHARTS_DIR: data/charts
   EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
   EAIAG_PUBLIC_URL: ""        # no server: forms that need one stay off the site
   EAIAG_SIGNUP_URL: ${{ vars.EAIAG_SIGNUP_URL }}   # Brevo embedded form address

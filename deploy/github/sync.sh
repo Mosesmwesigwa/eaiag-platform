@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keep EAIAG's state in this repository instead of on a server.
-#   sync.sh pull-data            fetch eaiag.db from the `data` branch (if it exists)
-#   sync.sh push-data "message"  commit eaiag.db to the `data` branch, keeping history as a backup
+#   sync.sh pull-data            fetch eaiag.db and story charts from the `data` branch (if it exists)
+#   sync.sh push-data "message"  commit eaiag.db and story charts to the `data` branch, keeping history as a backup
 #   sync.sh push-dir DIR BRANCH  replace BRANCH with the contents of DIR (site and review previews)
 # Runs inside GitHub Actions; needs `contents: write` permission.
 set -euo pipefail
@@ -17,6 +17,7 @@ case "$1" in
       tmp="$(mktemp -d)"
       git clone -q --depth 1 --branch data "$REMOTE" "$tmp"
       cp "$tmp/eaiag.db" "$DB"
+      if [ -d "$tmp/charts" ]; then mkdir -p "$(dirname "$DB")/charts" && cp -R "$tmp/charts/." "$(dirname "$DB")/charts/"; fi
       echo "Restored $DB from the data branch"
     else
       echo "No data branch yet: starting a new database"
@@ -30,7 +31,8 @@ case "$1" in
       git init -q "$tmp" && git -C "$tmp" checkout -q -b data
     fi
     cp "$DB" "$tmp/eaiag.db"
-    git -C "$tmp" add eaiag.db
+    if [ -d "$(dirname "$DB")/charts" ]; then mkdir -p "$tmp/charts" && cp -R "$(dirname "$DB")/charts/." "$tmp/charts/"; fi
+    git -C "$tmp" add -A
     git -C "$tmp" diff --cached --quiet || git -C "$tmp" commit -qm "${2:-Update data}"
     git -C "$tmp" push -q "$REMOTE" HEAD:data
     ;;

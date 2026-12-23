@@ -206,3 +206,29 @@ nav.langs a{text-decoration:none;color:var(--mute)}nav.langs a:hover{color:var(-
 [dir="rtl"] .article,[dir="rtl"] .reading{text-align:right}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:var(--s4);margin:var(--s4) 0}
 .plan{border-top:2px solid var(--ink);padding-top:var(--s2)}.plan .price{font:600 var(--t-h2)/1.1 "Inter Tight",Inter,sans-serif}
+
+/* Story chart animations (Manim): a still image until on screen, never moving under reduced motion. */
+.chart{margin:var(--s4) 0;max-width:68ch}
+.chart video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chart figcaption{margin-top:var(--s1)}
+
+/* Africa and the world: the Blender globe and the three.js country tiles. */
+.world{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s5);align-items:center}
+.globe{max-width:440px;width:100%;margin-inline:auto}
+.globe video{display:block;width:100%;height:auto;aspect-ratio:1;background:#fff}
+.tile-list{list-style:none;margin:var(--s3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s1)}
+.tile-list a{display:inline-flex;gap:6px;align-items:baseline;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--red);color:var(--ink);text-decoration:none;font-weight:600}
+.tile-list a:hover,.tile-list a:focus-visible{border-color:var(--ink);border-left-color:var(--red)}
+.tile-list span{font-weight:400;color:var(--mute);font-size:14px}
+.tiles{position:relative}
+.tiles-live{height:clamp(260px,32vw,380px)}
+.tiles-live .tile-list{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tiles-live .tile-list:focus-within{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+.tiles-live:focus-within .tiles-canvas{display:none}
+.tiles-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:760px){.world{grid-template-columns:1fr}.globe{max-width:300px}}
+/* Scroll-linked easing (motion.js sets --p); nothing moves under reduced motion. */
+.scroll-motion .globe[data-scroll]{transform:translateY(calc((1 - var(--p,1)) * 48px)) rotate(calc((1 - var(--p,1)) * -8deg)) scale(calc(.92 + var(--p,1) * .08));opacity:calc(.35 + var(--p,1) * .65);will-change:transform}
+.scroll-motion .hero-in{transform:translateY(calc(var(--p,0) * -40px));opacity:calc(1 - var(--p,0) * .6)}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){.scroll-motion .globe[data-scroll],.scroll-motion .hero-in{transform:none;opacity:1}}

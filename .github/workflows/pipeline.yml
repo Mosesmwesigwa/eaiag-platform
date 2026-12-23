@@ -21,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 env:
   EAIAG_DATABASE_URL: sqlite:///data/eaiag.db
+  EAIAG_CHARTS_DIR: data/charts
   EAIAG_SITE_DIR: site
   EAIAG_SHORTS_DIR: shorts
   EAIAG_SITE_URL: ${{ vars.EAIAG_SITE_URL || 'https://eaiag.com' }}
@@ -63,6 +64,12 @@ jobs:
         if: steps.step.outputs.name == 'draft'
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "No ANTHROPIC_API_KEY secret yet: skipping drafting"; else eaiag draft; fi
+      - name: Chart animations for new drafts (Manim, rendered once and kept on the data branch)
+        if: steps.step.outputs.name == 'draft'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+          pip install -q -e ".[charts]"
+          eaiag charts || echo "Charts skipped"
       - name: Publish the edition (owner-approved drafts only, and only once the owner turns publishing on)
         if: steps.step.outputs.name == 'publish' && vars.EAIAG_PUBLISHING == 'on'
         run: eaiag publish || echo "No edition published"
