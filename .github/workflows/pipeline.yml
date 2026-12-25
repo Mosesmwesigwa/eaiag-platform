@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "0 */3 * * *"   # collect every 3 hours and refresh the review preview
     - cron: "0 19 * * *"    # 22:00 EAT: draft overnight with Claude (inside the US$10 monthly cap)
-    - cron: "0 4 * * 2,5"   # 07:00 EAT Tuesday and Friday: publish the edition from owner-approved drafts
+    - cron: "0 4 * * *"     # 07:00 EAT every morning: publish the owner-approved stories
     - cron: "30 4 * * *"    # 07:30 EAT: render the day's Shorts from published stories
   workflow_dispatch:
     inputs:
@@ -48,7 +48,7 @@ jobs:
         run: |
           case "$SCHEDULE" in
             "0 19 * * *")  s=draft ;;
-            "0 4 * * 2,5") s=publish ;;
+            "0 4 * * *")   s=publish ;;
             "30 4 * * *")  s=shorts ;;
             "")            case "$CHOSEN" in collect|draft|publish|shorts) s="$CHOSEN" ;; *) s=collect ;; esac ;;
             *)             s=collect ;;
@@ -84,6 +84,8 @@ jobs:
           path: shorts/
           retention-days: 30
           if-no-files-found: ignore
+      - name: Reject waiting drafts older than seven days
+        run: eaiag review expire
       - name: Build the public site and the review preview
         run: |
           eaiag build

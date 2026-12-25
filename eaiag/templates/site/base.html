@@ -4,24 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}EAIAG{% endblock %}</title>
-<meta name="description" content="{% block description %}Free, AI-assisted and editor-reviewed business news and opportunities for Africa and the world, twice a week.{% endblock %}">
+<meta name="description" content="{% block description %}World business news, and what it means for Africa. Free, short and linked to the original source.{% endblock %}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/static/site.css">
-<script src="/static/motion.js" defer></script>
 <link rel="alternate" type="application/rss+xml" title="EAIAG" href="/feed.xml">
 {% block alternates %}{% endblock %}
 </head>
 <body>
+{% set here = page|default('') %}
 <header class="top"><div class="wrap">
- <a class="logo" href="/"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#db0011"/><path d="M7 24c6-10 16-10 22-5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="14" r="3" fill="#fff"/><circle cx="26" cy="11" r="3" fill="#1d1d1b"/></svg><span>EAIAG<small>Business intelligence network</small></span></a>
- <nav class="main" aria-label="Main"><a href="/">Newsfeed</a><a href="/editions.html">Editions</a><a href="/opportunities.html">Opportunities</a><a href="/countries.html">Countries</a><a href="/events.html">Events</a><a href="/dealroom.html">Deal room</a><a href="/diaspora.html">Diaspora</a><a href="/markets.html">Global markets</a>{% if public_url %}<a href="{{ public_url }}/ask">Ask EAIAG</a>{% endif %}<a href="/standards.html">Standards</a><a href="{{ public_url ~ '/subscribe' if public_url else '/newsletter.html' }}">Newsletter</a></nav>
- <nav class="langs" aria-label="Languages"><a href="/" hreflang="en" lang="en">English</a>{% for code, (name, d) in langs.items() %}<a href="/{{ code }}/" hreflang="{{ code }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</nav>
+ <a class="logo" href="/">EAIAG</a>
+ <nav class="main" aria-label="Main">{% for href, label in [('world', 'World'), ('africa', 'Africa'), ('sectors', 'Sectors'), ('opportunities', 'Opportunities')] %}<a href="/{{ href }}.html"{% if here == href ~ '.html' or (href == 'sectors' and here.startswith('sector/')) or (href == 'africa' and here.startswith('country/')) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 </div></header>
-<div class="strip"><div class="wrap">New editions every Tuesday and Friday at 07:00 East Africa Time. Every item is reviewed by an editor and labelled by origin.</div></div>
 <main>{% block main %}{% endblock %}</main>
 <footer class="band"><div class="wrap">
- <div><h3>EAIAG</h3><p>A free, AI-assisted and editor-reviewed business publication connecting African markets with each other and with the world.</p></div>
- <div><h3>Our standards</h3><p>AI assistance is disclosed. Every item is labelled Reported, Registered contributor, or Company or sponsored. Responsibility for reported facts stays with the original publisher. <a href="/standards.html">Read more</a></p></div>
+ <div><h3>EAIAG</h3><p>World business news, and what it means for African economies and sectors. We share stories other publishers have released and link you to each one. AI drafts the summaries and an editor approves every story. <a href="/standards.html">Our standards</a></p></div>
+ <div><h3>Complaints and corrections</h3><p>Something wrong, or a story you want taken down? Write to <a href="mailto:engage@eaiag.com">engage@eaiag.com</a>. Corrections are listed on the <a href="/standards.html">standards page</a>.</p></div>
  <div><h3>Free newsletter</h3><p>Tuesdays and Fridays at 07:00 EAT. Choose your sectors and countries.</p>
   {% if public_url %}<form class="signup mini" method="post" action="{{ public_url }}/subscribe"><label class="sr">Email<input type="email" name="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"></label>
   <div aria-hidden="true" style="position:absolute;left:-9999px"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
@@ -31,8 +29,9 @@
   <button class="btn" type="submit">Subscribe</button> <a href="/newsletter.html">Pick sectors and countries</a></form>
   {% else %}<p class="note">Sign-up opens soon.</p>{% endif %}
   <p class="note">Unsubscribe any time with one click. <a href="/privacy.html">Privacy</a></p></div>
- <div><h3>Write for EAIAG</h3><p>Experts, advisers and companies can register to publish under their own name. {% if public_url %}<a href="{{ public_url }}/contribute">Apply to contribute</a>{% else %}Applications open soon.{% endif %}</p>
- <h3>Corrections</h3><p>Found an error? Corrections are logged publicly on the standards page.</p></div>
+ <div><h3>More</h3><nav class="more" aria-label="More pages"><a href="/editions.html">Editions</a><a href="/countries.html">Countries</a><a href="/events.html">Events</a><a href="/dealroom.html">Deal room</a><a href="/diaspora.html">Diaspora</a>{% if public_url %}<a href="{{ public_url }}/ask">Ask EAIAG</a>{% endif %}<a href="{{ public_url ~ '/subscribe' if public_url else '/newsletter.html' }}">Newsletter</a><a href="/privacy.html">Privacy</a></nav>
+ <p>Write for EAIAG: {% if public_url %}<a href="{{ public_url }}/contribute">apply to contribute</a>{% else %}Applications open soon.{% endif %}</p>
+ <nav class="langs" aria-label="Languages"><a href="/" hreflang="en" lang="en">English</a>{% for code, (name, d) in langs.items() %}<a href="/{{ code }}/" hreflang="{{ code }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</nav></div>
 </div></footer>
 </body>
 </html>

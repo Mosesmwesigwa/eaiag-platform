@@ -32,7 +32,7 @@ def test_robots_blocks(session, source, feed_client):
 
 def test_shortlist_skips_untagged(session, source, feed_client):
     Collector(session, "test-agent", client=feed_client).collect_source(source, now=NOW)
-    chosen = shortlist(session, limit=5)
+    chosen = shortlist(session, limit=5, now=NOW)
     assert {i.title for i in chosen} >= {"Nigeria mini-grid programme opens new bidding round"}
     weather = session.query(Item).filter_by(title="Weather is nice today").one()
     assert weather.status == "skipped"

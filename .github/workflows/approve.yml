@@ -1,5 +1,5 @@
 # The owner's approval button. Look at the review preview first, then run this workflow
-# from the Actions tab. Approved drafts go out in the next Tuesday or Friday edition.
+# from the Actions tab. Approved drafts go live the next morning at 07:00 EAT.
 name: approve drafts
 on:
   workflow_dispatch:

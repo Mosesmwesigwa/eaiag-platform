@@ -60,7 +60,11 @@ def test_static_site_without_public_service(db_url, tmp_path, monkeypatch):
     assert "/ask" not in home and "/contribute" not in home and "Applications open soon." in home
     page = (tmp_path / "newsletter.html").read_text(encoding="utf-8")
     assert 'name="COUNTRY"' in page and 'name="SECTOR"' in page
-    assert "/newsletter.html" in (tmp_path / "_redirects").read_text(encoding="utf-8")
+    # Cloudflare Pages redirects /x.html to /x, so a rule from /x to /x.html would loop for ever.
+    rules = [line.split() for line in (tmp_path / "_redirects").read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert ["/join", "/newsletter", "302"] in rules
+    for source, target, _ in rules:
+        assert not target.endswith(".html") and not (tmp_path / f"{source.strip('/')}.html").exists()
     monkeypatch.setenv("EAIAG_SIGNUP_URL", "javascript:alert(1)")
     with session_scope(db_url) as s:
         build_site(s, tmp_path, "https://eaiag.example", public_url="")

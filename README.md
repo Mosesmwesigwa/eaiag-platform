@@ -12,7 +12,7 @@ This repository is the first working version. It covers the core cycle: collect,
 | Collect | Reads each active feed (respecting robots.txt), removes duplicates, tags each item by sector, country and region, and ranks it | `eaiag collect` | No |
 | Draft | Shortlists the best items and asks Claude for a brief that keeps reported fact, claim and analysis separate. Runs automated checks against the source text | `eaiag draft` | Yes, within the monthly cap |
 | Review | Editors edit, label, approve, request changes or reject in the newsroom app. Land, carbon, allegations and investment promotions need specialist sign-off first | `eaiag editor` | No |
-| Publish | Builds the Tuesday or Friday edition from approved briefs, re-checks deadlines, and writes the static site, RSS feed and an email version | `eaiag publish` | No |
+| Publish | Builds the morning edition from approved briefs, re-checks deadlines, and writes the static site, RSS feed and an email version | `eaiag publish` | No |
 | Correct | Editors publish a correction on a live brief; it shows on the brief and on the public standards page | newsroom app | No |
 
 ### Trust labels
@@ -49,7 +49,7 @@ eaiag sources
 eaiag collect
 eaiag draft                       # needs ANTHROPIC_API_KEY, or `ant auth login` on the server
 eaiag editor                      # open http://127.0.0.1:8000, sign in with any name and EAIAG_EDITOR_TOKEN
-eaiag publish --kind tue          # --kind is only needed outside Tuesday and Friday
+eaiag publish --kind tue          # --kind overrides the day (tue, fri or day)
 python -m http.server -d site     # preview the public site
 ```
 

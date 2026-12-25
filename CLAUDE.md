@@ -4,20 +4,28 @@ Read this before changing anything. It records what the owner has decided, so yo
 
 ## What EAIAG is
 
-EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It covers Africa and the wider world, and it introduces the outside world to African business and investment, and African countries to each other. Collection runs all the time. AI organises and drafts. Humans approve everything before publication. Editions go out on a fixed schedule.
+EAIAG.com is a free, simple, AI-run website that shares world business news and shows what it means for African economies and sectors (owner, Dec 2026). It does not produce news: it shares stories other publishers have released, sends readers to them, and earns from advertising as traffic grows. Collection runs all the time. AI organises and drafts. Humans approve everything before publication. Approved stories go live every morning.
 
-- **Owner:** East African Investment Advisory Group (GitHub `Mosesmwesigwa`).
-- **Concept note:** the latest is v9, in the claude.ai project files under `revisions/`.
-- **Clickable prototype:** https://claude.ai/artifact/E6bButaNzM1hesdC7kzWQq. It is the design and feature reference, and all its content is sample content.
+- **Owner:** East African Investment Advisory Group (GitHub organization `eaiag`, repository `eaiag/eaiag-platform`; the owner's own login is `Mosesmwesigwa`). The old address `Mosesmwesigwa/eaiag-platform` only redirects: never create a repository with that name there.
+- **Concept note:** "EAIAG.com concept note: world business news for Africa" (23 Dec 2026), https://claude.ai/artifact/SmYoRB5JzZqPQZPLxMW7YJ. It replaces v9 and earlier.
+- **Clickable prototype:** https://claude.ai/artifact/E6bButaNzM1hesdC7kzWQq. It is an older reference, and all its content is sample content. Where it differs, the concept note wins.
 - **Pilot:** 90 days, focused on Uganda, Kenya and Rwanda, with wider African and global coverage.
 - **Budget:** external services are capped at US$30 a month, of which about US$10 is for AI. Owner rule (Dec 2026): only free sources and free tools until EAIAG earns. No paid APIs, licences or video services.
 
 ## Decisions already made (do not reopen)
 
+**Seven-day rule** (`eaiag/freshness.py`)
+- News older than seven days is never chosen, approved or published. Older tenders and calls stay only while their deadline is open. Sources dated in the future are refused. Waiting drafts that become too old are rejected automatically and recorded in the audit log.
+
+**World news leads**
+- About 60% of each night's drafts are world business stories chosen for their link to Africa, and the rest are African stories. If one side is short, the other fills in. No source supplies more than a quarter of a run (at least two).
+- Never tell readers that a source text was cut off or truncated. A check blocks such drafts.
+
 **Schedule**
+- Approved stories go live every morning at 07:00 EAT, up to eight a day, newest first. The Tuesday and Friday editions also feed the newsletter.
 - Tuesday edition at 07:00 EAT covers business and markets.
 - Friday edition at 07:00 EAT covers investments, procurement and deadlines.
-- Collection runs continuously. Drafting runs overnight. Editors review the day before.
+- Collection runs continuously. Drafting runs overnight. The owner reviews before the next morning.
 - Urgent corrections go out as soon as they are confirmed.
 
 **Human in the loop**
@@ -72,10 +80,13 @@ EAIAG.com is a free, AI-assisted and editor-reviewed business news platform. It 
 - Page background is pure white (`#ffffff`) everywhere, with no dark theme. Light grey (`#f3f3f3`) is only for small boxes inside the page.
 - Square corners. Fonts: Inter Tight for headings, Inter for text.
 - Human-made, editorial layout (owner, Dec 2026): one type scale in CSS variables (body 17px with 1.65 line height, lede 19 to 22px, headings 26 to 56px, hero up to 80px, tight heading letter-spacing), reading columns of about 68 characters, a 12-column grid with a large lead story, hairline rules instead of boxed cards, section heads with a charcoal rule and a small red kicker, and generous spacing on an 8px base. Keep new pages on these variables in `eaiag/static/site.css`.
-- Business-terminal density with energetic motion (owner, Dec 2026, inspired by data-heavy financial news and immersive agency sites, technique only, no names or marks): a scrolling headline tape, a sector data board counted only from published briefs, short original MP4 sector loops in `eaiag/static/media/` (logistics, AI and technology, culture; under 100 KB each, poster image, play only on screen, never under reduced motion), spring easing on reveals, a drawn red swoosh under the hero headline, and cross-page view transitions. Use only original or licensed media. New sector loops are welcome; keep them small.
+- Simple pages, phone first (owner's concept note, Dec 2026). A red bar with the name and four menu choices: World, Africa, Sectors, Opportunities. Other pages stay online and are linked from the footer only. The home page is a short list of stories: tag, headline, "For Africa:" line, source and date, with one labelled sponsor slot after the third story.
+- Every story page: tag, headline, summary, a large red "Read the full story at [source]" button, then Reported fact, Official claim and Our analysis. All four parts stay.
+- No pop-ups, no video that starts by itself and no JavaScript on the site's own pages. The earlier hero map, headline tape, data board and sector loops are no longer shown; their files stay in `eaiag/static/` until the owner decides about them.
+- Complaints address on every page: engage@eaiag.com.
+- Cloudflare Pages serves `/x.html` at `/x`. Never add a redirect from `/x` to `/x.html`: it loops for ever.
 - EAIAG Shorts (owner, Dec 2026: lots of videos, daily posting): seven shorts a day cut only from published briefs, rendered free on our own server (Pillow and ffmpeg, `eaiag/shorts/`, see `docs/shorts.md`), in 9:16, 1:1 and 16:9 with captions, carousels and per-channel captions. An editor approves each one. Posting stays off until the owner sets `EAIAG_SHORTS_POSTING=on`.
 - Works well on phones and slow connections.
-- AI-first motion (owner, Dec 2026): the home page hero is a live network of African and world business hubs on a dotted map of Africa, with an AI pipeline ticker, count-up figures and scroll reveals (`eaiag/static/motion.js`, no external libraries). Inspired by immersive agency sites in technique only. Keep it light: it pauses off screen, and it turns off for readers who ask for reduced motion.
 
 **Stack (fits the US$30 a month budget)**
 - Python 3.11+ and SQLAlchemy, with SQLite for development and PostgreSQL in production.
@@ -98,7 +109,7 @@ PR #1 (`phase-1-core`, waiting for the owner to merge) builds the core cycle:
 | `eaiag/checks.py` | Figures not found in the source, passed deadlines, missing time zones, missing links, unattributed claims, specialist flag |
 | `eaiag/workflow.py` | Approve, request changes, reject, specialist sign-off, corrections. Failed checks block approval |
 | `eaiag/editor/` | Newsroom app with HTTP Basic auth (editor name plus `EAIAG_EDITOR_TOKEN`), HMAC CSRF tokens on every form, and Jinja autoescape |
-| `eaiag/publish.py` | Tuesday and Friday editions, deadline re-check, no duplicate editions, static site, RSS feed and email HTML |
+| `eaiag/publish.py` | Daily, Tuesday and Friday editions, deadline and age re-check, no duplicate editions, static site, RSS feed and email HTML |
 | `eaiag/newsletter.py`, `eaiag/public/` | Newsletter (PR 6): sign-up is just an email (owner: people subscribe of their own will, keep it simple), one-click unsubscribe, Brevo free tier with a 300-a-day carry-over, open and click stats. Sending off until `EAIAG_NEWSLETTER_SENDING=on` |
 | `eaiag/contributors.py` | Registered contributors and companies (PR 7): apply with terms at `/contribute`, editor identity check in the newsroom, private submission link, submissions enter the review queue with the label set automatically. See `docs/contributors.md` |
 | `eaiag/alerts.py` | Watchlists and daily email alerts, and the free WhatsApp Channel digest (PR 8). See `docs/alerts.md` |

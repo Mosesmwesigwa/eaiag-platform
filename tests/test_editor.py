@@ -1,4 +1,5 @@
 import base64
+from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -20,7 +21,8 @@ def app_client(db_url, tmp_path):
         src = Source(key="s", name="S", url="https://s.example/feed", permitted_use="ok")
         s.add(src)
         s.flush()
-        item = Item(source_id=src.id, url="https://s.example/a", title="Uganda solar plant", summary="A 20 MW solar plant in Uganda.", content_hash="h")
+        item = Item(source_id=src.id, url="https://s.example/a", title="Uganda solar plant", summary="A 20 MW solar plant in Uganda.", content_hash="h",
+                    published_at=datetime.now(timezone.utc))
         s.add(item)
         s.flush()
         s.add(Brief(item_id=item.id, headline="Uganda solar plant", summary="A 20 MW solar plant in Uganda.", sectors=["energy"],

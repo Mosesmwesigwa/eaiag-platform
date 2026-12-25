@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import html
 import logging
+import math
 import re
 import time
 from dataclasses import dataclass
@@ -20,7 +21,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import apis, taxonomy
+from . import apis, freshness, taxonomy
 from .models import Item, Source
 
 log = logging.getLogger(__name__)
@@ -50,7 +51,8 @@ def score_item(title: str, summary: str, sectors: list[str], countries: list[str
     text = f"{title} {summary}"
     score = 0.0
     score += 2.0 * min(len(sectors), 2)
-    score += 1.5 if countries else (1.0 if taxonomy.africa_region(text) else 0.0)
+    # Direct African link, or, for a world story, how many markets that matter to Africa it touches.
+    score += 1.5 if countries else (1.0 if taxonomy.africa_region(text) else 0.5 * min(taxonomy.market_signals(text), 3))
     score += 3.0 if taxonomy.is_opportunity(text) else 0.0
     score += 1.0 if re.search(r"(US\$|USD|\$|€|£|KES|UGX|NGN|ZAR)\s?\d", text) else 0.0
     if published:
@@ -179,22 +181,29 @@ class Collector:
         return results
 
 
-def shortlist(session: Session, limit: int, min_score: float = 3.0, global_share: float = 0.25) -> list[Item]:
-    """Mark the best new items for drafting.
+def shortlist(session: Session, limit: int, min_score: float = 3.0, world_share: float = 0.6,
+              now: datetime | None = None) -> list[Item]:
+    """Mark the best new items for drafting. World business news leads (owner, Dec 2026).
 
-    Stories about Africa come first. World stories with no Africa link go to Global Markets
-    when they move markets African businesses trade in, up to `global_share` of the run.
-    Items with no sector, or world stories with no market signal, are skipped.
+    `world_share` of the run goes to world stories that move markets African businesses trade in,
+    and the rest to stories about Africa. If one side is short, the other fills the space.
+    No source supplies more than a quarter of a run (at least two), so one busy feed cannot fill it.
+    Old news, items with no sector and world stories with no market signal are skipped.
     """
-    global_limit = int(limit * global_share)
-    global_count = 0
+    from .discovery import fingerprint
+
+    now = now or datetime.now(timezone.utc)
     candidates = session.scalars(
         select(Item).join(Source).where(Source.active.is_(True), Item.status == "new").order_by(Item.score.desc(), Item.collected_at.desc())
     ).all()
-    from .discovery import fingerprint
-    seen = set()
-    chosen = []
+    per_source = max(2, limit // 4)
+    seen: set[str] = set()
+    world: list[Item] = []
+    africa: list[Item] = []
     for item in candidates:
+        if freshness.item_problem(item, now):
+            item.status = "skipped"
+            continue
         text = f"{item.title} {item.summary}"
         region = taxonomy.africa_region(text)
         if not region:
@@ -214,12 +223,24 @@ def shortlist(session: Session, limit: int, min_score: float = 3.0, global_share
             continue
         if key:
             seen.add(key)
-        if len(chosen) >= limit:
-            continue
-        if region == taxonomy.GLOBAL:
-            if global_count >= global_limit:
+        (world if region == taxonomy.GLOBAL else africa).append(item)
+
+    chosen: list[Item] = []
+    used: dict[int, int] = {}
+
+    def take(items: list[Item], room: int) -> None:
+        for item in items:
+            if room <= 0:
+                return
+            if item in chosen or used.get(item.source_id, 0) >= per_source:
                 continue
-            global_count += 1
+            used[item.source_id] = used.get(item.source_id, 0) + 1
+            chosen.append(item)
+            room -= 1
+
+    take(world, math.ceil(limit * world_share))
+    take(africa, limit - len(chosen))
+    take(world, limit - len(chosen))
+    for item in chosen:
         item.status = "shortlisted"
-        chosen.append(item)
     return chosen

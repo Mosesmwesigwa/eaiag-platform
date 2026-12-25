@@ -2,6 +2,27 @@
 
 Checked on 19 December 2026. The machine-readable list is [`sources.yaml`](../sources.yaml); `eaiag sources` loads it.
 
+
+## Update, 25 December 2026
+
+**Added** (feed and terms read on 25 December; their first live run comes after this change is merged):
+
+| Source | Licence | Note |
+|---|---|---|
+| European Central Bank press | Free use, ECB cited as source | Summary only; signed papers excluded |
+| European Commission press corner | CC BY 4.0 | The copy read was saved in October: check the first live run |
+| GOV.UK Department for Business and Trade | Open Government Licence v3.0 | A few items a month |
+| The Conversation Global: Business | CC BY-ND 4.0 | Own summary and link only |
+| Global Voices: Economics and business | CC BY 3.0 | Credit author and Global Voices |
+
+**Paused** (`active: false`, reason in `sources.yaml`): the four UN News feeds (address not found), UN Tourism and both
+African Development Bank feeds (the site refuses the collector), WHO news and the ReliefWeb API (robots.txt).
+The figures below describe the 19 December check, before these changes.
+
+**Still open.** Some GDELT searches fail because GDELT limits how often they may be called. They only bring in leads, which
+are never drafted or shown. Daily world business news remains the thinnest area: most large news
+publishers do not allow this use.
+
 ## In short
 
 - **79 sources** were recorded out of about 140 checked across Africa and world markets.

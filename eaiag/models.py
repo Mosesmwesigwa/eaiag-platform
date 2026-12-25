@@ -100,7 +100,7 @@ class Edition(Base):
     __tablename__ = "editions"
     id: Mapped[int] = mapped_column(primary_key=True)
     slug: Mapped[str] = mapped_column(String(40), unique=True)  # e.g. 2026-12-22-tue
-    kind: Mapped[str] = mapped_column(String(10))  # tue | fri
+    kind: Mapped[str] = mapped_column(String(10))  # tue | fri | day
     focus: Mapped[str] = mapped_column(String(100))
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Optional newsletter sponsor, always shown as sponsored. Sponsors never choose or edit the stories.

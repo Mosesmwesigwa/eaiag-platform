@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Editions | EAIAG{% endblock %}
 {% block main %}
-<section class="band"><div class="wrap article"><div class="section-head"><div><p class="kicker">Archive</p><h1>Editions</h1></div><p class="note">Tuesday: business and markets. Friday: investments, procurement and deadlines. Both at 07:00 East Africa Time.</p></div>
-{% for e in editions %}<div class="ed-item"><span class="n">{{ 'Tue' if e.kind == 'tue' else 'Fri' }}</span><div><h3><a href="/edition/{{ e.slug }}.html">{{ e.published_at|eat }}</a></h3><p class="note">{{ e.focus }}</p></div></div>{% else %}<p>No editions yet.</p>{% endfor %}
+<section class="band"><div class="wrap article"><div class="section-head"><div><p class="kicker">Archive</p><h1>Editions</h1></div><p class="note">New stories every morning at 07:00 East Africa Time. The Tuesday and Friday editions also go out as the newsletter.</p></div>
+{% for e in editions %}<div class="ed-item"><span class="n">{{ {'tue': 'Tue', 'fri': 'Fri'}.get(e.kind, 'Day') }}</span><div><h3><a href="/edition/{{ e.slug }}.html">{{ e.published_at|eat }}</a></h3><p class="note">{{ e.focus }}</p></div></div>{% else %}<p>No editions yet.</p>{% endfor %}
 </div></section>
 {% endblock %}

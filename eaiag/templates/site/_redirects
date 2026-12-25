@@ -1,11 +1,11 @@
-{% set join = public_url ~ '/subscribe' if public_url else '/newsletter.html' %}/newsletter  {{ join }}  302
-/join        {{ join }}  302
-/deals       /dealroom.html  302
-/events      /events.html  302
-/diaspora    /diaspora.html  302
-/countries   /countries.html  302
-/grants      /opportunities.html  302
-/markets     /markets.html  302
-/today       /  302
-{% if public_url %}/ask         {{ public_url }}/ask  302
-{% endif %}/editions    /editions.html  302
+{# Cloudflare Pages already serves /events.html at /events, and redirects the .html address there. A rule such as
+"/events /events.html" therefore loops for ever, so only names with no page of their own are listed, without .html. #}
+{% if public_url %}/newsletter    {{ public_url }}/subscribe  302
+/join          {{ public_url }}/subscribe  302
+/ask           {{ public_url }}/ask  302
+{% else %}/join          /newsletter  302
+{% endif %}/deals         /dealroom  302
+/grants        /opportunities  302
+/markets       /world  302
+/markets.html  /world  302
+/today         /  302

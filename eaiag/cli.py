@@ -107,6 +107,15 @@ def cmd_review(args, settings) -> int:
 
     from .review import approve_waiting, build_preview, parse_ids
 
+    if args.action == "expire":
+        from .workflow import reject_stale
+
+        with session_scope(settings.database_url) as s:
+            rejected = reject_stale(s)
+        for brief_id, why in rejected:
+            print(f"Rejected draft {brief_id}: {why}")
+        print(f"{len(rejected)} old drafts rejected under the seven-day rule")
+        return 0
     if args.action == "preview":
         count = build_preview(settings.database_url, Path(args.out), settings.site_url, kind=args.kind)
         print(f"Preview built in {args.out} with {count} drafts waiting (see review.html)")
@@ -164,6 +173,7 @@ def cmd_newsletter(args, settings) -> int:
     from . import newsletter
     from .mailer import MailError, get_mailer
     from .models import Edition
+    from .publish import NEWSLETTER_KINDS
 
     with session_scope(settings.database_url) as s:
         if args.action == "stats":
@@ -172,7 +182,8 @@ def cmd_newsletter(args, settings) -> int:
                 rate = lambda n: f"{n / r['sent']:.0%}" if r["sent"] else "-"
                 print(f"{r['slug']}: {r['sent']} sent, opened {rate(r['opened'])}, clicked {rate(r['clicked'])}, {r['bounced']} bounced")
             return 0
-        query = select(Edition).order_by(Edition.published_at.desc())
+        # The newsletter goes out on Tuesdays and Fridays; the other mornings only update the website.
+        query = select(Edition).where(Edition.kind.in_(NEWSLETTER_KINDS)).order_by(Edition.published_at.desc())
         edition = s.scalars(query.where(Edition.slug == args.edition) if args.edition else query).first()
         if edition is None:
             print("No edition found.")
@@ -243,14 +254,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("collect", help="collect new items from active sources")
     p = sub.add_parser("draft", help="shortlist the best items and draft briefs with Claude")
     p.add_argument("--limit", type=int, default=0)
-    p = sub.add_parser("publish", help="publish the Tuesday or Friday edition from approved briefs")
-    p.add_argument("--kind", choices=["tue", "fri"], help="override the edition day")
+    p = sub.add_parser("publish", help="publish today's edition from approved briefs")
+    p.add_argument("--kind", choices=["tue", "fri", "day"], help="override the edition day")
     sub.add_parser("build", help="rebuild the static site, for example after a correction")
     sub.add_parser("budget", help="show this month's AI spending")
-    p = sub.add_parser("review", help="owner review without a server: build a preview, or approve waiting drafts")
-    p.add_argument("action", choices=["preview", "approve"])
+    p = sub.add_parser("review", help="owner review without a server: build a preview, approve waiting drafts, or reject the ones that are too old")
+    p.add_argument("action", choices=["preview", "approve", "expire"])
     p.add_argument("--out", default="review", help="preview folder (preview action)")
-    p.add_argument("--kind", choices=["tue", "fri"], help="edition day to preview")
+    p.add_argument("--kind", choices=["tue", "fri", "day"], help="edition day to preview")
     p.add_argument("--hold", default="", help="draft numbers not to approve, e.g. 4,9")
     p.add_argument("--signed-off", default="", help="draft numbers whose specialist sign-off the owner gives")
     p.add_argument("--by", default="owner", help="name recorded as the approver")

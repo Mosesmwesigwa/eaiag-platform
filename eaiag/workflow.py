@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import taxonomy
+from . import freshness, taxonomy
 from .checks import has_failures, run_checks
 from .db import audit
 from .models import Brief
@@ -51,16 +52,19 @@ def sign_off_specialist(session: Session, brief: Brief, specialist: str) -> None
     audit(session, specialist, "specialist_sign_off", f"brief {brief.id}")
 
 
-def approve(session: Session, brief: Brief, editor: str, note: str = "") -> None:
+def approve(session: Session, brief: Brief, editor: str, note: str = "", now: datetime | None = None) -> None:
+    now = now or datetime.now(timezone.utc)
     if brief.status not in ("pending", "changes"):
         raise WorkflowError(f"Brief {brief.id} is {brief.status} and cannot be approved")
     if brief.needs_specialist and not brief.specialist_signed_by:
         raise WorkflowError("This brief needs specialist sign-off before approval")
     if has_failures(brief.checks):
         raise WorkflowError("Fix the failed checks before approving")
+    if why := freshness.brief_problem(brief, now):
+        raise WorkflowError(f"Too old to publish: {why}")
     brief.status = "approved"
     brief.approved_by = editor
-    brief.approved_at = datetime.now(timezone.utc)
+    brief.approved_at = now
     brief.editor_note = note
     audit(session, editor, "approve", f"brief {brief.id}: {note}")
 
@@ -79,6 +83,17 @@ def reject(session: Session, brief: Brief, editor: str, note: str = "") -> None:
     brief.status = "rejected"
     brief.editor_note = note
     audit(session, editor, "reject", f"brief {brief.id}: {note}")
+
+
+def reject_stale(session: Session, now: datetime | None = None, actor: str = "seven-day rule") -> list[tuple[int, str]]:
+    """Reject drafts still waiting for review whose source has become too old. Each one is recorded in the audit log."""
+    now = now or datetime.now(timezone.utc)
+    rejected = []
+    for brief in session.scalars(select(Brief).where(Brief.status.in_(("pending", "changes"))).order_by(Brief.id)):
+        if why := freshness.brief_problem(brief, now):
+            reject(session, brief, actor, f"Rejected automatically: {why}.")
+            rejected.append((brief.id, why))
+    return rejected
 
 
 def correct(session: Session, brief: Brief, editor: str, text: str, fields: dict | None = None) -> None:

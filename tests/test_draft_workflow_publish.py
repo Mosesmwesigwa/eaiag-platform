@@ -1,5 +1,5 @@
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,8 +9,9 @@ from eaiag import workflow
 from eaiag.budget import Budget
 from eaiag.collect import Collector, shortlist
 from eaiag.draft import Drafter
-from eaiag.models import Brief, Edition, Item
-from eaiag.publish import PublishError, publish_edition
+from eaiag.checks import run_checks
+from eaiag.models import AuditLog, Brief, Edition, Item, Source
+from eaiag.publish import PublishError, build_site, publish_edition
 from conftest import NOW
 
 
@@ -46,7 +47,7 @@ GRID = {"headline": "Nigeria mini-grid round opens", "summary": "Developers can 
 @pytest.fixture()
 def drafted(session, source, feed_client):
     Collector(session, "t", client=feed_client).collect_source(source, now=NOW)
-    items = sorted(shortlist(session, limit=5), key=lambda i: i.title)  # cold chain first, then Nigeria
+    items = sorted(shortlist(session, limit=5, now=NOW), key=lambda i: i.title)  # cold chain first, then Nigeria
     client = fake_client([{"data": COLD}, {"data": GRID}])
     drafter = Drafter(session, Budget(session, 10.0), "claude-opus-5-5", client=client)
     outcomes = drafter.draft_items(items)
@@ -90,7 +91,7 @@ def test_refusal_skips_item(session, source, feed_client):
 
 def test_budget_stops_drafting(session, source, feed_client):
     Collector(session, "t", client=feed_client).collect_source(source, now=NOW)
-    items = shortlist(session, limit=5)
+    items = shortlist(session, limit=5, now=NOW)
     outs = Drafter(session, Budget(session, 0.01), "claude-opus-5-5", client=fake_client([])).draft_items(items)
     assert len(outs) == 1 and outs[0].budget_stop
 
@@ -110,7 +111,7 @@ def test_specialist_gate(session):
 def test_publish_edition_and_site(drafted, tmp_path):
     session, outcomes, _ = drafted
     for brief in session.query(Brief):
-        workflow.approve(session, brief, "editor", "ok")
+        workflow.approve(session, brief, "editor", "ok", now=NOW)
     friday = datetime(2026, 12, 18, 4, 0, tzinfo=timezone.utc)  # 07:00 EAT Friday
     result = publish_edition(session, tmp_path / "site", "https://eaiag.example", now=friday)
     assert result.edition == "2026-12-18-fri"
@@ -136,6 +137,70 @@ def test_publish_holds_expired_deadline(session, tmp_path):
     assert expired.status == "changes"
 
 
-def test_wrong_day_needs_override(session, tmp_path):
-    with pytest.raises(PublishError):
-        publish_edition(session, tmp_path, "https://eaiag.example", now=NOW)  # Saturday
+def _brief(session, title, published, **extra):
+    src = session.query(Source).first() or Source(key="t", name="T", url="https://t.example", permitted_use="test")
+    session.add(src)
+    session.flush()
+    item = Item(source_id=src.id, url=f"https://t.example/{title}", title=title, summary="", content_hash=title, published_at=published)
+    session.add(item)
+    session.flush()
+    b = Brief(item_id=item.id, headline=title, summary="SAMPLE", checks=[], region=extra.pop("region", "East Africa"),
+              sources=[{"title": title, "url": item.url, "publisher": "Example News"}], **extra)
+    session.add(b)
+    session.flush()
+    return b
+
+
+def test_stories_go_live_every_morning(session, tmp_path):
+    for n in range(3):
+        workflow.approve(session, _brief(session, f"story {n}", NOW - timedelta(days=n)), "owner", now=NOW)
+    result = publish_edition(session, tmp_path, "https://eaiag.example", now=NOW)  # a Saturday
+    assert result.edition == "2026-12-19-day" and len(result.published) == 3
+    assert "Daily stories" in (tmp_path / "edition" / "2026-12-19-day.html").read_text(encoding="utf-8")
+
+
+def test_seven_day_rule_at_approval_and_publication(session, tmp_path):
+    old = _brief(session, "old", NOW - timedelta(days=8))
+    future = _brief(session, "future", NOW + timedelta(days=300))
+    tender = _brief(session, "tender", NOW - timedelta(days=40), deadline=date(2027, 1, 30))
+    ageing = _brief(session, "ageing", NOW - timedelta(days=6))
+    for b in (old, future):
+        with pytest.raises(workflow.WorkflowError, match="Too old"):
+            workflow.approve(session, b, "owner", now=NOW)
+    for b in (tender, ageing):
+        workflow.approve(session, b, "owner", now=NOW)
+    result = publish_edition(session, tmp_path, "https://eaiag.example", now=NOW + timedelta(days=2))
+    assert result.published == [tender.id] and result.held[0][0] == ageing.id
+    # The clean-up rejects waiting drafts that are too old and records each one.
+    assert [i for i, _ in workflow.reject_stale(session, NOW + timedelta(days=2))] == [old.id, future.id, ageing.id]
+    assert session.query(AuditLog).filter_by(action="reject").count() == 3
+
+
+def test_readers_are_never_told_the_text_was_cut_off():
+    def fails(text):
+        b = Brief(headline="x", summary=text, reported_fact="", claim="", analysis="", sources=[{"title": "x", "url": "https://x.example"}])
+        return any("cut off" in c["text"] for c in run_checks(b, text) if c["result"] == "fail")
+    assert fails("The source text is truncated, so further details are not available.")
+    assert fails("The published excerpt mentions gas but is cut off before giving details.")
+    assert not fails("Power was cut off in Lagos after the grid failed.")
+    assert not fails("The company listed its shares; the notice sets out the terms.")
+
+
+def test_front_page_leads_with_world_news_and_story_has_source_button(session, tmp_path):
+    _brief(session, "africa story", NOW, status="published", approved_at=NOW, analysis="Exporters could gain.")
+    world = _brief(session, "world story", NOW - timedelta(days=2), region="Global Markets", status="published", approved_at=NOW,
+                   analysis="Interpretation: borrowing could cost less.", claim="The bank says so.", reported_fact="Rates fell.")
+    build_site(session, tmp_path, "https://eaiag.example", NOW, public_url="")
+    page = lambda p: (tmp_path / p).read_text(encoding="utf-8")
+    home = page("index.html")
+    assert home.index("world story") < home.index("africa story") and "<b>For Africa:</b> Borrowing" in home
+    menu = home[home.index('<nav class="main"'):home.index("</nav>")]
+    assert [menu.count(x) for x in ("<a ", ">World<", ">Africa<", ">Sectors<", ">Opportunities<")] == [4, 1, 1, 1, 1]
+    assert "<video" not in home and "<script" not in home
+    story = page(f"brief/{world.id}.html")
+    assert "Read the full story at Example News" in story and 'href="https://t.example/world story"' in story
+    assert story.index("Read the full story") < story.index("Reported fact") < story.index("Official claim") < story.index("Our analysis")
+    assert "mailto:engage@eaiag.com" in story
+    assert "world story" in page("world.html") and "africa story" not in page("world.html")
+    assert "africa story" in page("africa.html") and "world story" not in page("africa.html")
+    assert "/sector/tech.html" in page("sectors.html")
