@@ -19,7 +19,7 @@ from . import taxonomy
 from .db import audit
 from .models import Ad, AdClick
 
-SLOTS = {"home": "Home page", "sector": "Sector page", "opportunities": "Opportunities page", "newsletter": "Newsletter"}
+SLOTS = {"home": "Home page and story pages", "sector": "Sector page", "opportunities": "Opportunities page", "newsletter": "Newsletter"}
 PACKAGES = {"single": ("Single edition", 50), "monthly": ("Monthly placement", 150), "sector": ("Sector partnership", 300)}
 CHANNELS = ("web", "qr", "email", "social")
 

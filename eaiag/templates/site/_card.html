@@ -1,8 +1,10 @@
+{% macro place(b) %}{{ 'World' if b.region == 'Global Markets' else (b.countries[:3]|join(', ') or b.region) }}{% endmacro %}
+{% macro source_line(b) %}{% if b.byline %}By {{ b.byline }}{% elif b.sources %}Source: {{ b.sources[0].publisher or b.sources[0].title }}{% endif %}{% if b.item and b.item.published_at %}, {{ b.item.published_at|day }}{% endif %}{% endmacro %}
 {% macro card(b, lead=False) -%}
-<article class="card{{ ' lead' if lead }}" data-reveal data-sectors="{{ b.sectors|join(' ') }}"><div class="in">
- <div class="meta">{% if b.sectors %}<span class="pill">{{ sector_label(b.sectors[0]) }}</span>{% endif %}<span>{{ b.countries|join(', ') or b.region }}</span>{% if b.deadline or b.stage %}<span class="opp-tag">Opportunity{% if b.stage and stage_labels.get(b.stage) %} · {{ stage_labels[b.stage] }}{% endif %}</span>{% endif %}</div>
+<article class="card{{ ' lead' if lead }}" data-sectors="{{ b.sectors|join(' ') }}"><div class="in">
+ <div class="meta"><span class="pill">{{ place(b) }}{% if b.sectors %} · {{ sector_label(b.sectors[0]) }}{% endif %}</span>{% if b.deadline or b.stage %}<span class="opp-tag">Opportunity{% if b.stage and stage_labels.get(b.stage) %} · {{ stage_labels[b.stage] }}{% endif %}</span>{% endif %}</div>
  <h3><a href="/brief/{{ b.id }}.html">{{ b.headline }}</a></h3>
- <p>{{ b.summary }}</p>
- <div class="foot"><span class="label {{ b.label }}">{{ labels[b.label][0] }}</span><span>{% if b.deadline %}<b class="closes">Closes {{ b.deadline|day }}</b> · {% endif %}{% if b.byline %}By {{ b.byline }}{% else %}{{ b.sources|length }} source{{ '' if b.sources|length == 1 else 's' }}{% endif %}</span></div>
+ {% if b.analysis %}<p class="for-africa"><b>For Africa:</b> {{ b.analysis|plain_analysis }}</p>{% else %}<p>{{ b.summary }}</p>{% endif %}
+ <div class="foot"><span>{{ source_line(b) }}</span><span>{% if b.deadline %}<b class="closes">Closes {{ b.deadline|day }}</b> · {% endif %}<span class="label {{ b.label }}">{{ labels[b.label][0] }}</span></span></div>
 </div></article>
 {%- endmacro %}

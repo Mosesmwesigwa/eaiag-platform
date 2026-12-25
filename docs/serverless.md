@@ -10,7 +10,8 @@ server to rent or look after. The owner reviews everything before it goes out.
 | Every 3 hours | Collect new items from the active sources and refresh the review preview |
 | 22:00 every night | Draft the best items with Claude, inside the US$10 monthly AI cap |
 | Any time before the edition | **The owner looks at the review preview, then presses Approve drafts** |
-| 07:00 Tuesday and Friday | Publish the edition from the drafts the owner approved |
+| Every run | Reject waiting drafts whose source is more than seven days old (open tenders are kept) |
+| 07:00 every morning | Publish up to eight stories the owner approved, newest first |
 | 07:30 every day | Render the day's Shorts from published stories (downloadable from the run for 30 days) |
 
 Workflows: `.github/workflows/pipeline.yml` and `.github/workflows/approve.yml`.
@@ -31,7 +32,7 @@ Nothing reaches the `site` branch until the owner has approved it and the editio
 3. Leave the boxes empty to approve every ready draft, or type the numbers to hold back, such as `4, 9`.
    Drafts about land rights, carbon claims, allegations or investment promotions need your
    specialist sign-off: type their numbers in the second box.
-4. Approved drafts go out in the next Tuesday or Friday edition at 07:00.
+4. Approved drafts go live the next morning at 07:00. Any that have become older than seven days by then are held back.
 
 Drafts with a failed automated check are never approved, whatever is typed.
 

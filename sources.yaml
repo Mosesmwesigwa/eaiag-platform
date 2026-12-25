@@ -29,7 +29,8 @@ sources:
     publisher: United Nations
     tier: pilot
     status: approved
-    active: true
+    active: false
+    paused: 'the feed address answered "not found" (404) on 24 and 25 December 2026. Switch back on when it works again.'
     sectors: [business, invest, farming, energy, environment, health, education]
     regions: [Africa]
     licence: UN news reuse with credit and notice to the UN
@@ -49,7 +50,8 @@ sources:
     publisher: United Nations
     tier: pilot
     status: approved
-    active: true
+    active: false
+    paused: 'the feed address answered "not found" (404) on 24 and 25 December 2026. Switch back on when it works again.'
     sectors: [business, invest, manufacturing, transport]
     regions: [World]
     licence: UN news reuse with credit and notice to the UN
@@ -69,7 +71,8 @@ sources:
     publisher: United Nations
     tier: pilot
     status: approved
-    active: true
+    active: false
+    paused: 'the feed address answered "not found" (404) on 24 and 25 December 2026. Switch back on when it works again.'
     sectors: [environment, carbon, energy]
     regions: [World]
     licence: UN news reuse with credit and notice to the UN
@@ -90,7 +93,8 @@ sources:
     publisher: United Nations
     tier: pilot
     status: approved
-    active: true
+    active: false
+    paused: 'the feed address answered "not found" (404) on 24 and 25 December 2026. Switch back on when it works again.'
     sectors: [education, culture, arts]
     regions: [World]
     licence: UN news reuse with credit and notice to the UN
@@ -358,7 +362,8 @@ sources:
     publisher: World Health Organization
     tier: pilot
     status: summary_only
-    active: true
+    active: false
+    paused: 'robots.txt did not allow collection on 24 December 2026. Switch back on when it works again.'
     sectors: [health]
     regions: [World]
     licence: WHO publications CC BY-NC-SA 3.0 IGO (non-commercial)
@@ -378,7 +383,8 @@ sources:
     publisher: African Development Bank Group
     tier: pilot
     status: summary_only
-    active: true
+    active: false
+    paused: 'the site refused the collector (403) on 24 December 2026. Switch back on when it works again.'
     sectors: [invest, business, energy, transport, farming]
     regions: [Africa]
     licence: Personal non-commercial copying only; no commercial redistribution or derivative works without consent
@@ -398,7 +404,8 @@ sources:
     publisher: African Development Bank Group
     tier: pilot
     status: summary_only
-    active: true
+    active: false
+    paused: 'the site refused the collector (403) on 24 December 2026. Switch back on when it works again.'
     sectors: [invest, transport, energy, farming, manufacturing]
     regions: [Africa]
     licence: Same AfDB terms as above
@@ -472,7 +479,8 @@ sources:
     publisher: UN Tourism
     tier: pilot
     status: summary_only
-    active: true
+    active: false
+    paused: 'the site refused the collector (403) on 24 December 2026. Switch back on when it works again.'
     sectors: [tourism]
     regions: [World]
     licence: No terms page found
@@ -1726,7 +1734,8 @@ sources:
     publisher: UN OCHA
     tier: pilot
     status: summary_only
-    active: true
+    active: false
+    paused: 'robots.txt did not allow collection on 24 December 2026. Switch back on when it works again.'
     sectors:
     - health
     - farming
@@ -2271,3 +2280,99 @@ sources:
     active: false
     status: check_terms
     permitted_use: No collection. Review commercial terms, access and cost first.
+
+  # ---- World business news added 25 December 2026 (feed, robots.txt and terms read that day)
+  - key: ecb-press
+    name: 'European Central Bank: press releases, speeches and interviews'
+    url: https://www.ecb.europa.eu/rss/press.html
+    kind: rss
+    family: government
+    publisher: European Central Bank
+    tier: pilot
+    status: summary_only
+    active: true
+    sectors: [business, invest]
+    regions: [World]
+    licence: Free use with the ECB cited as source and no change of meaning; signed papers need written permission
+    robots: allowed (crawl delay of 5 seconds; EAIAG makes one request per run)
+    terms_url: https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+    checked: '2026-12-25'
+    last_item: '2026-12-18'
+    permitted_use: EAIAG's own summary, credit the European Central Bank and link the release. Do not republish working papers
+      or other signed papers.
+
+  - key: eu-commission-press
+    name: 'European Commission: press corner'
+    url: https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=10
+    kind: rss
+    family: government
+    publisher: European Commission
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, tech, energy, environment]
+    regions: [World]
+    licence: CC BY 4.0 unless an item says otherwise
+    robots: checked by the collector on every run
+    terms_url: https://commission.europa.eu/legal-notice_en
+    checked: '2026-12-25'
+    last_item: '2026-10-18'
+    permitted_use: CC BY 4.0 with credit and changes indicated. EAIAG's own summary, credit the European Commission, link the
+      release. No logos or third-party images.
+    notes: The copy of the feed read on 25 December was saved in October, so check its first live run.
+
+  - key: govuk-business-trade
+    name: 'GOV.UK: Department for Business and Trade'
+    url: https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=department-for-business-and-trade
+    kind: rss
+    family: government
+    publisher: UK Department for Business and Trade
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, manufacturing]
+    regions: [World]
+    licence: Open Government Licence v3.0
+    robots: allowed
+    terms_url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    checked: '2026-12-25'
+    last_item: '2026-11-02'
+    permitted_use: Open Government Licence v3.0. EAIAG's own summary, credit the department and link the page.
+
+  - key: conversation-business
+    name: 'The Conversation Global: Business'
+    url: https://theconversation.com/global/business/articles.atom
+    kind: rss
+    family: research
+    publisher: The Conversation
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, invest, tech]
+    regions: [World]
+    licence: CC BY-ND 4.0
+    robots: allowed (named AI-training bots blocked; EAIAG does not train models)
+    terms_url: https://theconversation.com/africa/republishing-guidelines
+    checked: '2026-12-25'
+    last_item: '2026-12-16'
+    permitted_use: CC BY-ND 4.0 (republishing guidelines). EAIAG writes its own summary, credits author, institution and The
+      Conversation, and links the article. Do not edit and republish whole articles.
+
+  - key: global-voices-economics
+    name: 'Global Voices: Economics and business'
+    url: https://globalvoices.org/-/topics/economics-business/feed/
+    kind: rss
+    family: media
+    publisher: Global Voices
+    tier: pilot
+    status: approved
+    active: true
+    sectors: [business, tech]
+    regions: [World]
+    licence: CC BY 3.0
+    robots: allowed
+    terms_url: https://globalvoices.org/about/global-voices-attribution-policy/
+    checked: '2026-12-25'
+    last_item: '2026-12-24'
+    permitted_use: CC BY 3.0 (Global Voices attribution policy). Original summary, credit author and Global Voices, link the
+      post.

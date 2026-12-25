@@ -34,7 +34,7 @@ def test_gdelt_items_are_leads_not_drafts(session):
     assert (res.new, res.leads, res.error) == (0, 1, "")
     item = session.query(Item).one()
     assert item.status == "lead" and item.published_at.day == 18
-    assert not shortlist(session, 10)
+    assert not shortlist(session, 10, now=NOW)
 
 
 def test_worldbank_notice_keeps_facts_and_link(session):

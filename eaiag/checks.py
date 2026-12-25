@@ -15,6 +15,12 @@ NUMBER = re.compile(r"\d[\d,.]*\d|\d")
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 
 
+# Readers should never be told that EAIAG worked from a shortened text (owner, Dec 2026).
+CUT_OFF = re.compile(
+    r"\b(?:text|source|excerpt|summary|article|notice|title|feed|material)\b[^.]{0,60}\b(?:truncated|cuts? off|incomplete)\b"
+    r"|\b(?:source|supplied|provided) text\b|\b(?:source|published|the) excerpt\b|\btruncated\b", re.IGNORECASE)
+
+
 def _numbers(text: str) -> set[str]:
     return {n.replace(",", "") for n in NUMBER.findall(text)}
 
@@ -29,6 +35,9 @@ def run_checks(brief: Brief, source_text: str, today: date | None = None) -> lis
         results.append({"result": "fail", "text": f"Figures not found in the source: {', '.join(missing)}"})
     else:
         results.append({"result": "pass", "text": "Every figure in the brief appears in the source"})
+
+    if CUT_OFF.search(f"{brief_text} {brief.analysis or ''}"):
+        results.append({"result": "fail", "text": "Tells readers the source text was cut off; reword or reject"})
 
     if brief.deadline:
         lowered = source_text.lower()

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_card.html" import card %}
+{% block title %}Africa business news | EAIAG{% endblock %}
+{% block description %}Business news from African countries and regional bodies, including trade between them.{% endblock %}
+{% block main %}
+<section class="band"><div class="wrap"><div class="section-head"><h1>Africa</h1></div>
+<p class="lede">Business news from African countries and regional bodies, including trade between them.</p>
+<p class="note"><a href="/countries.html">Choose a country</a></p>
+<div class="grid">{% for b in briefs %}{{ card(b, lead=loop.first) }}{% else %}<p>No Africa stories published yet.</p>{% endfor %}</div>
+</div></section>
+{% endblock %}

@@ -101,7 +101,9 @@ for country, names in {
 for sector, terms in {
     "transport": "transport|transportation|logistique|transporte|reli|warehousing|logística|trade corridor|container|containers|aviation|maritime|bus rapid transit|SGR",
     "invest": "investissement|investissements|investimento|uwekezaji|financing",
-    "business": "trade|commerce|biashara|comércio",
+    "business": "trade|commerce|biashara|comércio|banks|central banks|interest rate|interest rates|monetary policy|economy|"
+                "economic growth|GDP|tariff|tariffs|export|exports|import|imports|stock market|stock markets|e-commerce|"
+                "merger|mergers|acquisitions|antitrust|exchange rate|exchange rates|currencies|payments|stablecoin|stablecoins",
     "minerals": "mines|mineração|madini", "oil": "pétrole|petróleo|offshore gas",
     "realestate": "immobilier|habitação|nyumba", "sports": "sponsorship|broadcast rights",
     "farming": "agricultura|kilimo", "energy": "énergie|energia|nishati",
@@ -197,6 +199,12 @@ GLOBAL_SIGNALS = [
     "carbon price", "carbon market", "carbon markets", "COP", "climate finance", "remittances", "foreign direct investment",
     "FDI", "venture capital", "private equity", "sovereign wealth fund", "development finance", "critical minerals",
     "semiconductor", "AI chips", "data centre", "data center",
+    # World business news leads (owner, Dec 2026): trade, money, commodities, technology and company news
+    "global economy", "world economy", "economic growth", "monetary policy", "financial stability", "digital euro",
+    "stablecoin", "stablecoins", "digital currency", "cross-border payments", "trade deal", "trade agreement", "trade policy",
+    "world trade", "global trade", "exports", "imports", "import duties", "export controls", "supply chains", "shipping",
+    "wheat", "fertiliser", "fertilizer", "food prices", "natural gas", "LNG", "critical raw materials", "e-commerce",
+    "artificial intelligence", "electric vehicles", "merger", "acquisition", "antitrust",
 ]
 
 
@@ -218,6 +226,11 @@ def africa_region(text: str) -> str | None:
 def is_global_market(text: str) -> bool:
     """True when a story with no Africa link still moves markets African businesses trade in."""
     return bool(_GLOBAL_PATTERN.search(text) or _GLOBAL_ACRONYMS.search(text))
+
+
+def market_signals(text: str) -> int:
+    """How many different world-market topics a story touches, used to rank world stories."""
+    return len({m.lower() for m in _GLOBAL_PATTERN.findall(text)} | set(_GLOBAL_ACRONYMS.findall(text)))
 
 
 def region_for(countries: list[str], text: str = "") -> str:

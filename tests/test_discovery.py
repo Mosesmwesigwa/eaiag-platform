@@ -1,8 +1,10 @@
+from datetime import timedelta
+
 import pytest
 from eaiag import taxonomy as tags
 from eaiag.discovery import preview, health
 from eaiag.collect import Collector, shortlist
-from eaiag.models import Item
+from eaiag.models import Item, Source
 from conftest import NOW
 
 
@@ -39,7 +41,7 @@ def test_exclude_unrelated(session, source, feed_client):
     assert health(source, NOW) == "ok"
     for item in session.query(Item):
         item.title, item.summary, item.score = "Bishkek investment workshop", "", 99
-    assert not shortlist(session, 10)
+    assert not shortlist(session, 10, now=NOW)
     source.active = False
     assert collector.collect_source(source, NOW).error == "inactive source"
 
@@ -61,10 +63,10 @@ def test_duplicate_titles_and_revocation(session, source, feed_client):
         item.score = 10
     source.active = False
     session.flush()
-    assert not shortlist(session, 10)
+    assert not shortlist(session, 10, now=NOW)
     source.active = True
     session.flush()
-    assert len(shortlist(session, 10)) == 1
+    assert len(shortlist(session, 10, now=NOW)) == 1
 
 
 @pytest.mark.parametrize("title", [
@@ -85,15 +87,60 @@ def test_africa_as_business_subject(title):
     assert tags.africa_region(title) == "Africa"
 
 
-def test_world_stories_go_to_global_markets(session, source, feed_client):
-    Collector(session, "test", client=feed_client).collect_source(source, NOW)
-    items = session.query(Item).filter_by(status="new").all()
-    titles = ["Fed holds interest rates as inflation cools", "Copper price hits a record on supply fears",
-              "Kenya opens a solar energy investment programme"]
-    for item, title in zip(items, titles):
-        item.title, item.summary, item.score = title, "", 10
+def _items(session, rows):
+    """rows: (source key, title, age in days)"""
+    made = []
+    for n, (key, title, age) in enumerate(rows):
+        src = session.query(Source).filter_by(key=key).one_or_none()
+        if src is None:
+            src = Source(key=key, name=key, url=f"https://{key}.example/feed", permitted_use="test")
+            session.add(src)
+            session.flush()
+        item = Item(source_id=src.id, url=f"https://{key}.example/{n}", title=title, summary="", content_hash=str(n),
+                    published_at=NOW - timedelta(days=age), collected_at=NOW, score=10 - n / 100, status="new")
+        session.add(item)
+        made.append(item)
     session.flush()
-    chosen = shortlist(session, 4)                  # room for one Global Markets story in four
-    assert sorted(i.region for i in chosen) == ["East Africa", tags.GLOBAL]
+    return made
+
+
+def test_world_stories_lead(session):
+    _items(session, [
+        ("a", "Kenya opens a solar energy investment programme", 1), ("a", "Ghana bank reports higher profit this year", 1),
+        ("b", "Uganda signs a railway construction contract", 1), ("b", "Nigeria exports more cocoa to Europe", 1),
+        ("c", "Fed holds interest rates as inflation cools", 1), ("c", "Copper price hits a record on supply fears", 1),
+        ("d", "ECB cuts interest rates for banks again", 1), ("d", "Oil prices fall as OPEC adds crude", 1)])
+    chosen = shortlist(session, 5, now=NOW)
+    assert [i.region == tags.GLOBAL for i in chosen] == [True, True, True, False, False]  # 60% world, and world first
+
+
+def test_one_side_fills_in_when_the_other_is_short(session):
+    _items(session, [("a", "Fed holds interest rates as inflation cools", 1), ("b", "Kenya opens a solar energy programme", 1),
+                     ("c", "Ghana bank reports higher profit this year", 1), ("d", "Uganda signs a railway contract", 1)])
+    assert len(shortlist(session, 4, now=NOW)) == 4
+
+
+def test_no_source_fills_a_run(session):
+    _items(session, [("a", f"Fed holds interest rates for the {n} time", 1) for n in ("first", "second", "third", "fourth")])
+    assert len(shortlist(session, 8, now=NOW)) == 2
+
+
+def test_old_and_future_news_is_never_shortlisted(session):
+    old, future, fresh = _items(session, [
+        ("a", "Fed holds interest rates as inflation cools", 8), ("b", "Copper price hits a record on supply fears", -300),
+        ("c", "ECB cuts interest rates for banks again", 6)])
+    assert shortlist(session, 8, now=NOW) == [fresh]
+    assert old.status == future.status == "skipped"
+
+
+def test_old_tender_only_while_open(session):
+    still_open, closed = _items(session, [("a", "Uganda electricity transformer tender", 40), ("b", "Kenya road construction tender", 40)])
+    still_open.summary = "Submission deadline: 2027-01-30T00:00:00Z."
+    closed.summary = "Submission deadline: 2026-12-01T00:00:00Z."
+    assert shortlist(session, 8, now=NOW) == [still_open]
+
+
+def test_global_market_signals():
     assert not tags.is_global_market("Bishkek investment workshop")
     assert tags.region_for([], "Copper price hits a record") == tags.GLOBAL
+    assert tags.market_signals("Fed holds interest rates as the dollar and oil prices fall") >= 3

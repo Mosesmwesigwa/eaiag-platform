@@ -1,13 +1,15 @@
 """Assemble editions and build the public static site.
 
-Editions go out on Tuesday (business and markets) and Friday (investments,
-procurement and deadlines) at 07:00 East Africa Time. Only approved briefs are
-published, and deadlines are checked again just before release.
+Approved stories go live every morning at 07:00 East Africa Time (owner's concept note, Dec 2026).
+The Tuesday (business and markets) and Friday (investments, procurement and deadlines) editions
+also feed the newsletter. Only approved briefs are published, and the age of each story and its
+deadline are checked again just before release.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -19,7 +21,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import taxonomy
+from . import freshness, taxonomy
 from .db import audit
 from .models import Brief, Edition
 
@@ -29,8 +31,12 @@ EAT = ZoneInfo("Africa/Nairobi")
 EDITION_KINDS = {
     "tue": "Business and markets",
     "fri": "Investments, procurement and deadlines",
+    "day": "World business news for Africa",
 }
+NEWSLETTER_KINDS = ("tue", "fri")
 TARGET_BRIEFS = (5, 8)
+HOME_STORIES = 20
+LIST_STORIES = 60
 
 
 class PublishError(RuntimeError):
@@ -43,7 +49,7 @@ def edition_kind(now: datetime) -> str:
         return "tue"
     if weekday == 4:
         return "fri"
-    raise PublishError("Editions are published on Tuesday and Friday (East Africa Time). Use --kind to override.")
+    return "day"
 
 
 def _aware(dt: datetime | None) -> datetime | None:
@@ -51,6 +57,10 @@ def _aware(dt: datetime | None) -> datetime | None:
     if dt is not None and dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+def _capital(text: str) -> str:
+    return text[:1].upper() + text[1:]
 
 
 def _environment() -> Environment:
@@ -61,6 +71,8 @@ def _environment() -> Environment:
     env.filters["day"] = lambda d: d.strftime("%d %B %Y") if d else ""
     # Links to other sites: only http(s), whatever reached the database (defence in depth).
     env.filters["safe_url"] = lambda u: u if isinstance(u, str) and u.strip().lower().startswith(("https://", "http://")) else "#"
+    # The heading already says it is analysis, so the word is not repeated in lists.
+    env.filters["plain_analysis"] = lambda t: _capital(re.sub(r"^\s*(?:interpretation|analysis)\s*:\s*", "", t or "", flags=re.IGNORECASE))
     from .dealroom import slug as _country_slug
     env.filters["country_slug"] = _country_slug
     from .translate import LANGS
@@ -77,7 +89,8 @@ class PublishResult:
 
 
 def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str | None = None,
-                    now: datetime | None = None, actor: str = "scheduler") -> PublishResult:
+                    now: datetime | None = None, actor: str = "scheduler",
+                    limit: int = TARGET_BRIEFS[1]) -> PublishResult:
     now = now or datetime.now(timezone.utc)
     kind = kind or edition_kind(now)
     if kind not in EDITION_KINDS:
@@ -96,12 +109,19 @@ def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str |
             brief.editor_note = "Held at publication: the deadline has passed."
             result.held.append((brief.id, "deadline passed"))
             continue
+        if why := freshness.brief_problem(brief, now):
+            brief.status = "changes"
+            brief.editor_note = f"Held at publication: {why}."
+            result.held.append((brief.id, why))
+            continue
         ready.append(brief)
+    # Newest first, so a backlog of approved stories never pushes today's news out.
+    ready.sort(key=lambda b: _aware((b.item.published_at if b.item else None) or b.approved_at or now), reverse=True)
     if not ready:
         raise PublishError("No approved briefs are ready; the edition was not published")
     if kind == "fri":  # Friday leads with opportunities that have the nearest deadlines
         ready.sort(key=lambda b: (b.deadline is None, b.deadline or date.max))
-    ready = ready[: TARGET_BRIEFS[1]]
+    ready = ready[:limit]
     if len(ready) < TARGET_BRIEFS[0]:
         result.warning = f"Only {len(ready)} briefs; the target is {TARGET_BRIEFS[0]} to {TARGET_BRIEFS[1]}"
 
@@ -115,22 +135,6 @@ def publish_edition(session: Session, site_dir: Path, site_url: str, kind: str |
     audit(session, actor, "publish_edition", f"{slug}: briefs {result.published}")
     build_site(session, site_dir, site_url, now)
     return result
-
-
-def _sector_board(briefs: list[Brief], today: date) -> list[dict]:
-    """Per-sector figures for the home page data board, counted from published briefs only."""
-    rows = []
-    for key, (label, _) in taxonomy.SECTORS.items():
-        items = [b for b in briefs if key in b.sectors]
-        if not items:
-            continue
-        open_opps = [b for b in items if b.deadline and b.deadline >= today]
-        rows.append({
-            "key": key, "label": label, "briefs": len(items), "open": len(open_opps),
-            "next": min((b.deadline for b in open_opps), default=None),
-            "countries": len({c for b in items for c in b.countries}),
-        })
-    return sorted(rows, key=lambda r: (-r["briefs"], r["label"]))[:10]
 
 
 def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | None = None, public_url: str | None = None) -> int:
@@ -155,14 +159,17 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
         by_edition.setdefault(brief.edition_id, []).append(brief)
 
     def write(rel: str, template: str, **context) -> None:
+        context.setdefault("page", rel)
         path = site_dir / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         # newline="" writes line endings exactly as rendered on every system (the .ics feed needs CRLF).
         path.write_text(env.get_template(template).render(site_url=site_url, built_at=now, **context), encoding="utf-8", newline="")
 
     today = now.astimezone(EAT).date()
-    write("index.html", "index.html", briefs=briefs[:60], editions=editions[:6],
-          board=_sector_board(briefs, today), today=today)
+    # Home: the latest morning first, and within it world news leads, newest first (owner, Dec 2026).
+    front = sorted(briefs, key=lambda b: (b.edition_id or 0, b.region == taxonomy.GLOBAL,
+                                          _aware((b.item.published_at if b.item else None) or b.approved_at or now)), reverse=True)
+    write("index.html", "index.html", briefs=front[:HOME_STORIES], today=today)
     from . import translate
     translations = translate.approved_for(session, [b.id for b in briefs])
     for brief in briefs:
@@ -182,7 +189,10 @@ def build_site(session: Session, site_dir: Path, site_url: str, now: datetime | 
     write("editions.html", "editions.html", editions=editions)
     for key in taxonomy.SECTORS:
         write(f"sector/{key}.html", "sector.html", key=key, briefs=[b for b in briefs if key in b.sectors])
-    write("markets.html", "markets.html", briefs=[b for b in briefs if b.region == taxonomy.GLOBAL])
+    write("sectors.html", "sectors.html", rows=[(key, taxonomy.sector_label(key), len([b for b in briefs if key in b.sectors]))
+                                               for key in taxonomy.SECTORS])
+    write("world.html", "world.html", briefs=[b for b in front if b.region == taxonomy.GLOBAL][:LIST_STORIES])
+    write("africa.html", "africa.html", briefs=[b for b in front if b.region != taxonomy.GLOBAL][:LIST_STORIES])
     write("opportunities.html", "opportunities.html",
           briefs=sorted([b for b in briefs if b.stage in ("announced", "financing", "tender_open")],
                         key=lambda b: (b.deadline is None, b.deadline or date.max)), today=now.astimezone(EAT).date())
